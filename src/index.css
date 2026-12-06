@@ -7,18 +7,19 @@
     scroll-behavior: smooth;
     -webkit-tap-highlight-color: transparent;
     text-rendering: optimizeLegibility;
+    overscroll-behavior-y: none;
   }
 
   html.dark {
     color-scheme: dark;
-    background-color: #08080A;
-    color: #F7F5F0;
+    background-color: #060606;
+    color: #FFFFFF;
   }
 
   html.light {
     color-scheme: light;
-    background-color: #F5F4F0;
-    color: #191612;
+    background-color: #FFFFFF;
+    color: #0A0A0A;
   }
 
   body {
@@ -26,31 +27,51 @@
     font-family: 'Inter', 'Manrope', system-ui, -apple-system, sans-serif;
     background-color: transparent;
     overflow-x: hidden;
+    overscroll-behavior-y: none;
   }
 }
 
+/* Стабильный GPU-слой под WebGL-канвасом — предотвращает мигание при скролле на iOS/Android */
+.plasma-stage {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;
+  z-index: -10;
+  pointer-events: none;
+  overflow: hidden;
+  transform: translate3d(0, 0, 0);
+  -webkit-transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  will-change: transform;
+  contain: strict;
+}
+
 @layer components {
-  /* Диагонально растворяющаяся поверхность: плотнее вверху справа -> прозрачная влево вниз, без backdrop-blur и сплошных рамок */
+  /* Диагонально растворяющаяся ЧБ-поверхность: плотнее вверху справа -> прозрачная влево вниз */
   .surface-fade {
-    @apply bg-gradient-to-bl from-black/[0.06] via-black/[0.02] to-transparent border-t border-r border-black/15 dark:from-white/[0.09] dark:via-white/[0.03] dark:to-transparent dark:border-white/15;
+    @apply bg-transparent bg-gradient-to-bl from-black/[0.06] via-black/[0.02] to-transparent border-t border-r border-black/15 dark:from-white/[0.09] dark:via-white/[0.03] dark:to-transparent dark:border-white/15;
   }
 
   .surface-fade-soft {
-    @apply bg-gradient-to-bl from-black/[0.04] via-black/[0.015] to-transparent border-t border-r border-black/10 dark:from-white/[0.06] dark:via-white/[0.02] dark:to-transparent dark:border-white/10;
+    @apply bg-transparent bg-gradient-to-bl from-black/[0.04] via-black/[0.015] to-transparent border-t border-r border-black/10 dark:from-white/[0.06] dark:via-white/[0.02] dark:to-transparent dark:border-white/10;
   }
 
   .surface-fade-selected {
-    @apply bg-gradient-to-bl from-[#C88A3B]/30 via-[#C88A3B]/10 to-transparent border-t border-r border-[#C88A3B]/50 dark:from-[#C88A3B]/25 dark:via-[#C88A3B]/10 dark:to-transparent dark:border-[#C88A3B]/45;
+    @apply bg-transparent bg-gradient-to-bl from-black/[0.16] via-black/[0.06] to-transparent border-t border-r border-black/45 dark:from-white/[0.22] dark:via-white/[0.08] dark:to-transparent dark:border-white/45;
   }
 
-  /* Бронзовая кнопка с диагональным растворением */
-  .btn-bronze-fade {
-    @apply bg-gradient-to-bl from-[#C88A3B] via-[#C88A3B]/55 to-[#C88A3B]/10 border-t border-r border-[#F2C98A]/50 text-[#19130B] dark:text-[#FFF8EE] hover:from-[#D49748] hover:via-[#C88A3B]/65 hover:to-[#C88A3B]/20 active:scale-[0.985] transition-all duration-200;
+  /* Главная ЧБ-кнопка с диагональным растворением */
+  .btn-primary-fade {
+    @apply bg-gradient-to-bl from-black via-black/80 to-black/45 border-t border-r border-black/75 text-white hover:from-black hover:via-black/90 hover:to-black/60 dark:from-white dark:via-white/80 dark:to-white/45 dark:border-white/90 dark:text-[#060606] dark:hover:from-white dark:hover:via-white/90 dark:hover:to-white/60 active:scale-[0.985] transition-all duration-200;
   }
 
-  /* Вторичная растворяющаяся кнопка */
+  /* Вторичная растворяющаяся ЧБ-кнопка */
   .btn-ghost-fade {
-    @apply bg-gradient-to-bl from-black/[0.07] via-black/[0.025] to-transparent border-t border-r border-black/15 text-[#191612] hover:from-black/[0.11] hover:via-black/[0.04] dark:from-white/[0.10] dark:via-white/[0.035] dark:to-transparent dark:border-white/15 dark:text-[#F7F5F0] dark:hover:from-white/[0.15] dark:hover:via-white/[0.05] active:scale-[0.985] transition-all duration-200;
+    @apply bg-gradient-to-bl from-black/[0.07] via-black/[0.025] to-transparent border-t border-r border-black/15 text-[#0A0A0A] hover:from-black/[0.12] hover:via-black/[0.045] dark:from-white/[0.10] dark:via-white/[0.035] dark:to-transparent dark:border-white/15 dark:text-white dark:hover:from-white/[0.16] dark:hover:via-white/[0.06] active:scale-[0.985] transition-all duration-200;
   }
 }
 
@@ -74,7 +95,7 @@
     border-radius: 9999px;
   }
   .light .subtle-scroll::-webkit-scrollbar-thumb {
-    background: rgba(25, 22, 18, 0.16);
+    background: rgba(10, 10, 10, 0.16);
     border-radius: 9999px;
   }
 }

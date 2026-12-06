@@ -270,26 +270,26 @@ export const BOOKING_STATUS_META: Record<
   new: {
     label: 'Новая',
     badgeClass:
-      'bg-gradient-to-bl from-[#C88A3B]/40 via-[#C88A3B]/15 to-transparent border-t border-r border-[#C88A3B]/55 text-[#5E3B11] dark:text-[#F2C98A]',
-    dot: 'bg-[#C88A3B]',
+      'bg-gradient-to-bl from-black via-black/80 to-black/50 border-t border-r border-black/80 text-white dark:from-white dark:via-white/80 dark:to-white/50 dark:border-white/90 dark:text-[#060606]',
+    dot: 'bg-white dark:bg-black',
   },
   confirmed: {
     label: 'Подтверждена',
     badgeClass:
-      'bg-gradient-to-bl from-black/10 via-black/5 to-transparent border-t border-r border-black/20 text-[#191612] dark:from-white/15 dark:via-white/5 dark:to-transparent dark:border-white/25 dark:text-[#F7F5F0]',
-    dot: 'bg-[#191612] dark:bg-[#F7F5F0]',
+      'bg-gradient-to-bl from-black/15 via-black/5 to-transparent border-t border-r border-black/30 text-[#0A0A0A] dark:from-white/20 dark:via-white/10 dark:to-transparent dark:border-white/35 dark:text-white',
+    dot: 'bg-black dark:bg-white',
   },
   completed: {
     label: 'Выполнена',
     badgeClass:
-      'bg-gradient-to-bl from-black/5 to-transparent border-t border-r border-black/10 text-stone-600 dark:from-white/10 dark:to-transparent dark:border-white/15 dark:text-stone-300',
-    dot: 'bg-stone-500',
+      'bg-gradient-to-bl from-black/5 to-transparent border-t border-r border-black/10 text-zinc-600 dark:from-white/10 dark:to-transparent dark:border-white/15 dark:text-zinc-300',
+    dot: 'bg-zinc-500',
   },
   cancelled: {
     label: 'Отменена',
     badgeClass:
-      'bg-transparent border-t border-r border-black/10 text-stone-400 line-through dark:border-white/10 dark:text-stone-500',
-    dot: 'bg-stone-400 dark:bg-stone-600',
+      'bg-transparent border-t border-r border-black/10 text-zinc-400 line-through dark:border-white/10 dark:text-zinc-500',
+    dot: 'bg-zinc-400 dark:bg-zinc-600',
   },
 };
 

@@ -31,6 +31,8 @@ import { BookingPass } from './BookingPass';
 
 type SheetStep = 'barber' | 'datetime' | 'details' | 'pass';
 
+const MIN_DETAILS_FILL_MS = 1_800;
+
 interface BookingSheetProps {
   isOpen: boolean;
   onClose: () => void;
@@ -63,6 +65,8 @@ export function BookingSheet({
   const [clientPhone, setClientPhone] = useState('');
   const [selectedPrefs, setSelectedPrefs] = useState<string[]>([]);
   const [comment, setComment] = useState('');
+  // Скрытое honeypot-поле от автоматических спам-ботов
+  const [websiteTrap, setWebsiteTrap] = useState('');
   const [formErrors, setFormErrors] = useState<{
     name?: string;
     phone?: string;
@@ -75,6 +79,7 @@ export function BookingSheet({
   const [storageMode, setStorageMode] = useState<'supabase' | 'local'>('supabase');
 
   const scrollBodyRef = useRef<HTMLDivElement | null>(null);
+  const detailsEnteredAtRef = useRef<number>(0);
 
   const selectedServices: ServiceItem[] = useMemo(() => {
     const idSet = new Set(selectedServiceIds);
@@ -104,9 +109,11 @@ export function BookingSheet({
       days.some((d) => d.iso === prev) ? prev : days[0]?.iso ?? ''
     );
     setSelectedTime('');
+    setWebsiteTrap('');
     setFormErrors({});
     setCompletedBooking(null);
     setShowAllQuickServices(false);
+    detailsEnteredAtRef.current = 0;
   }, [isOpen, initialBarberId, days]);
 
   useEffect(() => {
@@ -128,6 +135,9 @@ export function BookingSheet({
 
   useEffect(() => {
     scrollBodyRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+    if (step === 'details') {
+      detailsEnteredAtRef.current = Date.now();
+    }
   }, [step]);
 
   const loadSlots = useCallback(async () => {
@@ -225,6 +235,25 @@ export function BookingSheet({
     e.preventDefault();
     if (submitting) return;
 
+    // Анти-бот проверка 1: скрытое поле-ловушка (honeypot)
+    if (websiteTrap.trim().length > 0) {
+      setFormErrors({
+        submit: 'Не удалось подтвердить отправку. Обновите страницу и попробуйте снова.',
+      });
+      return;
+    }
+
+    // Анти-бот проверка 2: защита от мгновенной автоматической отправки (< 1.8 с)
+    if (
+      detailsEnteredAtRef.current > 0 &&
+      Date.now() - detailsEnteredAtRef.current < MIN_DETAILS_FILL_MS
+    ) {
+      setFormErrors({
+        submit: 'Проверьте имя и номер телефона, затем нажмите «Подтвердить запись» ещё раз.',
+      });
+      return;
+    }
+
     const nameErr = validateClientName(clientName);
     const phoneErr = validateRuPhone(clientPhone);
 
@@ -309,7 +338,7 @@ export function BookingSheet({
             onClick={() => {
               if (!submitting) onClose();
             }}
-            className="absolute inset-0 bg-black/70"
+            className="absolute inset-0 bg-black/75"
           />
 
           <motion.div
@@ -318,7 +347,7 @@ export function BookingSheet({
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
             transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-            className="relative z-10 flex max-h-[90dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border-t border-r border-black/15 bg-gradient-to-bl from-[#FAF8F4] via-[#F5F4F0] to-[#EBE4D7] text-[#191612] dark:border-white/15 dark:from-[#1B130C] dark:via-[#100C09] dark:to-[#08080A] dark:text-[#F7F5F0] sm:rounded-3xl"
+            className="relative z-10 flex max-h-[90dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border-t border-r border-black/15 bg-gradient-to-bl from-white via-zinc-50 to-zinc-100 text-[#0A0A0A] dark:border-white/15 dark:from-[#161616] dark:via-[#0D0D0D] dark:to-[#060606] dark:text-white sm:rounded-3xl"
           >
             {/* Шапка */}
             <div className="flex items-center justify-between gap-3 px-5 pt-4 pb-3">
@@ -343,7 +372,7 @@ export function BookingSheet({
                     {step === 'pass' && 'Запись'}
                   </h2>
                   {step !== 'pass' && (
-                    <p className="text-[11px] text-[#191612]/55 dark:text-[#F7F5F0]/55">
+                    <p className="text-[11px] text-black/55 dark:text-white/55">
                       Шаг {stepIndex} из 3
                     </p>
                   )}
@@ -371,7 +400,7 @@ export function BookingSheet({
                     className={[
                       'h-1 rounded-full transition-colors',
                       idx <= stepIndex
-                        ? 'bg-gradient-to-l from-[#C88A3B] to-[#C88A3B]/25'
+                        ? 'bg-gradient-to-l from-black to-black/25 dark:from-white dark:to-white/25'
                         : 'bg-black/10 dark:bg-white/10',
                     ].join(' ')}
                   />
@@ -389,13 +418,13 @@ export function BookingSheet({
                 <div className="space-y-5">
                   <div>
                     <div className="flex items-center justify-between gap-2 text-xs">
-                      <span className="font-medium text-[#191612] dark:text-[#F7F5F0]">
+                      <span className="font-medium text-[#0A0A0A] dark:text-white">
                         {selectedServices.length > 0
                           ? `Услуги (${selectedServices.length})`
                           : 'Выберите услуги'}
                       </span>
                       {selectedServices.length > 0 && (
-                        <span className="font-mono text-[#7D511B] dark:text-[#E6B875]">
+                        <span className="font-mono font-semibold text-[#0A0A0A] dark:text-white">
                           {formatPrice(totalPrice)} · {totalDuration} мин
                         </span>
                       )}
@@ -408,7 +437,7 @@ export function BookingSheet({
                             key={s.id}
                             type="button"
                             onClick={() => onToggleService(s.id)}
-                            className="btn-bronze-fade inline-flex items-center gap-1.5 rounded-2xl px-3 py-1.5 text-xs font-medium"
+                            className="btn-primary-fade inline-flex items-center gap-1.5 rounded-2xl px-3 py-1.5 text-xs font-medium"
                           >
                             <span>{s.name}</span>
                             <X className="h-3 w-3 opacity-80" />
@@ -443,15 +472,15 @@ export function BookingSheet({
                                 {service.name}
                               </span>
                               <div className="flex shrink-0 items-center gap-2.5">
-                                <span className="font-mono text-[#191612]/70 dark:text-[#F7F5F0]/75">
+                                <span className="font-mono text-black/75 dark:text-white/75">
                                   {formatPrice(service.price)}
                                 </span>
                                 <span
                                   className={[
                                     'flex h-6 w-6 items-center justify-center rounded-xl',
                                     active
-                                      ? 'btn-bronze-fade'
-                                      : 'surface-fade-soft text-[#191612]/50 dark:text-[#F7F5F0]/50',
+                                      ? 'btn-primary-fade'
+                                      : 'surface-fade-soft text-black/50 dark:text-white/50',
                                   ].join(' ')}
                                 >
                                   {active ? (
@@ -467,7 +496,7 @@ export function BookingSheet({
                         <button
                           type="button"
                           onClick={() => setShowAllQuickServices((v) => !v)}
-                          className="w-full py-2 text-center text-[11px] font-medium text-[#191612]/55 hover:text-[#191612] dark:text-[#F7F5F0]/55 dark:hover:text-[#F7F5F0]"
+                          className="w-full py-2 text-center text-[11px] font-medium text-black/55 hover:text-black dark:text-white/55 dark:hover:text-white"
                         >
                           {showAllQuickServices
                             ? 'Свернуть'
@@ -479,7 +508,7 @@ export function BookingSheet({
 
                   {/* Выбор мастера */}
                   <div>
-                    <div className="text-xs font-medium text-[#191612] dark:text-[#F7F5F0]">
+                    <div className="text-xs font-medium text-[#0A0A0A] dark:text-white">
                       Мастер
                     </div>
                     <div className="mt-2.5 grid grid-cols-2 gap-2">
@@ -499,15 +528,15 @@ export function BookingSheet({
                               <img
                                 src={barber.photoUrl}
                                 alt={barber.name}
-                                className="h-9 w-9 shrink-0 rounded-xl object-cover"
+                                className="h-9 w-9 shrink-0 rounded-xl object-cover grayscale"
                               />
                             ) : (
                               <span
                                 className={[
                                   'flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-xs font-semibold',
                                   isSelected
-                                    ? 'bg-gradient-to-bl from-[#C88A3B] via-[#C88A3B]/60 to-[#C88A3B]/15 text-[#FFF8EE]'
-                                    : 'bg-gradient-to-bl from-black/[0.07] to-transparent border-t border-r border-black/10 text-[#6E491E] dark:from-white/[0.10] dark:border-white/15 dark:text-[#E6B875]',
+                                    ? 'bg-gradient-to-bl from-black via-black/80 to-black/50 text-white dark:from-white dark:via-white/80 dark:to-white/50 dark:text-[#060606]'
+                                    : 'bg-gradient-to-bl from-black/[0.08] to-transparent border-t border-r border-black/15 text-black dark:from-white/[0.12] dark:border-white/15 dark:text-white',
                                 ].join(' ')}
                               >
                                 {barber.initials}
@@ -517,7 +546,7 @@ export function BookingSheet({
                               <div className="truncate text-xs font-semibold">
                                 {barber.name}
                               </div>
-                              <div className="truncate text-[11px] text-[#191612]/55 dark:text-[#F7F5F0]/55">
+                              <div className="truncate text-[11px] text-black/55 dark:text-white/55">
                                 {barber.role}
                               </div>
                             </div>
@@ -532,10 +561,10 @@ export function BookingSheet({
               {/* ШАГ 2 */}
               {step === 'datetime' && (
                 <div className="space-y-4">
-                  <div className="surface-fade-soft flex items-center justify-between rounded-2xl px-3.5 py-2.5 text-xs text-[#191612]/70 dark:text-[#F7F5F0]/70">
+                  <div className="surface-fade-soft flex items-center justify-between rounded-2xl px-3.5 py-2.5 text-xs text-black/70 dark:text-white/70">
                     <span>
                       Мастер:{' '}
-                      <strong className="font-semibold text-[#191612] dark:text-[#F7F5F0]">
+                      <strong className="font-semibold text-[#0A0A0A] dark:text-white">
                         {selectedBarber.name}
                       </strong>
                     </span>
@@ -546,7 +575,7 @@ export function BookingSheet({
 
                   {/* Дата */}
                   <div>
-                    <div className="text-xs font-medium text-[#191612] dark:text-[#F7F5F0]">
+                    <div className="text-xs font-medium text-[#0A0A0A] dark:text-white">
                       Дата
                     </div>
                     <div className="no-scrollbar -mx-5 mt-2 flex gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:px-0">
@@ -562,7 +591,7 @@ export function BookingSheet({
                             }}
                             className={[
                               'flex h-16 min-w-[66px] shrink-0 flex-col items-center justify-center rounded-2xl px-2 transition-all touch-manipulation',
-                              active ? 'btn-bronze-fade' : 'surface-fade-soft',
+                              active ? 'btn-primary-fade' : 'surface-fade-soft',
                             ].join(' ')}
                           >
                             <span className="text-[10px] uppercase opacity-75">
@@ -583,14 +612,14 @@ export function BookingSheet({
                   {/* Время */}
                   <div>
                     <div className="flex items-center justify-between text-xs">
-                      <span className="font-medium text-[#191612] dark:text-[#F7F5F0]">
+                      <span className="font-medium text-[#0A0A0A] dark:text-white">
                         Время (МСК)
                       </span>
                       <button
                         type="button"
                         onClick={() => void loadSlots()}
                         disabled={loadingSlots}
-                        className="text-[11px] text-[#7D511B] underline underline-offset-2 hover:opacity-80 disabled:opacity-40 dark:text-[#D49B54]"
+                        className="text-[11px] text-black/65 underline underline-offset-2 hover:text-black disabled:opacity-40 dark:text-white/65 dark:hover:text-white"
                       >
                         Обновить
                       </button>
@@ -603,15 +632,15 @@ export function BookingSheet({
                     )}
 
                     {loadingSlots ? (
-                      <div className="mt-3 flex h-28 items-center justify-center gap-2 text-xs text-[#191612]/55 dark:text-[#F7F5F0]/55">
-                        <Loader2 className="h-4 w-4 animate-spin text-[#C88A3B]" />
+                      <div className="mt-3 flex h-28 items-center justify-center gap-2 text-xs text-black/55 dark:text-white/55">
+                        <Loader2 className="h-4 w-4 animate-spin text-black dark:text-white" />
                         <span>Загрузка…</span>
                       </div>
                     ) : (
                       <div className="mt-2.5 space-y-3">
                         {(['morning', 'day', 'evening'] as const).map((period) => (
                           <div key={period}>
-                            <div className="mb-1.5 text-[11px] text-[#191612]/50 dark:text-[#F7F5F0]/50">
+                            <div className="mb-1.5 text-[11px] text-black/50 dark:text-white/50">
                               {TIME_PERIOD_LABELS[period]}
                             </div>
                             <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-5">
@@ -629,12 +658,12 @@ export function BookingSheet({
                                     className={[
                                       'flex h-11 flex-col items-center justify-center rounded-2xl font-mono text-xs font-medium transition-all touch-manipulation',
                                       isActive
-                                        ? 'btn-bronze-fade font-semibold'
+                                        ? 'btn-primary-fade font-semibold'
                                         : slot.booked
-                                          ? 'cursor-not-allowed bg-black/[0.03] text-[#191612]/30 dark:bg-white/[0.03] dark:text-[#F7F5F0]/30'
+                                          ? 'cursor-not-allowed bg-black/[0.04] text-black/30 dark:bg-white/[0.04] dark:text-white/30'
                                           : slot.pastOrClose
-                                            ? 'cursor-not-allowed text-[#191612]/25 dark:text-[#F7F5F0]/20'
-                                            : 'surface-fade-soft hover:from-[#C88A3B]/20',
+                                            ? 'cursor-not-allowed text-black/25 dark:text-white/20'
+                                            : 'surface-fade-soft hover:from-black/15 dark:hover:from-white/15',
                                     ].join(' ')}
                                   >
                                     <span
@@ -659,7 +688,7 @@ export function BookingSheet({
                         ))}
 
                         {freeSlotsCount === 0 && (
-                          <div className="surface-fade-soft rounded-2xl p-3 text-center text-xs text-[#191612]/60 dark:text-[#F7F5F0]/60">
+                          <div className="surface-fade-soft rounded-2xl p-3 text-center text-xs text-black/60 dark:text-white/60">
                             На эту дату нет свободного времени. Выберите другой день или мастера.
                           </div>
                         )}
@@ -677,17 +706,34 @@ export function BookingSheet({
                   noValidate
                   className="space-y-4"
                 >
+                  {/* Honeypot-ловушка для ботов (невидима для пользователей и скринридеров) */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -left-[9999px] h-0 w-0 overflow-hidden opacity-0"
+                  >
+                    <label htmlFor="booking-website">Website</label>
+                    <input
+                      id="booking-website"
+                      name="website"
+                      type="text"
+                      tabIndex={-1}
+                      autoComplete="off"
+                      value={websiteTrap}
+                      onChange={(e) => setWebsiteTrap(e.target.value)}
+                    />
+                  </div>
+
                   <div className="surface-fade-selected rounded-2xl p-3.5 text-xs">
                     <div className="flex items-center justify-between gap-2 font-semibold">
                       <span>
                         {formatIsoDateRu(selectedDate)},{' '}
                         <span className="font-mono">{selectedTime}</span>
                       </span>
-                      <span className="font-mono text-[#6E491E] dark:text-[#E6B875]">
+                      <span className="font-mono text-[#0A0A0A] dark:text-white">
                         {formatPrice(totalPrice)} · {totalDuration} мин
                       </span>
                     </div>
-                    <div className="mt-1 text-[#191612]/65 dark:text-[#F7F5F0]/65">
+                    <div className="mt-1 text-black/65 dark:text-white/65">
                       {selectedBarber.name} —{' '}
                       {selectedServices.map((s) => s.name).join(', ')}
                     </div>
@@ -696,7 +742,7 @@ export function BookingSheet({
                   <div>
                     <label
                       htmlFor="client-name"
-                      className="mb-1.5 block text-xs font-medium text-[#191612]/75 dark:text-[#F7F5F0]/75"
+                      className="mb-1.5 block text-xs font-medium text-black/75 dark:text-white/75"
                     >
                       Имя *
                     </label>
@@ -714,14 +760,14 @@ export function BookingSheet({
                         }
                       }}
                       className={[
-                        'surface-fade h-11 w-full rounded-2xl px-4 text-sm outline-none transition-colors placeholder:text-[#191612]/35 dark:placeholder:text-[#F7F5F0]/35',
+                        'surface-fade h-11 w-full rounded-2xl px-4 text-sm outline-none transition-colors placeholder:text-black/35 dark:placeholder:text-white/35',
                         formErrors.name
-                          ? 'border-[#C88A3B] ring-1 ring-[#C88A3B]/60'
-                          : 'focus:border-[#C88A3B]/70',
+                          ? 'border-black ring-1 ring-black/60 dark:border-white dark:ring-white/60'
+                          : 'focus:border-black/50 dark:focus:border-white/50',
                       ].join(' ')}
                     />
                     {formErrors.name && (
-                      <p className="mt-1 text-xs font-medium text-[#8E5614] dark:text-[#F2C98A]">
+                      <p className="mt-1 text-xs font-medium text-black dark:text-white">
                         {formErrors.name}
                       </p>
                     )}
@@ -730,7 +776,7 @@ export function BookingSheet({
                   <div>
                     <label
                       htmlFor="client-phone"
-                      className="mb-1.5 block text-xs font-medium text-[#191612]/75 dark:text-[#F7F5F0]/75"
+                      className="mb-1.5 block text-xs font-medium text-black/75 dark:text-white/75"
                     >
                       Телефон *
                     </label>
@@ -749,21 +795,21 @@ export function BookingSheet({
                       }}
                       onChange={(e) => handlePhoneChange(e.target.value)}
                       className={[
-                        'surface-fade h-11 w-full rounded-2xl px-4 font-mono text-sm outline-none transition-colors placeholder:text-[#191612]/35 dark:placeholder:text-[#F7F5F0]/35',
+                        'surface-fade h-11 w-full rounded-2xl px-4 font-mono text-sm outline-none transition-colors placeholder:text-black/35 dark:placeholder:text-white/35',
                         formErrors.phone
-                          ? 'border-[#C88A3B] ring-1 ring-[#C88A3B]/60'
-                          : 'focus:border-[#C88A3B]/70',
+                          ? 'border-black ring-1 ring-black/60 dark:border-white dark:ring-white/60'
+                          : 'focus:border-black/50 dark:focus:border-white/50',
                       ].join(' ')}
                     />
                     {formErrors.phone && (
-                      <p className="mt-1 text-xs font-medium text-[#8E5614] dark:text-[#F2C98A]">
+                      <p className="mt-1 text-xs font-medium text-black dark:text-white">
                         {formErrors.phone}
                       </p>
                     )}
                   </div>
 
                   <div>
-                    <div className="mb-1.5 text-xs font-medium text-[#191612]/75 dark:text-[#F7F5F0]/75">
+                    <div className="mb-1.5 text-xs font-medium text-black/75 dark:text-white/75">
                       Пожелания
                     </div>
                     <div className="flex flex-wrap gap-1.5">
@@ -777,7 +823,7 @@ export function BookingSheet({
                             onClick={() => togglePreference(pref.label)}
                             className={[
                               'h-9 rounded-2xl px-3.5 text-xs font-medium transition-all touch-manipulation',
-                              active ? 'btn-bronze-fade' : 'surface-fade-soft',
+                              active ? 'btn-primary-fade' : 'surface-fade-soft',
                             ].join(' ')}
                           >
                             {pref.label}
@@ -791,11 +837,11 @@ export function BookingSheet({
                     <div className="mb-1.5 flex items-center justify-between text-xs">
                       <label
                         htmlFor="client-comment"
-                        className="font-medium text-[#191612]/75 dark:text-[#F7F5F0]/75"
+                        className="font-medium text-black/75 dark:text-white/75"
                       >
                         Комментарий
                       </label>
-                      <span className="font-mono text-[11px] text-[#191612]/40 dark:text-[#F7F5F0]/40">
+                      <span className="font-mono text-[11px] text-black/40 dark:text-white/40">
                         {comment.length}/200
                       </span>
                     </div>
@@ -806,12 +852,15 @@ export function BookingSheet({
                       placeholder="Необязательно"
                       value={comment}
                       onChange={(e) => setComment(e.target.value.slice(0, 200))}
-                      className="surface-fade w-full resize-none rounded-2xl px-4 py-2.5 text-sm outline-none placeholder:text-[#191612]/35 focus:border-[#C88A3B]/70 dark:placeholder:text-[#F7F5F0]/35"
+                      className="surface-fade w-full resize-none rounded-2xl px-4 py-2.5 text-sm outline-none placeholder:text-black/35 focus:border-black/50 dark:placeholder:text-white/35 dark:focus:border-white/50"
                     />
                   </div>
 
                   {formErrors.submit && (
-                    <div className="surface-fade-selected rounded-2xl p-3 text-xs font-medium">
+                    <div
+                      role="alert"
+                      className="surface-fade-selected rounded-2xl p-3 text-xs font-medium"
+                    >
                       {formErrors.submit}
                     </div>
                   )}
@@ -839,7 +888,7 @@ export function BookingSheet({
                     className={[
                       'inline-flex h-12 w-full items-center justify-center rounded-2xl px-4 text-xs font-semibold transition-all touch-manipulation',
                       selectedServices.length > 0
-                        ? 'btn-bronze-fade'
+                        ? 'btn-primary-fade'
                         : 'surface-fade-soft cursor-not-allowed opacity-45',
                     ].join(' ')}
                   >
@@ -857,7 +906,7 @@ export function BookingSheet({
                     className={[
                       'inline-flex h-12 w-full items-center justify-center rounded-2xl px-4 text-xs font-semibold transition-all touch-manipulation',
                       selectedTime
-                        ? 'btn-bronze-fade'
+                        ? 'btn-primary-fade'
                         : 'surface-fade-soft cursor-not-allowed opacity-45',
                     ].join(' ')}
                   >
@@ -872,7 +921,7 @@ export function BookingSheet({
                     type="submit"
                     form="berkut-booking-form"
                     disabled={submitting}
-                    className="btn-bronze-fade inline-flex h-12 w-full items-center justify-center gap-2 rounded-2xl px-4 text-xs font-semibold disabled:opacity-60 touch-manipulation"
+                    className="btn-primary-fade inline-flex h-12 w-full items-center justify-center gap-2 rounded-2xl px-4 text-xs font-semibold disabled:opacity-60 touch-manipulation"
                   >
                     {submitting ? (
                       <>

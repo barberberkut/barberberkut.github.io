@@ -30,17 +30,16 @@ export function ServiceBuilder({
   return (
     <section
       id="services"
-      className="scroll-mt-20 px-4 py-6 sm:px-6 sm:py-10"
+      className="scroll-mt-10 px-4 py-6 sm:px-6 sm:py-10"
     >
       <div className="mx-auto max-w-4xl">
-        {/* Заголовок + сброс */}
         <div className="flex items-end justify-between gap-3">
           <div>
-            <h2 className="font-sans text-xl font-semibold tracking-tight text-[#191612] dark:text-[#F7F5F0]">
+            <h2 className="font-sans text-xl font-semibold tracking-tight text-[#0A0A0A] dark:text-white">
               Услуги и цены
             </h2>
-            <p className="mt-1 text-xs text-[#191612]/60 dark:text-[#F7F5F0]/60">
-              Отметьте нужные позиции — итог появится на нижней панели
+            <p className="mt-1 text-xs text-black/55 dark:text-white/55">
+              Отметьте нужные позиции — итог появится внизу
             </p>
           </div>
 
@@ -48,18 +47,17 @@ export function ServiceBuilder({
             <button
               type="button"
               onClick={onClearSelection}
-              className="text-xs font-medium text-[#7D511B] underline underline-offset-4 hover:text-[#191612] dark:text-[#D49B54] dark:hover:text-[#F7F5F0] transition-colors"
+              className="text-xs font-medium text-black/65 underline underline-offset-4 hover:text-black dark:text-white/65 dark:hover:text-white transition-colors"
             >
               Сбросить ({selectedIds.length})
             </button>
           )}
         </div>
 
-        {/* Мягкие скруглённые чипсы категорий с диагональным растворением */}
         <div
           role="tablist"
           aria-label="Категории услуг"
-          className="no-scrollbar mt-4 flex flex-wrap gap-1.5 pb-1 sm:gap-2"
+          className="mt-4 flex flex-wrap gap-1.5 pb-1 sm:gap-2"
         >
           {SERVICE_CATEGORIES.map((cat) => {
             const isActive = activeCategory === cat.id;
@@ -73,8 +71,8 @@ export function ServiceBuilder({
                 className={[
                   'shrink-0 rounded-2xl px-2.5 py-1.5 text-[11px] font-medium transition-all duration-200 touch-manipulation sm:px-3.5 sm:py-2 sm:text-xs',
                   isActive
-                    ? 'btn-bronze-fade font-semibold'
-                    : 'surface-fade-soft text-[#191612]/75 hover:text-[#191612] dark:text-[#F7F5F0]/75 dark:hover:text-[#F7F5F0]',
+                    ? 'btn-primary-fade font-semibold'
+                    : 'surface-fade-soft text-black/70 hover:text-black dark:text-white/70 dark:hover:text-white',
                 ].join(' ')}
               >
                 {cat.label}
@@ -83,7 +81,6 @@ export function ServiceBuilder({
           })}
         </div>
 
-        {/* Плашки услуг с эффектом диагонального растворения (без blur и сплошных рамок) */}
         <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
           {visibleServices.map((service) => {
             const isSelected = selectedSet.has(service.id);
@@ -101,11 +98,11 @@ export function ServiceBuilder({
                 ].join(' ')}
               >
                 <div className="min-w-0 flex-1">
-                  <div className="text-sm font-medium text-[#191612] dark:text-[#F7F5F0]">
+                  <div className="text-sm font-medium text-[#0A0A0A] dark:text-white">
                     {service.name}
                   </div>
                   {service.description && (
-                    <div className="mt-0.5 truncate text-xs text-[#191612]/55 dark:text-[#F7F5F0]/55">
+                    <div className="mt-0.5 truncate text-xs text-black/50 dark:text-white/50">
                       {service.description}
                     </div>
                   )}
@@ -113,10 +110,10 @@ export function ServiceBuilder({
 
                 <div className="flex shrink-0 items-center gap-3">
                   <div className="text-right">
-                    <div className="font-mono text-sm font-semibold tabular-nums text-[#191612] dark:text-[#F7F5F0]">
+                    <div className="font-mono text-sm font-semibold tabular-nums text-[#0A0A0A] dark:text-white">
                       {formatPrice(service.price)}
                     </div>
-                    <div className="text-[11px] tabular-nums text-[#191612]/50 dark:text-[#F7F5F0]/50">
+                    <div className="text-[11px] tabular-nums text-black/45 dark:text-white/45">
                       {service.duration} мин
                     </div>
                   </div>
@@ -125,8 +122,8 @@ export function ServiceBuilder({
                     className={[
                       'flex h-8 w-8 items-center justify-center rounded-2xl transition-all duration-200',
                       isSelected
-                        ? 'bg-gradient-to-bl from-[#C88A3B] via-[#C88A3B]/60 to-[#C88A3B]/15 border-t border-r border-[#F2C98A]/60 text-[#FFF8EE]'
-                        : 'bg-gradient-to-bl from-black/[0.07] to-transparent border-t border-r border-black/15 text-[#191612]/60 group-hover:text-[#191612] dark:from-white/[0.10] dark:to-transparent dark:border-white/15 dark:text-[#F7F5F0]/60 dark:group-hover:text-[#F7F5F0]',
+                        ? 'btn-primary-fade'
+                        : 'bg-gradient-to-bl from-black/[0.07] to-transparent border-t border-r border-black/15 text-black/55 group-hover:text-black dark:from-white/[0.10] dark:to-transparent dark:border-white/15 dark:text-white/55 dark:group-hover:text-white',
                     ].join(' ')}
                   >
                     {isSelected ? (
@@ -141,7 +138,7 @@ export function ServiceBuilder({
           })}
         </div>
 
-        <p className="mt-4 text-[11px] text-[#191612]/50 dark:text-[#F7F5F0]/50">
+        <p className="mt-4 text-[11px] text-black/45 dark:text-white/45">
           Оплата после визита: карта, наличные или перевод.
         </p>
       </div>

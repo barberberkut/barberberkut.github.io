@@ -1,0 +1,4 @@
+Contact: mailto:barbershop.berkut@gmail.com
+Preferred-Languages: ru, en
+Canonical: https://barberberkut.github.io/.well-known/security.txt
+Expires: 2027-12-31T23:59:59.000Z

@@ -3,10 +3,16 @@ import type { BookingRecord } from '../types';
 
 function escapeIcsText(value: string): string {
   return value
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
     .replace(/\\/g, '\\\\')
     .replace(/\r?\n/g, '\\n')
     .replace(/,/g, '\\,')
     .replace(/;/g, '\\;');
+}
+
+function sanitizeIcsToken(value: string, fallback: string): string {
+  const clean = value.replace(/[^A-Za-z0-9-]/g, '').slice(0, 32);
+  return clean || fallback;
 }
 
 function toUtcIcsStamp(date: Date): string {
@@ -56,6 +62,7 @@ export function buildBookingIcs(booking: BookingRecord): string {
     `Маршрут: ${BARBERSHOP_INFO.links.yandexRoute}`,
   ].join('\n');
 
+  const safeCode = sanitizeIcsToken(booking.booking_code, 'BRK');
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
@@ -63,7 +70,7 @@ export function buildBookingIcs(booking: BookingRecord): string {
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     'BEGIN:VEVENT',
-    `UID:${booking.booking_code}@berkut-barbershop.moscow`,
+    `UID:${safeCode}@berkut-barbershop.moscow`,
     `DTSTAMP:${toUtcIcsStamp(nowUtc)}`,
     `DTSTART:${toUtcIcsStamp(startUtc)}`,
     `DTEND:${toUtcIcsStamp(endUtc)}`,
@@ -95,7 +102,9 @@ export function downloadBookingIcs(booking: BookingRecord): void {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = `berkut-${booking.booking_date}-${booking.booking_code}.ics`;
+  const safeDate = sanitizeIcsToken(booking.booking_date, 'visit');
+  const safeCode = sanitizeIcsToken(booking.booking_code, 'BRK');
+  link.download = `berkut-${safeDate}-${safeCode}.ics`;
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);

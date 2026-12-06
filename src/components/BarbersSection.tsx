@@ -10,10 +10,10 @@ export function BarbersSection({
   return (
     <section
       id="barbers"
-      className="scroll-mt-20 px-4 py-6 sm:px-6 sm:py-10"
+      className="scroll-mt-10 px-4 py-6 sm:px-6 sm:py-10"
     >
       <div className="mx-auto max-w-4xl">
-        <h2 className="font-sans text-xl font-semibold tracking-tight text-[#191612] dark:text-[#F7F5F0]">
+        <h2 className="font-sans text-xl font-semibold tracking-tight text-[#0A0A0A] dark:text-white">
           Мастера
         </h2>
 
@@ -28,24 +28,24 @@ export function BarbersSection({
                   <img
                     src={barber.photoUrl}
                     alt={barber.name}
-                    className="h-12 w-12 shrink-0 rounded-2xl border-t border-r border-white/20 object-cover"
+                    className="h-12 w-12 shrink-0 rounded-2xl border-t border-r border-black/15 object-cover grayscale dark:border-white/20"
                   />
                 ) : (
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-bl from-[#C88A3B]/25 via-[#C88A3B]/10 to-transparent border-t border-r border-[#C88A3B]/35 text-sm font-semibold tracking-wider text-[#6E491E] dark:text-[#E6B875]">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-bl from-black/[0.10] via-black/[0.03] to-transparent border-t border-r border-black/15 text-sm font-semibold tracking-wider text-black dark:from-white/[0.14] dark:via-white/[0.04] dark:border-white/20 dark:text-white">
                     {barber.initials}
                   </div>
                 )}
                 <div className="min-w-0">
-                  <h3 className="truncate text-sm font-semibold text-[#191612] dark:text-[#F7F5F0]">
+                  <h3 className="truncate text-sm font-semibold text-[#0A0A0A] dark:text-white">
                     {barber.name}
                   </h3>
-                  <div className="text-xs text-[#191612]/55 dark:text-[#F7F5F0]/55">
+                  <div className="text-xs text-black/50 dark:text-white/50">
                     {barber.role}
                   </div>
                 </div>
               </div>
 
-              <p className="hidden text-xs leading-relaxed text-[#191612]/65 dark:text-[#F7F5F0]/65 sm:block">
+              <p className="hidden text-xs leading-relaxed text-black/60 dark:text-white/60 sm:block">
                 {barber.focus}
               </p>
 

@@ -10,6 +10,14 @@ import {
   updateBookingStatusAdmin,
 } from '../lib/bookings';
 import { formatDurationRu, formatIsoDateRu, getMoscowNow } from '../lib/date';
+import {
+  type LockoutState,
+  readAdminLockout,
+  registerAdminFailedAttempt,
+  resetAdminLockout,
+  safePhoneDigits,
+  safeTelHref,
+} from '../lib/security';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import { displayPhone } from '../lib/validation';
 import type { BookingRecord, BookingStatus } from '../types';
@@ -21,35 +29,7 @@ interface AdminSheetProps {
   onClose: () => void;
 }
 
-const LOCKOUT_STORAGE_KEY = 'berkut_admin_lockout_v1';
-const LOCKOUT_STEPS_SECONDS = [5, 10, 20, 30];
-
-interface LockoutState {
-  attempts: number;
-  lockedUntil: number;
-}
-
-function readLockoutState(): LockoutState {
-  try {
-    const raw = sessionStorage.getItem(LOCKOUT_STORAGE_KEY);
-    if (!raw) return { attempts: 0, lockedUntil: 0 };
-    const parsed = JSON.parse(raw) as Partial<LockoutState>;
-    return {
-      attempts: Number(parsed.attempts) || 0,
-      lockedUntil: Number(parsed.lockedUntil) || 0,
-    };
-  } catch {
-    return { attempts: 0, lockedUntil: 0 };
-  }
-}
-
-function saveLockoutState(state: LockoutState): void {
-  try {
-    sessionStorage.setItem(LOCKOUT_STORAGE_KEY, JSON.stringify(state));
-  } catch {
-    // ignore
-  }
-}
+const INACTIVITY_TIMEOUT_MS = 30 * 60 * 1000; // 30 мин без активности -> автовыход
 
 function buildClientMessage(booking: BookingRecord): string {
   return encodeURIComponent(
@@ -79,7 +59,7 @@ export function AdminSheet({ isOpen, onClose }: AdminSheetProps) {
   const [loginLoading, setLoginLoading] = useState(false);
   const [loginError, setLoginError] = useState<string | null>(null);
 
-  const [lockout, setLockout] = useState<LockoutState>(() => readLockoutState());
+  const [lockout, setLockout] = useState<LockoutState>(() => readAdminLockout());
   const [cooldownLeft, setCooldownLeft] = useState(0);
 
   const [bookings, setBookings] = useState<BookingRecord[]>([]);
@@ -118,6 +98,13 @@ export function AdminSheet({ isOpen, onClose }: AdminSheetProps) {
     };
   }, []);
 
+  // Синхронизируем lockout при каждом открытии панели (защита между вкладками)
+  useEffect(() => {
+    if (isOpen) {
+      setLockout(readAdminLockout());
+    }
+  }, [isOpen]);
+
   useEffect(() => {
     const updateRemaining = () => {
       const diff = Math.ceil((lockout.lockedUntil - Date.now()) / 1000);
@@ -143,6 +130,56 @@ export function AdminSheet({ isOpen, onClose }: AdminSheetProps) {
     };
   }, [isOpen, onClose]);
 
+  const handleSignOut = useCallback(async (reason?: string) => {
+    if (isSupabaseConfigured && supabase) {
+      try {
+        await supabase.auth.signOut();
+      } catch {
+        // игнорируем сетевую ошибку при выходе
+      }
+    } else {
+      setLocalPreviewUnlocked(false);
+    }
+    setBookings([]);
+    setConfirmDeleteId(null);
+    setPassword('');
+    if (reason) {
+      setLoginError(reason);
+    }
+  }, []);
+
+  // Автовыход после 30 минут неактивности для защиты открытой админ-сессии
+  useEffect(() => {
+    if (!isAuthorized) return;
+
+    let timerId = window.setTimeout(() => {
+      void handleSignOut('Сессия завершена после 30 минут неактивности.');
+    }, INACTIVITY_TIMEOUT_MS);
+
+    const resetTimer = () => {
+      window.clearTimeout(timerId);
+      timerId = window.setTimeout(() => {
+        void handleSignOut('Сессия завершена после 30 минут неактивности.');
+      }, INACTIVITY_TIMEOUT_MS);
+    };
+
+    const events: (keyof WindowEventMap)[] = [
+      'pointerdown',
+      'keydown',
+      'touchstart',
+      'scroll',
+    ];
+    for (const ev of events) {
+      window.addEventListener(ev, resetTimer, { passive: true });
+    }
+    return () => {
+      window.clearTimeout(timerId);
+      for (const ev of events) {
+        window.removeEventListener(ev, resetTimer);
+      }
+    };
+  }, [isAuthorized, handleSignOut]);
+
   const loadBookings = useCallback(async () => {
     setLoadingList(true);
     setListError(null);
@@ -167,33 +204,18 @@ export function AdminSheet({ isOpen, onClose }: AdminSheetProps) {
     return unsubscribe;
   }, [isOpen, isAuthorized, loadBookings]);
 
-  const registerFailedAttempt = () => {
-    const nextAttempts = lockout.attempts + 1;
-    let lockedUntil = 0;
-    if (nextAttempts >= 2) {
-      const stepIdx = Math.min(
-        nextAttempts - 2,
-        LOCKOUT_STEPS_SECONDS.length - 1
-      );
-      lockedUntil = Date.now() + LOCKOUT_STEPS_SECONDS[stepIdx] * 1000;
-    }
-    const nextState: LockoutState = { attempts: nextAttempts, lockedUntil };
-    setLockout(nextState);
-    saveLockoutState(nextState);
-  };
-
-  const resetLockout = () => {
-    const clean: LockoutState = { attempts: 0, lockedUntil: 0 };
-    setLockout(clean);
-    saveLockoutState(clean);
-  };
-
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!isSupabaseConfigured || !supabase) return;
+
+    const latestLockout = readAdminLockout();
+    if (latestLockout.lockedUntil > Date.now()) {
+      setLockout(latestLockout);
+      return;
+    }
     if (cooldownLeft > 0 || loginLoading) return;
 
-    const trimmedEmail = email.trim();
+    const trimmedEmail = email.trim().toLowerCase();
     if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
       setLoginError('Введите корректный email.');
       return;
@@ -213,35 +235,26 @@ export function AdminSheet({ isOpen, onClose }: AdminSheetProps) {
       });
 
       if (error) {
-        registerFailedAttempt();
+        const nextLock = registerAdminFailedAttempt(latestLockout);
+        setLockout(nextLock);
         if (error.message.toLowerCase().includes('rate limit')) {
           setLoginError('Слишком много попыток. Подождите немного.');
-        } else if (error.message.toLowerCase().includes('email not confirmed')) {
-          setLoginError('Email не подтверждён в Supabase Auth.');
         } else {
+          // Единое сообщение, чтобы не раскрывать существование/статус email
           setLoginError('Неверный email или пароль.');
         }
         return;
       }
 
-      resetLockout();
+      setLockout(resetAdminLockout());
       setPassword('');
     } catch {
-      registerFailedAttempt();
-      setLoginError('Ошибка сети.');
+      const nextLock = registerAdminFailedAttempt(latestLockout);
+      setLockout(nextLock);
+      setLoginError('Ошибка сети. Попробуйте позже.');
     } finally {
       setLoginLoading(false);
     }
-  };
-
-  const handleSignOut = async () => {
-    if (isSupabaseConfigured && supabase) {
-      await supabase.auth.signOut();
-    } else {
-      setLocalPreviewUnlocked(false);
-    }
-    setBookings([]);
-    setConfirmDeleteId(null);
   };
 
   const handleStatusChange = async (id: string, nextStatus: BookingStatus) => {
@@ -294,13 +307,14 @@ export function AdminSheet({ isOpen, onClose }: AdminSheetProps) {
 
   const filteredBookings = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
+    const qDigits = q.replace(/\D/g, '');
     const list = bookings.filter((row) => {
       if (filter === 'today' && row.booking_date !== todayIso) return false;
       if (filter === 'upcoming' && row.booking_date < todayIso) return false;
       if (!q) return true;
       return (
         row.client_name.toLowerCase().includes(q) ||
-        row.client_phone.includes(q.replace(/\D/g, '') || q) ||
+        row.client_phone.includes(qDigits || q) ||
         row.booking_code.toLowerCase().includes(q) ||
         row.barber_name.toLowerCase().includes(q)
       );
@@ -329,7 +343,7 @@ export function AdminSheet({ isOpen, onClose }: AdminSheetProps) {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18 }}
             onClick={onClose}
-            className="absolute inset-0 bg-black/70"
+            className="absolute inset-0 bg-black/75"
           />
 
           <motion.div
@@ -339,7 +353,7 @@ export function AdminSheet({ isOpen, onClose }: AdminSheetProps) {
             exit={{ y: '100%' }}
             transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
             className={[
-              'relative z-10 flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-3xl border-t border-r border-black/15 bg-gradient-to-bl from-[#FAF8F4] via-[#F5F4F0] to-[#EBE4D7] text-[#191612] dark:border-white/15 dark:from-[#1B130C] dark:via-[#100C09] dark:to-[#08080A] dark:text-[#F7F5F0] sm:rounded-3xl',
+              'relative z-10 flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-3xl border-t border-r border-black/15 bg-gradient-to-bl from-white via-zinc-50 to-zinc-100 text-[#0A0A0A] dark:border-white/15 dark:from-[#161616] dark:via-[#0D0D0D] dark:to-[#060606] dark:text-white sm:rounded-3xl',
               isAuthorized ? 'max-w-3xl' : 'max-w-sm',
             ].join(' ')}
           >
@@ -350,7 +364,7 @@ export function AdminSheet({ isOpen, onClose }: AdminSheetProps) {
                   {isAuthorized ? 'Записи БЕРКУТ' : 'Вход для персонала'}
                 </h2>
                 {isAuthorized && (
-                  <div className="mt-0.5 text-[11px] text-[#191612]/55 dark:text-[#F7F5F0]/55">
+                  <div className="mt-0.5 text-[11px] text-black/55 dark:text-white/55">
                     {isSupabaseConfigured
                       ? `Realtime · ${session?.user.email ?? ''}`
                       : 'Локальный режим (localStorage)'}
@@ -382,30 +396,31 @@ export function AdminSheet({ isOpen, onClose }: AdminSheetProps) {
             {/* Тело */}
             <div className="subtle-scroll flex-1 overflow-y-auto px-5 py-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
               {authChecking ? (
-                <div className="flex h-36 items-center justify-center gap-2 text-xs text-[#191612]/55 dark:text-[#F7F5F0]/55">
-                  <Loader2 className="h-4 w-4 animate-spin text-[#C88A3B]" />
+                <div className="flex h-36 items-center justify-center gap-2 text-xs text-black/55 dark:text-white/55">
+                  <Loader2 className="h-4 w-4 animate-spin text-black dark:text-white" />
                   <span>Проверка сессии…</span>
                 </div>
               ) : !isAuthorized ? (
                 <div className="space-y-4">
                   {!isSupabaseConfigured ? (
                     <div className="space-y-3">
-                      <div className="surface-fade rounded-2xl p-4 text-xs leading-relaxed text-[#191612]/75 dark:text-[#F7F5F0]/75">
-                        <div className="font-semibold text-[#191612] dark:text-[#F7F5F0]">
+                      <div className="surface-fade rounded-2xl p-4 text-xs leading-relaxed text-black/75 dark:text-white/75">
+                        <div className="font-semibold text-[#0A0A0A] dark:text-white">
                           Supabase не подключён
                         </div>
                         <p className="mt-1.5">
                           Добавьте <code className="font-mono">VITE_SUPABASE_URL</code> и{' '}
                           <code className="font-mono">VITE_SUPABASE_ANON_KEY</code>, примените{' '}
-                          <code className="font-mono">supabase/schema.sql</code> и создайте
-                          аккаунт администратора в Supabase Auth.
+                          <code className="font-mono">supabase/schema.sql</code>, создайте
+                          аккаунт в Supabase Auth и внесите его email в таблицу{' '}
+                          <code className="font-mono">public.admin_users</code>.
                         </p>
                       </div>
 
                       <button
                         type="button"
                         onClick={() => setLocalPreviewUnlocked(true)}
-                        className="btn-bronze-fade inline-flex h-12 w-full items-center justify-center rounded-2xl px-4 text-xs font-semibold"
+                        className="btn-primary-fade inline-flex h-12 w-full items-center justify-center rounded-2xl px-4 text-xs font-semibold"
                       >
                         Открыть локальные записи
                       </button>
@@ -419,7 +434,7 @@ export function AdminSheet({ isOpen, onClose }: AdminSheetProps) {
                       <div>
                         <label
                           htmlFor="admin-email"
-                          className="mb-1.5 block text-xs font-medium text-[#191612]/75 dark:text-[#F7F5F0]/75"
+                          className="mb-1.5 block text-xs font-medium text-black/75 dark:text-white/75"
                         >
                           Email
                         </label>
@@ -433,14 +448,14 @@ export function AdminSheet({ isOpen, onClose }: AdminSheetProps) {
                             setLoginError(null);
                           }}
                           placeholder="admin@berkut.ru"
-                          className="surface-fade h-11 w-full rounded-2xl px-4 text-sm outline-none focus:border-[#C88A3B]/70"
+                          className="surface-fade h-11 w-full rounded-2xl px-4 text-sm outline-none focus:border-black/50 dark:focus:border-white/50"
                         />
                       </div>
 
                       <div>
                         <label
                           htmlFor="admin-password"
-                          className="mb-1.5 block text-xs font-medium text-[#191612]/75 dark:text-[#F7F5F0]/75"
+                          className="mb-1.5 block text-xs font-medium text-black/75 dark:text-white/75"
                         >
                           Пароль
                         </label>
@@ -455,13 +470,13 @@ export function AdminSheet({ isOpen, onClose }: AdminSheetProps) {
                               setLoginError(null);
                             }}
                             placeholder="••••••••"
-                            className="surface-fade h-11 w-full rounded-2xl pl-4 pr-10 text-sm outline-none focus:border-[#C88A3B]/70"
+                            className="surface-fade h-11 w-full rounded-2xl pl-4 pr-10 text-sm outline-none focus:border-black/50 dark:focus:border-white/50"
                           />
                           <button
                             type="button"
                             onClick={() => setShowPassword((v) => !v)}
                             aria-label={showPassword ? 'Скрыть' : 'Показать'}
-                            className="absolute right-1.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center text-[#191612]/50 hover:text-[#191612] dark:text-[#F7F5F0]/50 dark:hover:text-[#F7F5F0]"
+                            className="absolute right-1.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center text-black/50 hover:text-black dark:text-white/50 dark:hover:text-white"
                           >
                             {showPassword ? (
                               <EyeOff className="h-4 w-4" />
@@ -473,13 +488,16 @@ export function AdminSheet({ isOpen, onClose }: AdminSheetProps) {
                       </div>
 
                       {loginError && (
-                        <div className="surface-fade-selected rounded-2xl px-3.5 py-2.5 text-xs font-medium">
+                        <div
+                          role="alert"
+                          className="surface-fade-selected rounded-2xl px-3.5 py-2.5 text-xs font-medium"
+                        >
                           {loginError}
                         </div>
                       )}
 
                       {cooldownLeft > 0 && (
-                        <div className="text-xs text-[#191612]/60 dark:text-[#F7F5F0]/60">
+                        <div className="text-xs text-black/60 dark:text-white/60">
                           Повторная попытка через{' '}
                           <span className="font-mono font-semibold">{cooldownLeft} сек</span>
                         </div>
@@ -488,7 +506,7 @@ export function AdminSheet({ isOpen, onClose }: AdminSheetProps) {
                       <button
                         type="submit"
                         disabled={loginLoading || cooldownLeft > 0}
-                        className="btn-bronze-fade inline-flex h-12 w-full items-center justify-center gap-2 rounded-2xl px-4 text-xs font-semibold disabled:opacity-50"
+                        className="btn-primary-fade inline-flex h-12 w-full items-center justify-center gap-2 rounded-2xl px-4 text-xs font-semibold disabled:opacity-50"
                       >
                         {loginLoading ? (
                           <Loader2 className="h-4 w-4 animate-spin" />
@@ -498,6 +516,10 @@ export function AdminSheet({ isOpen, onClose }: AdminSheetProps) {
                           'Войти'
                         )}
                       </button>
+
+                      <p className="text-[11px] text-black/45 dark:text-white/45">
+                        Сессия хранится только в этой вкладке и автоматически завершается через 30 минут бездействия.
+                      </p>
                     </form>
                   )}
                 </div>
@@ -506,7 +528,7 @@ export function AdminSheet({ isOpen, onClose }: AdminSheetProps) {
                   {/* Показатели */}
                   <div className="grid grid-cols-3 gap-2">
                     <div className="surface-fade rounded-2xl p-3">
-                      <div className="text-[11px] text-[#191612]/55 dark:text-[#F7F5F0]/55">
+                      <div className="text-[11px] text-black/55 dark:text-white/55">
                         Сегодня
                       </div>
                       <div className="mt-0.5 font-mono text-lg font-semibold">
@@ -514,15 +536,15 @@ export function AdminSheet({ isOpen, onClose }: AdminSheetProps) {
                       </div>
                     </div>
                     <div className="surface-fade rounded-2xl p-3">
-                      <div className="text-[11px] text-[#191612]/55 dark:text-[#F7F5F0]/55">
+                      <div className="text-[11px] text-black/55 dark:text-white/55">
                         Новых
                       </div>
-                      <div className="mt-0.5 font-mono text-lg font-semibold text-[#7D511B] dark:text-[#E6B875]">
+                      <div className="mt-0.5 font-mono text-lg font-semibold">
                         {stats.newCount}
                       </div>
                     </div>
                     <div className="surface-fade rounded-2xl p-3">
-                      <div className="text-[11px] text-[#191612]/55 dark:text-[#F7F5F0]/55">
+                      <div className="text-[11px] text-black/55 dark:text-white/55">
                         План дня
                       </div>
                       <div className="mt-0.5 truncate font-mono text-base font-semibold sm:text-lg">
@@ -548,7 +570,7 @@ export function AdminSheet({ isOpen, onClose }: AdminSheetProps) {
                           className={[
                             'h-9 rounded-2xl px-3 text-xs font-medium transition-all',
                             filter === tab.id
-                              ? 'btn-bronze-fade font-semibold'
+                              ? 'btn-primary-fade font-semibold'
                               : 'surface-fade-soft',
                           ].join(' ')}
                         >
@@ -579,26 +601,30 @@ export function AdminSheet({ isOpen, onClose }: AdminSheetProps) {
                   {/* Поиск */}
                   <input
                     type="search"
+                    maxLength={80}
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Поиск по имени, телефону, мастеру или коду"
-                    className="surface-fade h-10 w-full rounded-2xl px-4 text-sm outline-none placeholder:text-[#191612]/35 focus:border-[#C88A3B]/70 dark:placeholder:text-[#F7F5F0]/35"
+                    className="surface-fade h-10 w-full rounded-2xl px-4 text-sm outline-none placeholder:text-black/35 focus:border-black/50 dark:placeholder:text-white/35 dark:focus:border-white/50"
                   />
 
                   {listError && (
-                    <div className="surface-fade-selected rounded-2xl p-3 text-xs">
+                    <div
+                      role="alert"
+                      className="surface-fade-selected rounded-2xl p-3 text-xs"
+                    >
                       {listError}
                     </div>
                   )}
 
                   {/* Список */}
                   {loadingList && bookings.length === 0 ? (
-                    <div className="flex h-28 items-center justify-center gap-2 text-xs text-[#191612]/55 dark:text-[#F7F5F0]/55">
-                      <Loader2 className="h-4 w-4 animate-spin text-[#C88A3B]" />
+                    <div className="flex h-28 items-center justify-center gap-2 text-xs text-black/55 dark:text-white/55">
+                      <Loader2 className="h-4 w-4 animate-spin text-black dark:text-white" />
                       <span>Загрузка…</span>
                     </div>
                   ) : filteredBookings.length === 0 ? (
-                    <div className="surface-fade-soft rounded-3xl p-6 text-center text-xs text-[#191612]/55 dark:text-[#F7F5F0]/55">
+                    <div className="surface-fade-soft rounded-3xl p-6 text-center text-xs text-black/55 dark:text-white/55">
                       {bookings.length === 0
                         ? 'Записей пока нет.'
                         : 'По выбранному фильтру записей нет.'}
@@ -607,7 +633,8 @@ export function AdminSheet({ isOpen, onClose }: AdminSheetProps) {
                     <div className="space-y-2.5">
                       {filteredBookings.map((row) => {
                         const statusMeta = BOOKING_STATUS_META[row.status];
-                        const phoneDigits = row.client_phone.replace(/\D/g, '');
+                        const telHref = safeTelHref(row.client_phone);
+                        const phoneDigits = safePhoneDigits(row.client_phone);
                         const encodedMsg = buildClientMessage(row);
                         const isBusy = busyId === row.id;
                         const isConfirmingDelete = confirmDeleteId === row.id;
@@ -619,10 +646,10 @@ export function AdminSheet({ isOpen, onClose }: AdminSheetProps) {
                           >
                             <div className="flex flex-wrap items-center justify-between gap-2">
                               <div className="flex items-center gap-2 font-mono">
-                                <span className="font-semibold text-[#6E491E] dark:text-[#E6B875]">
+                                <span className="font-semibold text-[#0A0A0A] dark:text-white">
                                   {formatIsoDateRu(row.booking_date)}, {row.booking_time}
                                 </span>
-                                <span className="text-[11px] text-[#191612]/45 dark:text-[#F7F5F0]/45">
+                                <span className="text-[11px] text-black/45 dark:text-white/45">
                                   {row.booking_code}
                                 </span>
                               </div>
@@ -642,28 +669,38 @@ export function AdminSheet({ isOpen, onClose }: AdminSheetProps) {
                                   {row.client_name}
                                 </div>
                                 <div className="mt-1 flex flex-wrap gap-2.5 text-[11px]">
-                                  <a
-                                    href={`tel:${row.client_phone}`}
-                                    className="font-mono font-medium underline underline-offset-2"
-                                  >
-                                    {displayPhone(row.client_phone)}
-                                  </a>
-                                  <a
-                                    href={`https://wa.me/${phoneDigits}?text=${encodedMsg}`}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="text-[#191612]/65 hover:underline dark:text-[#F7F5F0]/65"
-                                  >
-                                    WhatsApp
-                                  </a>
-                                  <a
-                                    href={`https://t.me/+${phoneDigits}`}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="text-[#191612]/65 hover:underline dark:text-[#F7F5F0]/65"
-                                  >
-                                    Telegram
-                                  </a>
+                                  {telHref !== '#' ? (
+                                    <a
+                                      href={telHref}
+                                      className="font-mono font-medium underline underline-offset-2"
+                                    >
+                                      {displayPhone(row.client_phone)}
+                                    </a>
+                                  ) : (
+                                    <span className="font-mono font-medium">
+                                      {displayPhone(row.client_phone)}
+                                    </span>
+                                  )}
+                                  {phoneDigits && (
+                                    <>
+                                      <a
+                                        href={`https://wa.me/${phoneDigits}?text=${encodedMsg}`}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="text-black/65 hover:underline dark:text-white/65"
+                                      >
+                                        WhatsApp
+                                      </a>
+                                      <a
+                                        href={`https://t.me/+${phoneDigits}`}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="text-black/65 hover:underline dark:text-white/65"
+                                      >
+                                        Telegram
+                                      </a>
+                                    </>
+                                  )}
                                 </div>
                               </div>
 
@@ -671,14 +708,14 @@ export function AdminSheet({ isOpen, onClose }: AdminSheetProps) {
                                 <div className="text-sm font-semibold">
                                   {formatPrice(row.total_price)}
                                 </div>
-                                <div className="font-sans text-[11px] text-[#191612]/55 dark:text-[#F7F5F0]/55">
+                                <div className="font-sans text-[11px] text-black/55 dark:text-white/55">
                                   {formatDurationRu(row.duration_minutes)}
                                 </div>
                               </div>
                             </div>
 
-                            <div className="text-[#191612]/70 dark:text-[#F7F5F0]/70">
-                              <span className="font-medium text-[#191612] dark:text-[#F7F5F0]">
+                            <div className="text-black/70 dark:text-white/70">
+                              <span className="font-medium text-[#0A0A0A] dark:text-white">
                                 {row.barber_name}:
                               </span>{' '}
                               {row.services.map((s) => s.name).join(', ')}
@@ -703,7 +740,7 @@ export function AdminSheet({ isOpen, onClose }: AdminSheetProps) {
                                       className={[
                                         'h-8 rounded-xl px-2.5 text-[11px] font-medium transition-all',
                                         active
-                                          ? 'btn-bronze-fade font-semibold'
+                                          ? 'btn-primary-fade font-semibold'
                                           : 'surface-fade-soft',
                                       ].join(' ')}
                                     >
@@ -719,7 +756,7 @@ export function AdminSheet({ isOpen, onClose }: AdminSheetProps) {
                                     type="button"
                                     disabled={isBusy}
                                     onClick={() => void handleDelete(row.id)}
-                                    className="btn-bronze-fade h-8 rounded-xl px-3 text-[11px] font-semibold"
+                                    className="btn-primary-fade h-8 rounded-xl px-3 text-[11px] font-semibold"
                                   >
                                     {isBusy ? '…' : 'Подтвердить'}
                                   </button>
@@ -736,7 +773,7 @@ export function AdminSheet({ isOpen, onClose }: AdminSheetProps) {
                                   type="button"
                                   disabled={isBusy}
                                   onClick={() => setConfirmDeleteId(row.id)}
-                                  className="text-[11px] text-[#191612]/45 hover:text-[#191612] hover:underline dark:text-[#F7F5F0]/45 dark:hover:text-[#F7F5F0]"
+                                  className="text-[11px] text-black/45 hover:text-black hover:underline dark:text-white/45 dark:hover:text-white"
                                 >
                                   Удалить
                                 </button>

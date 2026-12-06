@@ -1,22 +1,40 @@
 import type { RealtimeChannel } from '@supabase/supabase-js';
+import { ALL_BARBER_CHOICES } from '../data/barbershop';
 import type {
   BookedSlot,
   BookingRecord,
   BookingStatus,
   CreateBookingInput,
 } from '../types';
-import { isSlotBooked } from './date';
+import { isSlotBooked, isSlotPastOrAfterClose } from './date';
+import {
+  checkBookingRateLimit,
+  isAllowedBarberId,
+  isAllowedTimeSlot,
+  isValidIsoDate,
+  parseSafeLocalBookings,
+  recordBookingAttemptTimestamp,
+  resolveCanonicalServices,
+} from './security';
 import { isSupabaseConfigured, supabase } from './supabase';
-import { generateBookingCode, generateLocalUuid } from './validation';
+import {
+  generateBookingCode,
+  generateLocalUuid,
+  normalizePhoneForDb,
+  sanitizeClientName,
+  sanitizeComment,
+} from './validation';
 
 const LOCAL_STORAGE_KEY = 'berkut_local_bookings_v1';
+const ALLOWED_PREFERENCES = new Set([
+  'Кофе',
+  'Без разговоров',
+  'Консультация по форме',
+]);
 
 function readLocalBookings(): BookingRecord[] {
   try {
-    const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? (parsed as BookingRecord[]) : [];
+    return parseSafeLocalBookings(window.localStorage.getItem(LOCAL_STORAGE_KEY));
   } catch {
     return [];
   }
@@ -24,9 +42,12 @@ function readLocalBookings(): BookingRecord[] {
 
 function writeLocalBookings(records: BookingRecord[]): void {
   try {
-    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(records));
-  } catch (err) {
-    console.warn('[БЕРКУТ] Не удалось сохранить запись в localStorage:', err);
+    window.localStorage.setItem(
+      LOCAL_STORAGE_KEY,
+      JSON.stringify(records.slice(0, 200))
+    );
+  } catch {
+    // ignore storage quota errors
   }
 }
 
@@ -38,6 +59,10 @@ export async function fetchBookedSlots(
   bookingDate: string,
   barberId: string
 ): Promise<BookedSlot[]> {
+  if (!isValidIsoDate(bookingDate) || !isAllowedBarberId(barberId)) {
+    return [];
+  }
+
   if (!isSupabaseConfigured || !supabase) {
     const local = readLocalBookings();
     return local
@@ -60,25 +85,62 @@ export async function fetchBookedSlots(
   });
 
   if (error) {
-    console.error('[БЕРКУТ] Ошибка загрузки занятых слотов:', error.message);
     throw new Error('Не удалось проверить свободное время. Попробуйте обновить.');
   }
 
   return ((data ?? []) as BookedSlot[]).map((row) => ({
     barber_id: String(row.barber_id),
     booking_time: String(row.booking_time).slice(0, 5),
-    duration_minutes: Number(row.duration_minutes) || 30,
+    duration_minutes: Math.max(15, Math.min(300, Number(row.duration_minutes) || 30)),
   }));
 }
 
 /**
- * Создаёт новую запись в таблице `bookings`.
- * ВАЖНО: `.insert()` выполняется БЕЗ `.select()`, чтобы строгая политика RLS
- * (запрет SELECT для `anon`) гарантированно не блокировала создание записи.
+ * Создаёт новую запись.
+ * - Проверяет клиентский rate-limit (анти-спам).
+ * - Пересчитывает услуги, сумму и длительность строго из канонического прайс-листа.
+ * - Выполняет `.insert()` БЕЗ `.select()` (совместимо со строгим RLS: запрет SELECT для `anon`).
  */
 export async function createBooking(
   input: CreateBookingInput
 ): Promise<{ booking: BookingRecord; storageMode: 'supabase' | 'local' }> {
+  const rateErr = checkBookingRateLimit();
+  if (rateErr) {
+    throw new Error(rateErr);
+  }
+
+  const cleanName = sanitizeClientName(input.client_name);
+  const cleanPhone = normalizePhoneForDb(input.client_phone);
+  const cleanComment = sanitizeComment(input.comment);
+
+  if (cleanName.length < 2 || !/^\+7\d{10}$/.test(cleanPhone)) {
+    throw new Error('Проверьте имя и номер телефона.');
+  }
+
+  if (!isValidIsoDate(input.booking_date) || !isAllowedTimeSlot(input.booking_time)) {
+    throw new Error('Выбрана некорректная дата или время.');
+  }
+
+  if (!isAllowedBarberId(input.barber_id)) {
+    throw new Error('Выбран некорректный мастер.');
+  }
+
+  const barber =
+    ALL_BARBER_CHOICES.find((b) => b.id === input.barber_id) ?? ALL_BARBER_CHOICES[0];
+
+  const canonical = resolveCanonicalServices(input.services.map((s) => s.id));
+  if (canonical.services.length === 0 || canonical.totalPrice <= 0) {
+    throw new Error('Выберите хотя бы одну услугу из прайс-листа.');
+  }
+
+  if (isSlotPastOrAfterClose(input.booking_date, input.booking_time, canonical.totalDuration)) {
+    throw new Error('Это время уже недоступно. Выберите другой слот.');
+  }
+
+  const cleanPreferences = Array.from(new Set(input.preferences))
+    .filter((p) => ALLOWED_PREFERENCES.has(p))
+    .slice(0, 6);
+
   const bookingCode = generateBookingCode();
   const createdAt = new Date().toISOString();
 
@@ -99,8 +161,8 @@ export async function createBooking(
     if (
       isSlotBooked(
         input.booking_time,
-        input.barber_id,
-        input.duration_minutes,
+        barber.id,
+        canonical.totalDuration,
         activeOnDate
       )
     ) {
@@ -110,13 +172,24 @@ export async function createBooking(
     const record: BookingRecord = {
       id: generateLocalUuid(),
       booking_code: bookingCode,
-      ...input,
+      client_name: cleanName,
+      client_phone: cleanPhone,
+      barber_id: barber.id,
+      barber_name: barber.name,
+      booking_date: input.booking_date,
+      booking_time: input.booking_time,
+      services: canonical.services,
+      total_price: canonical.totalPrice,
+      duration_minutes: canonical.totalDuration,
+      preferences: cleanPreferences,
+      comment: cleanComment,
       status: 'new',
       created_at: createdAt,
       updated_at: createdAt,
     };
 
     writeLocalBookings([record, ...existing]);
+    recordBookingAttemptTimestamp();
     return { booking: record, storageMode: 'local' };
   }
 
@@ -124,17 +197,17 @@ export async function createBooking(
   const payload = {
     id,
     booking_code: bookingCode,
-    client_name: input.client_name,
-    client_phone: input.client_phone,
-    barber_id: input.barber_id,
-    barber_name: input.barber_name,
+    client_name: cleanName,
+    client_phone: cleanPhone,
+    barber_id: barber.id,
+    barber_name: barber.name,
     booking_date: input.booking_date,
     booking_time: input.booking_time,
-    services: input.services,
-    total_price: input.total_price,
-    duration_minutes: input.duration_minutes,
-    preferences: input.preferences,
-    comment: input.comment,
+    services: canonical.services,
+    total_price: canonical.totalPrice,
+    duration_minutes: canonical.totalDuration,
+    preferences: cleanPreferences,
+    comment: cleanComment,
     status: 'new' as BookingStatus,
   };
 
@@ -144,13 +217,16 @@ export async function createBooking(
     if (error.code === '23505') {
       throw new Error('Этот слот только что заняли. Выберите другое время.');
     }
-    if (error.code === '23514') {
+    if (error.code === 'P0001' && error.message) {
+      throw new Error(error.message);
+    }
+    if (error.code === '23514' || error.code === '42501') {
       throw new Error('Проверьте корректность имени, телефона и выбранного времени.');
     }
-    console.error('[БЕРКУТ] Ошибка сохранения записи:', error);
     throw new Error('Не удалось отправить запись. Попробуйте снова или позвоните нам.');
   }
 
+  recordBookingAttemptTimestamp();
   return {
     booking: {
       ...payload,
@@ -161,10 +237,6 @@ export async function createBooking(
   };
 }
 
-/**
- * Загружает все записи (ТОЛЬКО для авторизованного администратора через RLS `authenticated`,
- * либо из localStorage в локальном preview-режиме при отсутствии `.env`).
- */
 export async function fetchAllBookingsAdmin(): Promise<BookingRecord[]> {
   if (!isSupabaseConfigured || !supabase) {
     return readLocalBookings();
@@ -176,11 +248,11 @@ export async function fetchAllBookingsAdmin(): Promise<BookingRecord[]> {
       'id, booking_code, client_name, client_phone, barber_id, barber_name, booking_date, booking_time, services, total_price, duration_minutes, preferences, comment, status, created_at, updated_at'
     )
     .order('booking_date', { ascending: true })
-    .order('booking_time', { ascending: true });
+    .order('booking_time', { ascending: true })
+    .limit(500);
 
   if (error) {
-    console.error('[БЕРКУТ] Ошибка загрузки списка записей:', error);
-    throw new Error('Не удалось загрузить записи. Проверьте авторизацию и RLS.');
+    throw new Error('Нет доступа к записям. Проверьте права администратора в Supabase.');
   }
 
   return (data ?? []) as BookingRecord[];
@@ -190,6 +262,10 @@ export async function updateBookingStatusAdmin(
   bookingId: string,
   status: BookingStatus
 ): Promise<void> {
+  if (!['new', 'confirmed', 'completed', 'cancelled'].includes(status)) {
+    throw new Error('Некорректный статус.');
+  }
+
   if (!isSupabaseConfigured || !supabase) {
     const records = readLocalBookings().map((r) =>
       r.id === bookingId
@@ -206,7 +282,6 @@ export async function updateBookingStatusAdmin(
     .eq('id', bookingId);
 
   if (error) {
-    console.error('[БЕРКУТ] Ошибка смены статуса:', error);
     throw new Error('Не удалось обновить статус записи.');
   }
 }
@@ -221,7 +296,6 @@ export async function deleteBookingAdmin(bookingId: string): Promise<void> {
   const { error } = await supabase.from('bookings').delete().eq('id', bookingId);
 
   if (error) {
-    console.error('[БЕРКУТ] Ошибка удаления записи:', error);
     throw new Error('Не удалось удалить запись.');
   }
 }

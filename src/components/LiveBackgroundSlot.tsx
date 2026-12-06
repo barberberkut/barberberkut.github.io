@@ -3,27 +3,24 @@ import { useTheme } from '../context/ThemeContext';
 
 const PLASMA_THEMES = {
   dark: {
-    // Глубокий чёрный, тёмный шоколад, приглушённая бронза и янтарь
-    // Преобладают #08080A и #1A120B для высокой читаемости белого текста
-    colors: ['#08080A', '#08080A', '#1A120B', '#1A120B', '#6E491E', '#9C6B2B'] as const,
-    contrast: 0.94,
-    brightness: -0.07,
-    saturation: 0.88,
+    // Строгий чёрно-белый монохром: глубокий чёрный с мягкими дымчато-белыми волнами
+    colors: ['#060606', '#060606', '#0E0E0E', '#1F1F1F', '#3C3C3C', '#646464'] as const,
+    contrast: 1.0,
+    brightness: -0.09,
+    saturation: 0.0,
     vignette: 0.58,
-    grain: 0.045,
     fallback:
-      'radial-gradient(circle at 80% 18%, rgba(156,107,43,0.34) 0%, rgba(110,73,30,0.22) 26%, #1A120B 56%, #08080A 88%)',
+      'radial-gradient(circle at 80% 18%, #282828 0%, #101010 42%, #060606 84%)',
   },
   light: {
-    // Молочный, бежевый и песочный
-    colors: ['#F5F4F0', '#F5F4F0', '#EAE4D7', '#D6B88D'] as const,
-    contrast: 0.92,
+    // Строгий бело-чёрный монохром: чистый белый с мягкими графитово-серыми волнами
+    colors: ['#FFFFFF', '#FFFFFF', '#F2F2F2', '#E2E2E2', '#CFCFCF', '#B8B8B8'] as const,
+    contrast: 0.96,
     brightness: 0.02,
-    saturation: 0.85,
-    vignette: 0.1,
-    grain: 0.035,
+    saturation: 0.0,
+    vignette: 0.08,
     fallback:
-      'radial-gradient(circle at 80% 18%, #D6B88D 0%, #EAE4D7 42%, #F5F4F0 85%)',
+      'radial-gradient(circle at 80% 18%, #D4D4D4 0%, #EFEFEF 42%, #FFFFFF 84%)',
   },
 } as const;
 
@@ -33,22 +30,17 @@ export function LiveBackgroundSlot() {
 
   return (
     <ShaderBackground
-      className="fixed inset-0 -z-10 pointer-events-none"
       colors={cfg.colors}
       scale={1.25}
-      intensity={0.28}
-      warp={0.0}
-      detail={1.6}
+      intensity={0.26}
       contrast={cfg.contrast}
       brightness={cfg.brightness}
       saturation={cfg.saturation}
       vignette={cfg.vignette}
-      blur={0.0}
-      grain={cfg.grain}
+      grain={0.0}
       seed={7.0}
-      drift={0.26}
-      timeScale={0.14}
-      oklab={false}
+      drift={0.24}
+      timeScale={0.12}
       fallbackBackground={cfg.fallback}
     />
   );

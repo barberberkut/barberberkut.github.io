@@ -60,7 +60,7 @@ function BarbershopAppContent() {
   }, []);
 
   return (
-    <div className="relative min-h-[100dvh] text-[#191612] dark:text-[#F7F5F0] transition-colors duration-500">
+    <div className="relative min-h-[100dvh] text-[#0A0A0A] dark:text-white transition-colors duration-300">
       <LiveBackgroundSlot />
 
       <Header />

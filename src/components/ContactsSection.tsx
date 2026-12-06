@@ -18,34 +18,33 @@ export function ContactsSection() {
   return (
     <section
       id="contacts"
-      className="scroll-mt-20 px-4 py-6 sm:px-6 sm:py-10"
+      className="scroll-mt-10 px-4 py-6 sm:px-6 sm:py-10"
     >
       <div className="mx-auto max-w-4xl">
-        <h2 className="font-sans text-xl font-semibold tracking-tight text-[#191612] dark:text-[#F7F5F0]">
+        <h2 className="font-sans text-xl font-semibold tracking-tight text-[#0A0A0A] dark:text-white">
           Контакты
         </h2>
 
         <div className="mt-4 grid gap-3 md:grid-cols-2">
-          {/* Адрес и режим */}
           <div className="surface-fade flex flex-col justify-between gap-5 rounded-3xl p-5 text-sm sm:p-6">
             <div className="space-y-4">
               <div>
-                <div className="text-[11px] font-medium uppercase tracking-wider text-[#191612]/50 dark:text-[#F7F5F0]/50">
+                <div className="text-[11px] font-medium uppercase tracking-wider text-black/45 dark:text-white/45">
                   Адрес
                 </div>
-                <div className="mt-1 font-medium text-[#191612] dark:text-[#F7F5F0]">
+                <div className="mt-1 font-medium text-[#0A0A0A] dark:text-white">
                   {BARBERSHOP_INFO.addressFull}
                 </div>
-                <div className="mt-0.5 text-xs text-[#191612]/55 dark:text-[#F7F5F0]/55">
+                <div className="mt-0.5 text-xs text-black/50 dark:text-white/50">
                   {BARBERSHOP_INFO.buildingNote}
                 </div>
               </div>
 
               <div>
-                <div className="text-[11px] font-medium uppercase tracking-wider text-[#191612]/50 dark:text-[#F7F5F0]/50">
+                <div className="text-[11px] font-medium uppercase tracking-wider text-black/45 dark:text-white/45">
                   Метро
                 </div>
-                <div className="mt-1 text-[#191612]/85 dark:text-[#F7F5F0]/85">
+                <div className="mt-1 text-black/80 dark:text-white/80">
                   {BARBERSHOP_INFO.metro
                     .map((m) => `${m.name} (${m.walk})`)
                     .join(', ')}
@@ -54,18 +53,18 @@ export function ContactsSection() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <div className="text-[11px] font-medium uppercase tracking-wider text-[#191612]/50 dark:text-[#F7F5F0]/50">
+                  <div className="text-[11px] font-medium uppercase tracking-wider text-black/45 dark:text-white/45">
                     Режим работы
                   </div>
-                  <div className="mt-1 font-medium text-[#191612] dark:text-[#F7F5F0]">
+                  <div className="mt-1 font-medium text-[#0A0A0A] dark:text-white">
                     10:00–22:00
                   </div>
                 </div>
                 <div>
-                  <div className="text-[11px] font-medium uppercase tracking-wider text-[#191612]/50 dark:text-[#F7F5F0]/50">
+                  <div className="text-[11px] font-medium uppercase tracking-wider text-black/45 dark:text-white/45">
                     Оплата
                   </div>
-                  <div className="mt-1 text-[#191612]/85 dark:text-[#F7F5F0]/85">
+                  <div className="mt-1 text-black/80 dark:text-white/80">
                     {BARBERSHOP_INFO.paymentMethods.join(', ')}
                   </div>
                 </div>
@@ -77,7 +76,7 @@ export function ContactsSection() {
                 href={BARBERSHOP_INFO.links.yandexRoute}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-bronze-fade inline-flex h-10 flex-1 items-center justify-center rounded-2xl px-4 text-xs font-semibold"
+                className="btn-primary-fade inline-flex h-10 flex-1 items-center justify-center rounded-2xl px-4 text-xs font-semibold"
               >
                 Маршрут
               </a>
@@ -91,15 +90,14 @@ export function ContactsSection() {
             </div>
           </div>
 
-          {/* Связь и карты */}
           <div className="surface-fade flex flex-col justify-between gap-5 rounded-3xl p-5 sm:p-6">
             <div>
-              <div className="text-[11px] font-medium uppercase tracking-wider text-[#191612]/50 dark:text-[#F7F5F0]/50">
+              <div className="text-[11px] font-medium uppercase tracking-wider text-black/45 dark:text-white/45">
                 Телефон
               </div>
               <a
                 href={BARBERSHOP_INFO.phoneHref}
-                className="mt-1 inline-block font-mono text-xl font-semibold tracking-tight text-[#191612] hover:text-[#7D511B] dark:text-[#F7F5F0] dark:hover:text-[#E6B875] transition-colors"
+                className="mt-1 inline-block font-mono text-xl font-semibold tracking-tight text-[#0A0A0A] hover:underline dark:text-white"
               >
                 {BARBERSHOP_INFO.phoneDisplay}
               </a>
@@ -127,7 +125,7 @@ export function ContactsSection() {
             </div>
 
             <div>
-              <div className="text-[11px] font-medium uppercase tracking-wider text-[#191612]/50 dark:text-[#F7F5F0]/50">
+              <div className="text-[11px] font-medium uppercase tracking-wider text-black/45 dark:text-white/45">
                 Отзывы на картах
               </div>
               <div className="mt-2.5 flex flex-col gap-2">
@@ -135,7 +133,7 @@ export function ContactsSection() {
                   href={BARBERSHOP_INFO.links.yandexReviews}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="surface-fade-soft flex h-10 items-center justify-between rounded-2xl px-3.5 text-xs font-medium text-[#191612]/85 hover:text-[#191612] dark:text-[#F7F5F0]/85 dark:hover:text-[#F7F5F0] transition-colors"
+                  className="surface-fade-soft flex h-10 items-center justify-between rounded-2xl px-3.5 text-xs font-medium text-black/80 hover:text-black dark:text-white/80 dark:hover:text-white transition-colors"
                 >
                   <span>Яндекс.Карты</span>
                   <ArrowUpRight className="h-3.5 w-3.5 opacity-60" />
@@ -144,7 +142,7 @@ export function ContactsSection() {
                   href={BARBERSHOP_INFO.links.twoGisReviews}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="surface-fade-soft flex h-10 items-center justify-between rounded-2xl px-3.5 text-xs font-medium text-[#191612]/85 hover:text-[#191612] dark:text-[#F7F5F0]/85 dark:hover:text-[#F7F5F0] transition-colors"
+                  className="surface-fade-soft flex h-10 items-center justify-between rounded-2xl px-3.5 text-xs font-medium text-black/80 hover:text-black dark:text-white/80 dark:hover:text-white transition-colors"
                 >
                   <span>2ГИС</span>
                   <ArrowUpRight className="h-3.5 w-3.5 opacity-60" />

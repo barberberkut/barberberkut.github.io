@@ -10,33 +10,33 @@ export function Header() {
       <div className="surface-fade mx-auto flex min-h-[52px] max-w-4xl items-center justify-between gap-4 rounded-2xl px-4 sm:px-5">
         <a
           href="#top"
-          className="flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.2em] text-[#191612] dark:text-[#F7F5F0] focus:outline-none"
+          className="flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.2em] text-[#0A0A0A] dark:text-white focus:outline-none"
         >
           <span>{BARBERSHOP_INFO.brandName}</span>
-          <span className="hidden text-[11px] font-normal normal-case tracking-normal text-[#191612]/55 dark:text-[#F7F5F0]/55 sm:inline">
+          <span className="hidden text-[11px] font-normal normal-case tracking-normal text-black/50 dark:text-white/50 sm:inline">
             Люблинская, 102А
           </span>
         </a>
 
         <nav
           aria-label="Навигация"
-          className="hidden md:flex items-center gap-6 text-[13px] font-medium text-[#191612]/70 dark:text-[#F7F5F0]/70"
+          className="hidden md:flex items-center gap-6 text-[13px] font-medium text-black/65 dark:text-white/65"
         >
           <a
             href="#services"
-            className="hover:text-[#191612] dark:hover:text-[#F7F5F0] transition-colors"
+            className="hover:text-black dark:hover:text-white transition-colors"
           >
             Услуги
           </a>
           <a
             href="#barbers"
-            className="hover:text-[#191612] dark:hover:text-[#F7F5F0] transition-colors"
+            className="hover:text-black dark:hover:text-white transition-colors"
           >
             Мастера
           </a>
           <a
             href="#contacts"
-            className="hover:text-[#191612] dark:hover:text-[#F7F5F0] transition-colors"
+            className="hover:text-black dark:hover:text-white transition-colors"
           >
             Контакты
           </a>
@@ -50,9 +50,9 @@ export function Header() {
           className="btn-ghost-fade flex h-9 w-9 items-center justify-center rounded-2xl touch-manipulation"
         >
           {isDark ? (
-            <Sun className="h-4 w-4 text-[#E6B875]" strokeWidth={1.75} />
+            <Sun className="h-4 w-4 text-white" strokeWidth={1.75} />
           ) : (
-            <Moon className="h-4 w-4 text-[#6E491E]" strokeWidth={1.75} />
+            <Moon className="h-4 w-4 text-black" strokeWidth={1.75} />
           )}
         </button>
       </div>
