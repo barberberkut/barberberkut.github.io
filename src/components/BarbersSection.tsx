@@ -1,4 +1,5 @@
 import { BARBERS } from '../data/barbershop';
+import { CornerTicks } from './ui/CornerTicks';
 
 interface BarbersSectionProps {
   onSelectBarberForBooking: (barberId: string) => void;
@@ -13,16 +14,28 @@ export function BarbersSection({
       className="scroll-mt-16 px-4 py-5 sm:px-6 sm:py-9"
     >
       <div className="mx-auto max-w-4xl">
-        <h2 className="font-sans text-lg font-semibold tracking-tight text-[#18181B] dark:text-[#F4F4F5] sm:text-xl">
-          Мастера
-        </h2>
+        <div>
+          <div className="mb-1 font-mono text-[10px] uppercase tracking-[0.2em] opacity-40">
+            03 / МАСТЕРА
+          </div>
+          <h2 className="font-sans text-lg font-semibold tracking-tight text-[#18181B] dark:text-[#F4F4F5] sm:text-xl">
+            Мастера
+          </h2>
+        </div>
 
         <div className="mt-3.5 grid gap-2.5 sm:grid-cols-3 sm:gap-3">
-          {BARBERS.map((barber) => (
+          {BARBERS.map((barber, idx) => (
             <div
               key={barber.id}
-              className="card-solid flex min-w-0 items-center justify-between gap-3 rounded-2xl p-3.5 sm:flex-col sm:items-start sm:p-4"
+              className="card-solid relative flex min-w-0 items-center justify-between gap-3 rounded-2xl p-4 sm:flex-col sm:items-start sm:p-4"
             >
+              <CornerTicks />
+
+              <div className="hidden w-full items-center justify-between font-mono text-[10px] uppercase tracking-[0.2em] opacity-40 sm:flex">
+                <span>BRB-{String(idx + 1).padStart(2, '0')}</span>
+                <span>{barber.role}</span>
+              </div>
+
               <div className="flex min-w-0 flex-1 items-center gap-3 sm:w-full">
                 {barber.photoUrl ? (
                   <img
@@ -37,13 +50,13 @@ export function BarbersSection({
                 )}
 
                 <div className="min-w-0 flex-1">
+                  <div className="mb-0.5 font-mono text-[10px] uppercase tracking-[0.2em] opacity-40 sm:hidden">
+                    BRB-{String(idx + 1).padStart(2, '0')} / {barber.role}
+                  </div>
                   <div className="flex items-baseline gap-2">
                     <h3 className="truncate text-sm font-semibold text-[#18181B] dark:text-[#F4F4F5]">
                       {barber.name}
                     </h3>
-                    <span className="shrink-0 text-[11px] text-[#78716C] dark:text-[#76767F]">
-                      {barber.role}
-                    </span>
                   </div>
                   <p className="mt-0.5 truncate text-xs text-[#57534E] dark:text-[#A1A1AA] sm:whitespace-normal">
                     {barber.focus}

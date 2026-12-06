@@ -7,6 +7,7 @@ import {
   formatPrice,
 } from '../data/barbershop';
 import type { ServiceCategory, ServiceItem } from '../types';
+import { CornerTicks } from './ui/CornerTicks';
 
 interface ServiceBuilderProps {
   selectedIds: string[];
@@ -123,6 +124,9 @@ export function ServiceBuilder({
       <div className="mx-auto max-w-4xl">
         <div className="flex items-end justify-between gap-3">
           <div>
+            <div className="mb-1 font-mono text-[10px] uppercase tracking-[0.2em] opacity-40">
+              01 / УСЛУГИ
+            </div>
             <h2 className="font-sans text-lg font-semibold tracking-tight text-[#18181B] dark:text-[#F4F4F5] sm:text-xl">
               Прайс-лист
             </h2>
@@ -183,8 +187,9 @@ export function ServiceBuilder({
           initial={{ opacity: 0.6, y: 4 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.18, ease: EASE_SNAPPY }}
-          className="card-solid mt-3 overflow-hidden rounded-2xl"
+          className="card-solid relative mt-3 overflow-hidden rounded-2xl"
         >
+          <CornerTicks />
           {sections.map((group, groupIdx) => (
             <div
               key={group.id}
@@ -195,8 +200,11 @@ export function ServiceBuilder({
               }
             >
               {group.label && (
-                <div className="border-b border-[#E4E0D8] bg-[#FAF8F4] px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#78716C] dark:border-[#222226] dark:bg-[#101012] dark:text-[#76767F] sm:px-5">
-                  {group.label}
+                <div className="flex items-center justify-between border-b border-[#E4E0D8] bg-[#FAF8F4] px-5 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#78716C] dark:border-[#222226] dark:bg-[#101012] dark:text-[#76767F]">
+                  <span>{group.label}</span>
+                  <span className="font-mono text-[10px] font-normal tracking-[0.2em] tabular-nums opacity-40">
+                    {String(groupIdx + 1).padStart(2, '0')} · {String(group.items.length).padStart(2, '0')}
+                  </span>
                 </div>
               )}
               <div className="divide-y divide-[#E4E0D8] dark:divide-[#222226]">

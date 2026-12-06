@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { BARBERSHOP_INFO } from '../data/barbershop';
+import { CornerTicks } from './ui/CornerTicks';
 
 export function ContactsSection() {
   const [copied, setCopied] = useState(false);
@@ -21,16 +22,27 @@ export function ContactsSection() {
       className="scroll-mt-16 px-4 py-5 sm:px-6 sm:py-9"
     >
       <div className="mx-auto max-w-4xl">
-        <h2 className="font-sans text-lg font-semibold tracking-tight text-[#18181B] dark:text-[#F4F4F5] sm:text-xl">
-          Контакты
-        </h2>
+        <div>
+          <div className="mb-1 font-mono text-[10px] uppercase tracking-[0.2em] opacity-40">
+            04 / ЛОКАЦИЯ
+          </div>
+          <h2 className="font-sans text-lg font-semibold tracking-tight text-[#18181B] dark:text-[#F4F4F5] sm:text-xl">
+            Контакты
+          </h2>
+        </div>
 
         <div className="mt-3.5 grid gap-2.5 sm:gap-3 md:grid-cols-2">
-          <div className="card-solid flex min-w-0 flex-col justify-between gap-4 rounded-2xl p-4 text-sm sm:p-5">
+          <div className="card-solid relative flex min-w-0 flex-col justify-between gap-4 rounded-2xl p-4 text-sm sm:p-5">
+            <CornerTicks />
             <div className="space-y-3.5">
               <div>
-                <div className="text-[11px] font-medium uppercase tracking-wider text-[#78716C] dark:text-[#76767F]">
-                  Адрес
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-medium uppercase tracking-wider text-[#78716C] dark:text-[#76767F]">
+                    Адрес
+                  </span>
+                  <span className="font-mono text-[10px] uppercase tracking-[0.2em] opacity-40">
+                    01 / ТОЧКА
+                  </span>
                 </div>
                 <div className="mt-1 font-medium text-[#18181B] dark:text-[#F4F4F5]">
                   {BARBERSHOP_INFO.addressFull}
@@ -90,10 +102,16 @@ export function ContactsSection() {
             </div>
           </div>
 
-          <div className="card-solid flex min-w-0 flex-col justify-between gap-4 rounded-2xl p-4 sm:p-5">
+          <div className="card-solid relative flex min-w-0 flex-col justify-between gap-4 rounded-2xl p-4 sm:p-5">
+            <CornerTicks />
             <div>
-              <div className="text-[11px] font-medium uppercase tracking-wider text-[#78716C] dark:text-[#76767F]">
-                Телефон
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-medium uppercase tracking-wider text-[#78716C] dark:text-[#76767F]">
+                  Телефон
+                </span>
+                <span className="font-mono text-[10px] uppercase tracking-[0.2em] opacity-40">
+                  02 / СВЯЗЬ
+                </span>
               </div>
               <a
                 href={BARBERSHOP_INFO.phoneHref}

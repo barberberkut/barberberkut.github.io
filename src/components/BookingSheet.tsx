@@ -28,6 +28,7 @@ import {
 } from '../lib/validation';
 import type { BookedSlot, BookingRecord, ServiceItem } from '../types';
 import { BookingPass } from './BookingPass';
+import { CornerTicks } from './ui/CornerTicks';
 
 type SheetStep = 'barber' | 'datetime' | 'details' | 'pass';
 
@@ -363,6 +364,8 @@ export function BookingSheet({
             transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
             className="relative z-10 flex max-h-[93dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-2xl border-t border-x border-[#E4E0D8] bg-[#FFFFFF] text-[#18181B] shadow-[0_-12px_40px_rgba(24,24,27,0.12)] dark:border-[#222226] dark:bg-[#141416] dark:text-[#F4F4F5] dark:shadow-[0_-16px_48px_rgba(0,0,0,0.8)] sm:max-h-[88dvh] sm:rounded-2xl sm:border sm:shadow-[0_24px_60px_rgba(24,24,27,0.16)]"
           >
+            <CornerTicks />
+
             {/* Хэндл шторки на мобильном */}
             <div className="flex justify-center pt-2 sm:hidden" aria-hidden="true">
               <span className="h-1 w-9 rounded-full bg-[#D8D3C8] dark:bg-[#323238]" />
@@ -384,17 +387,18 @@ export function BookingSheet({
                   </button>
                 )}
                 <div>
-                  <h2 className="text-base font-semibold leading-tight tracking-tight">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.2em] opacity-40">
+                    {step === 'barber' && '01 / 03 · ВЫБОР'}
+                    {step === 'datetime' && '02 / 03 · РАСПИСАНИЕ'}
+                    {step === 'details' && '03 / 03 · ДАННЫЕ'}
+                    {step === 'pass' && '04 / ТАЛОН'}
+                  </p>
+                  <h2 className="mt-0.5 text-base font-semibold leading-tight tracking-tight">
                     {step === 'barber' && 'Услуги и мастер'}
                     {step === 'datetime' && 'Дата и время'}
                     {step === 'details' && 'Контакты'}
                     {step === 'pass' && 'Запись'}
                   </h2>
-                  {step !== 'pass' && (
-                    <p className="text-[11px] text-[#78716C] dark:text-[#8A8A94]">
-                      Шаг {stepIndex} из 3
-                    </p>
-                  )}
                 </div>
               </div>
 
@@ -449,10 +453,15 @@ export function BookingSheet({
                     <div className="space-y-5">
                       <div>
                         <div className="flex items-center justify-between gap-2 text-xs">
-                          <span className="font-semibold text-[#18181B] dark:text-[#F4F4F5]">
-                            {selectedServices.length > 0
-                              ? `Услуги (${selectedServices.length})`
-                              : 'Выберите услуги'}
+                          <span className="flex items-center gap-2 font-semibold text-[#18181B] dark:text-[#F4F4F5]">
+                            <span className="font-mono text-[10px] font-normal uppercase tracking-[0.2em] opacity-40">
+                              01.1
+                            </span>
+                            <span>
+                              {selectedServices.length > 0
+                                ? `Услуги (${selectedServices.length})`
+                                : 'Выберите услуги'}
+                            </span>
                           </span>
                           {selectedServices.length > 0 && (
                             <span className="font-mono font-semibold tabular-nums text-[#966120] dark:text-[#C88A3B]">
@@ -537,8 +546,11 @@ export function BookingSheet({
 
                       {/* Выбор мастера */}
                       <div>
-                        <div className="text-xs font-semibold text-[#18181B] dark:text-[#F4F4F5]">
-                          Мастер
+                        <div className="flex items-center gap-2 text-xs font-semibold text-[#18181B] dark:text-[#F4F4F5]">
+                          <span className="font-mono text-[10px] font-normal uppercase tracking-[0.2em] opacity-40">
+                            01.2
+                          </span>
+                          <span>Мастер</span>
                         </div>
                         <div className="mt-2.5 grid grid-cols-2 gap-2">
                           {ALL_BARBER_CHOICES.map((barber) => {
@@ -604,8 +616,11 @@ export function BookingSheet({
 
                       {/* Дата */}
                       <div>
-                        <div className="text-xs font-semibold text-[#18181B] dark:text-[#F4F4F5]">
-                          Дата
+                        <div className="flex items-center gap-2 text-xs font-semibold text-[#18181B] dark:text-[#F4F4F5]">
+                          <span className="font-mono text-[10px] font-normal uppercase tracking-[0.2em] opacity-40">
+                            02.1
+                          </span>
+                          <span>Дата</span>
                         </div>
                         <div className="no-scrollbar -mx-4 mt-2 flex gap-1.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-7 sm:overflow-visible sm:px-0">
                           {days.map((day) => {
@@ -657,8 +672,11 @@ export function BookingSheet({
                       {/* Время */}
                       <div>
                         <div className="flex items-center justify-between text-xs">
-                          <span className="font-semibold text-[#18181B] dark:text-[#F4F4F5]">
-                            Время (МСК)
+                          <span className="flex items-center gap-2 font-semibold text-[#18181B] dark:text-[#F4F4F5]">
+                            <span className="font-mono text-[10px] font-normal uppercase tracking-[0.2em] opacity-40">
+                              02.2
+                            </span>
+                            <span>Время (МСК)</span>
                           </span>
                           <button
                             type="button"

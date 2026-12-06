@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { BARBERSHOP_INFO } from '../data/barbershop';
 import { getOpenStatus } from '../lib/date';
 import { BrandLogo } from './BrandLogo';
+import { CornerTicks } from './ui/CornerTicks';
 
 const EASE_SNAPPY: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
@@ -23,8 +24,9 @@ export function HeroSection() {
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45, ease: EASE_SNAPPY }}
-          className="card-solid rounded-2xl p-4 sm:p-6"
+          className="card-solid relative rounded-2xl p-4 sm:p-6"
         >
+          <CornerTicks />
           <div className="flex items-start gap-3.5 sm:items-center sm:gap-5">
             <BrandLogo />
 

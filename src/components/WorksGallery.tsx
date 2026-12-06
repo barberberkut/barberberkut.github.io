@@ -94,6 +94,9 @@ export function WorksGallery({ onBookService }: WorksGalleryProps) {
       <div className="mx-auto max-w-4xl">
         <div className="flex items-end justify-between gap-3">
           <div>
+            <div className="mb-1 font-mono text-[10px] uppercase tracking-[0.2em] opacity-40">
+              02 / РАБОТЫ
+            </div>
             <h2 className="font-sans text-lg font-semibold tracking-tight text-[#18181B] dark:text-[#F4F4F5] sm:text-xl">
               Работы
             </h2>
