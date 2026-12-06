@@ -9,8 +9,8 @@ import type {
 export const BARBERSHOP_INFO = {
   brandName: 'БЕРКУТ',
   brandSubtitle: 'Барбершоп',
-  heroHeadline: 'БЕРКУТ',
-  heroSlogan: 'Мужские стрижки, моделирование бороды и опасное бритьё.',
+  heroHeadline: 'Мужские стрижки и бритьё в Марьино',
+  heroSlogan: 'Точная форма, моделирование бороды и опасное бритьё без лишней суеты.',
   addressFull: 'Москва, Люблинская ул., 102А, 109369, этаж\u00A01',
   addressShort: 'Люблинская ул., 102А, этаж\u00A01',
   buildingNote: 'ТЦ «Марьинский пассаж», вход с улицы',
@@ -270,26 +270,26 @@ export const BOOKING_STATUS_META: Record<
   new: {
     label: 'Новая',
     badgeClass:
-      'bg-zinc-950 text-white border-zinc-950 dark:bg-white dark:text-zinc-950 dark:border-white',
-    dot: 'bg-white dark:bg-zinc-950',
+      'bg-gradient-to-bl from-[#C88A3B]/40 via-[#C88A3B]/15 to-transparent border-t border-r border-[#C88A3B]/55 text-[#5E3B11] dark:text-[#F2C98A]',
+    dot: 'bg-[#C88A3B]',
   },
   confirmed: {
     label: 'Подтверждена',
     badgeClass:
-      'bg-transparent text-zinc-950 border-zinc-950 dark:text-white dark:border-white',
-    dot: 'bg-zinc-950 dark:bg-white',
+      'bg-gradient-to-bl from-black/10 via-black/5 to-transparent border-t border-r border-black/20 text-[#191612] dark:from-white/15 dark:via-white/5 dark:to-transparent dark:border-white/25 dark:text-[#F7F5F0]',
+    dot: 'bg-[#191612] dark:bg-[#F7F5F0]',
   },
   completed: {
     label: 'Выполнена',
     badgeClass:
-      'bg-zinc-100 text-zinc-700 border-zinc-300 dark:bg-zinc-900 dark:text-zinc-300 dark:border-zinc-700',
-    dot: 'bg-zinc-500',
+      'bg-gradient-to-bl from-black/5 to-transparent border-t border-r border-black/10 text-stone-600 dark:from-white/10 dark:to-transparent dark:border-white/15 dark:text-stone-300',
+    dot: 'bg-stone-500',
   },
   cancelled: {
     label: 'Отменена',
     badgeClass:
-      'bg-transparent text-zinc-400 border-zinc-200 line-through dark:text-zinc-500 dark:border-zinc-800',
-    dot: 'bg-zinc-400 dark:bg-zinc-600',
+      'bg-transparent border-t border-r border-black/10 text-stone-400 line-through dark:border-white/10 dark:text-stone-500',
+    dot: 'bg-stone-400 dark:bg-stone-600',
   },
 };
 

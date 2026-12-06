@@ -4,14 +4,10 @@ import { getOpenStatus } from '../lib/date';
 import { BrandLogo } from './BrandLogo';
 
 interface HeroSectionProps {
-  onOpenBooking: () => void;
   onScrollToServices: () => void;
 }
 
-export function HeroSection({
-  onOpenBooking,
-  onScrollToServices,
-}: HeroSectionProps) {
+export function HeroSection({ onScrollToServices }: HeroSectionProps) {
   const [openStatus, setOpenStatus] = useState(() => getOpenStatus());
 
   useEffect(() => {
@@ -22,74 +18,69 @@ export function HeroSection({
   }, []);
 
   return (
-    <section id="top" className="px-4 pt-8 pb-8 sm:px-6 sm:pt-14 sm:pb-12">
-      <div className="mx-auto max-w-4xl">
-        <div className="rounded-lg border border-black/10 bg-white/85 p-5 backdrop-blur-md transition-colors duration-300 dark:border-white/10 dark:bg-[#09090B]/85 sm:p-8">
-          <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-3">
-                <BrandLogo size="lg" className="sm:hidden" />
-                <div>
-                  <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-500 dark:text-zinc-400">
-                    Барбершоп / м. Марьино
-                  </div>
-                  <h1 className="mt-1 font-display text-4xl font-bold uppercase leading-none tracking-[0.04em] text-zinc-950 dark:text-white sm:text-6xl">
-                    {BARBERSHOP_INFO.heroHeadline}
-                  </h1>
-                </div>
-              </div>
+    <section id="top" className="px-4 pt-8 pb-6 sm:px-6 sm:pt-14 sm:pb-10">
+      <div className="mx-auto max-w-4xl space-y-5">
+        {/* Единственный логотип + аккуратный заголовок без громоздкой кнопки записи */}
+        <div className="flex items-start gap-4 sm:items-center sm:gap-6">
+          <BrandLogo />
 
-              <p className="mt-4 max-w-md text-sm leading-relaxed text-zinc-700 dark:text-zinc-300 sm:text-[15px]">
-                {BARBERSHOP_INFO.heroSlogan}
-              </p>
-
-              <div className="mt-5 flex flex-wrap gap-2.5">
-                <button
-                  type="button"
-                  onClick={onOpenBooking}
-                  className="inline-flex h-11 flex-1 items-center justify-center rounded-md bg-zinc-950 px-5 text-sm font-semibold text-white hover:bg-zinc-800 active:scale-[0.99] dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200 transition-colors touch-manipulation sm:flex-none"
-                >
-                  Записаться
-                </button>
-                <button
-                  type="button"
-                  onClick={onScrollToServices}
-                  className="inline-flex h-11 items-center justify-center rounded-md border border-black/15 px-5 text-sm font-medium text-zinc-900 hover:bg-black/5 dark:border-white/15 dark:text-zinc-100 dark:hover:bg-white/10 transition-colors touch-manipulation"
-                >
-                  Прайс-лист
-                </button>
-              </div>
+          <div className="min-w-0 flex-1">
+            <div className="text-xs font-medium text-[#7D511B] dark:text-[#D49B54]">
+              Барбершоп БЕРКУТ · м. Марьино
             </div>
-
-            <div className="hidden shrink-0 sm:block">
-              <BrandLogo size="xl" />
-            </div>
+            <h1 className="mt-1 font-sans text-2xl font-semibold tracking-tight text-[#191612] dark:text-[#F7F5F0]">
+              {BARBERSHOP_INFO.heroHeadline}
+            </h1>
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#191612]/70 dark:text-[#F7F5F0]/70">
+              {BARBERSHOP_INFO.heroSlogan}
+            </p>
           </div>
+        </div>
 
-          <div className="mt-6 grid gap-3 border-t border-black/10 pt-4 text-xs dark:border-white/10 sm:grid-cols-3 sm:gap-4">
+        {/* Блок адреса с диагональным растворением (без blur и без сплошной рамки) */}
+        <div className="surface-fade rounded-3xl p-5 sm:p-6">
+          <div className="grid gap-4 text-sm sm:grid-cols-3 sm:items-center">
             <div>
-              <div className="text-zinc-500 dark:text-zinc-500">Адрес</div>
-              <div className="mt-0.5 font-medium text-zinc-950 dark:text-white">
+              <div className="text-[11px] font-medium uppercase tracking-wider text-[#191612]/50 dark:text-[#F7F5F0]/50">
+                Адрес
+              </div>
+              <div className="mt-1 font-medium text-[#191612] dark:text-[#F7F5F0]">
                 {BARBERSHOP_INFO.addressShort}
               </div>
-            </div>
-            <div>
-              <div className="text-zinc-500 dark:text-zinc-500">Время работы</div>
-              <div className="mt-0.5 font-medium text-zinc-950 dark:text-white">
-                10:00–22:00{' '}
-                <span className="font-normal text-zinc-500 dark:text-zinc-400">
-                  ({openStatus.isOpen ? 'открыто' : 'закрыто'})
-                </span>
+              <div className="mt-0.5 text-xs text-[#191612]/55 dark:text-[#F7F5F0]/55">
+                {BARBERSHOP_INFO.buildingNote}
               </div>
             </div>
+
             <div>
-              <div className="text-zinc-500 dark:text-zinc-500">Телефон</div>
+              <div className="text-[11px] font-medium uppercase tracking-wider text-[#191612]/50 dark:text-[#F7F5F0]/50">
+                Режим работы
+              </div>
+              <div className="mt-1 font-medium text-[#191612] dark:text-[#F7F5F0]">
+                Ежедневно, 10:00–22:00
+              </div>
+              <div className="mt-0.5 text-xs text-[#7D511B] dark:text-[#D49B54]">
+                {openStatus.isOpen ? 'Открыто сейчас' : 'Сейчас закрыто'}
+              </div>
+            </div>
+
+            <div className="flex flex-col sm:items-end">
+              <div className="text-[11px] font-medium uppercase tracking-wider text-[#191612]/50 dark:text-[#F7F5F0]/50">
+                Телефон
+              </div>
               <a
                 href={BARBERSHOP_INFO.phoneHref}
-                className="mt-0.5 inline-block font-mono font-medium text-zinc-950 hover:underline dark:text-white"
+                className="mt-1 font-mono text-sm font-medium text-[#191612] hover:text-[#7D511B] dark:text-[#F7F5F0] dark:hover:text-[#E6B875] transition-colors"
               >
                 {BARBERSHOP_INFO.phoneDisplay}
               </a>
+              <button
+                type="button"
+                onClick={onScrollToServices}
+                className="mt-1 w-fit text-xs font-medium text-[#191612]/65 underline decoration-[#C88A3B]/50 underline-offset-4 hover:text-[#191612] dark:text-[#F7F5F0]/65 dark:hover:text-[#F7F5F0] transition-colors"
+              >
+                Выбрать услуги ниже
+              </button>
             </div>
           </div>
         </div>

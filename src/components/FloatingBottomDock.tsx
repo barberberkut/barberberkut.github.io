@@ -19,92 +19,58 @@ export function FloatingBottomDock({
   if (hidden) return null;
 
   return (
-    <>
-      {/* Мобильная нижняя панель */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-black/15 bg-white/95 px-3 pt-2 pb-[max(0.6rem,env(safe-area-inset-bottom))] backdrop-blur-md dark:border-white/15 dark:bg-[#09090B]/95 md:hidden">
-        <div className="mx-auto flex max-w-md flex-col gap-2">
-          <AnimatePresence>
-            {selectedCount > 0 && (
-              <motion.button
-                key="mobile-summary-bar"
-                type="button"
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: 10 }}
-                transition={{ duration: 0.18 }}
-                onClick={onOpenBooking}
-                className="flex h-10 w-full items-center justify-between rounded-md border border-black/15 bg-zinc-100 px-3 text-xs font-medium text-zinc-950 dark:border-white/15 dark:bg-zinc-900 dark:text-white touch-manipulation"
-              >
-                <span className="font-mono tabular-nums">
-                  {selectedCount} шт. / {formatPrice(totalPrice)} / {totalDuration} мин
-                </span>
-                <span className="font-semibold underline underline-offset-2">
-                  Далее
-                </span>
-              </motion.button>
-            )}
-          </AnimatePresence>
-
-          <nav
-            aria-label="Быстрые действия"
-            className="grid grid-cols-[1fr_1fr_1.4fr] gap-2"
-          >
-            <a
-              href={BARBERSHOP_INFO.phoneHref}
-              className="inline-flex h-11 items-center justify-center rounded-md border border-black/15 text-xs font-medium text-zinc-900 active:bg-black/5 dark:border-white/15 dark:text-zinc-100 dark:active:bg-white/10 touch-manipulation"
-            >
-              Позвонить
-            </a>
-            <a
-              href={BARBERSHOP_INFO.links.yandexRoute}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex h-11 items-center justify-center rounded-md border border-black/15 text-xs font-medium text-zinc-900 active:bg-black/5 dark:border-white/15 dark:text-zinc-100 dark:active:bg-white/10 touch-manipulation"
-            >
-              Маршрут
-            </a>
-            <button
+    <div className="fixed inset-x-0 bottom-0 z-30 pointer-events-none bg-gradient-to-t from-[#F5F4F0] via-[#F5F4F0]/80 to-transparent px-4 pt-10 pb-[max(0.85rem,env(safe-area-inset-bottom))] dark:from-[#08080A] dark:via-[#08080A]/80 dark:to-transparent sm:px-6 sm:pb-5">
+      <div className="mx-auto flex max-w-md flex-col gap-2 sm:max-w-lg">
+        <AnimatePresence>
+          {selectedCount > 0 && (
+            <motion.button
+              key="dock-summary"
               type="button"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 10 }}
+              transition={{ duration: 0.2 }}
               onClick={onOpenBooking}
-              className="inline-flex h-11 items-center justify-center rounded-md bg-zinc-950 px-3 text-xs font-semibold text-white active:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:active:bg-zinc-200 touch-manipulation"
+              className="pointer-events-auto flex h-10 w-full items-center justify-between rounded-2xl border-t border-r border-black/15 bg-gradient-to-bl from-[#FAF8F4]/95 via-[#F5F4F0]/90 to-[#EFEAE0]/75 px-4 text-xs text-[#191612] dark:border-white/15 dark:from-[#1D150E]/95 dark:via-[#110D0A]/90 dark:to-[#08080A]/75 dark:text-[#F7F5F0] touch-manipulation"
             >
-              Записаться{selectedCount > 0 ? ` (${selectedCount})` : ''}
-            </button>
-          </nav>
-        </div>
-      </div>
-
-      {/* Десктопная плашка «Итого» */}
-      <AnimatePresence>
-        {selectedCount > 0 && (
-          <motion.div
-            key="desktop-summary-bar"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 20 }}
-            transition={{ duration: 0.2 }}
-            className="fixed inset-x-0 bottom-5 z-30 hidden justify-center px-6 pointer-events-none md:flex"
-          >
-            <button
-              type="button"
-              onClick={onOpenBooking}
-              className="pointer-events-auto flex min-h-[52px] w-full max-w-xl items-center justify-between gap-4 rounded-lg border border-black/20 bg-white/95 px-4 py-2.5 text-left text-zinc-950 shadow-lg backdrop-blur-md hover:border-black/40 dark:border-white/20 dark:bg-zinc-950/95 dark:text-white dark:hover:border-white/40 transition-colors"
-            >
-              <div className="flex items-center gap-3 text-sm">
-                <span className="font-mono font-semibold tabular-nums">
-                  {formatPrice(totalPrice)}
-                </span>
-                <span className="text-zinc-500 dark:text-zinc-400">
-                  {selectedCount} усл. / {totalDuration} мин
-                </span>
-              </div>
-              <span className="inline-flex h-9 items-center rounded-md bg-zinc-950 px-4 text-xs font-semibold text-white dark:bg-white dark:text-zinc-950">
+              <span className="font-mono tabular-nums">
+                {selectedCount} усл. · {formatPrice(totalPrice)} · {totalDuration} мин
+              </span>
+              <span className="font-medium text-[#7D511B] dark:text-[#E6B875]">
                 Выбрать время
               </span>
-            </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </>
+            </motion.button>
+          )}
+        </AnimatePresence>
+
+        {/* Плавающая панель с диагональным растворением (без backdrop-blur и без сплошной рамки) */}
+        <nav
+          aria-label="Быстрые действия"
+          className="pointer-events-auto grid grid-cols-[1fr_1fr_1.45fr] gap-2 rounded-3xl border-t border-r border-black/15 bg-gradient-to-bl from-[#FAF8F4]/95 via-[#F5F4F0]/90 to-[#EFEAE0]/70 p-2 dark:border-white/15 dark:from-[#1D150E]/95 dark:via-[#110D0A]/90 dark:to-[#08080A]/70"
+        >
+          <a
+            href={BARBERSHOP_INFO.phoneHref}
+            className="btn-ghost-fade inline-flex h-12 items-center justify-center rounded-2xl text-xs font-medium touch-manipulation"
+          >
+            Позвонить
+          </a>
+          <a
+            href={BARBERSHOP_INFO.links.yandexRoute}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-ghost-fade inline-flex h-12 items-center justify-center rounded-2xl text-xs font-medium touch-manipulation"
+          >
+            Маршрут
+          </a>
+          <button
+            type="button"
+            onClick={onOpenBooking}
+            className="btn-bronze-fade inline-flex h-12 items-center justify-center rounded-2xl px-4 text-xs font-semibold touch-manipulation"
+          >
+            Записаться{selectedCount > 0 ? ` (${selectedCount})` : ''}
+          </button>
+        </nav>
+      </div>
+    </div>
   );
 }

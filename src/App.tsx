@@ -56,24 +56,17 @@ function BarbershopAppContent() {
   }, [selectedServiceIds]);
 
   const handleBookingCompleted = useCallback(() => {
-    // После успешной записи очищаем конструктор, чтобы при следующем визите было чисто
     setSelectedServiceIds([]);
   }, []);
 
   return (
-    <div className="relative min-h-[100dvh] text-zinc-950 dark:text-white transition-colors duration-300">
+    <div className="relative min-h-[100dvh] text-[#191612] dark:text-[#F7F5F0] transition-colors duration-500">
       <LiveBackgroundSlot />
 
-      <Header
-        onOpenBooking={() => openBooking('any')}
-        selectedCount={selectedServiceIds.length}
-      />
+      <Header />
 
       <main>
-        <HeroSection
-          onOpenBooking={() => openBooking('any')}
-          onScrollToServices={scrollToServices}
-        />
+        <HeroSection onScrollToServices={scrollToServices} />
 
         <ServiceBuilder
           selectedIds={selectedServiceIds}

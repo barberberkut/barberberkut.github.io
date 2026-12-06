@@ -11,18 +11,18 @@ export function Footer({ onOpenAdmin, hasBottomSummary }: FooterProps) {
   return (
     <footer
       className={[
-        'mt-4 border-t border-black/10 bg-white/80 px-4 pt-5 backdrop-blur-md transition-colors duration-300 dark:border-white/10 dark:bg-[#09090B]/80 sm:px-6',
-        hasBottomSummary ? 'pb-36 md:pb-24' : 'pb-24 md:pb-8',
+        'px-4 pt-6 sm:px-6',
+        hasBottomSummary ? 'pb-40 sm:pb-32' : 'pb-28 sm:pb-28',
       ].join(' ')}
     >
-      <div className="mx-auto flex max-w-4xl flex-col gap-3 text-xs text-zinc-500 dark:text-zinc-400 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mx-auto flex max-w-4xl flex-col gap-2.5 border-t border-black/10 pt-5 text-xs text-[#191612]/50 dark:border-white/10 dark:text-[#F7F5F0]/50 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          © {year} {BARBERSHOP_INFO.brandName}, {BARBERSHOP_INFO.addressShort}
+          © {year} {BARBERSHOP_INFO.brandName} · {BARBERSHOP_INFO.addressShort}
         </div>
         <button
           type="button"
           onClick={onOpenAdmin}
-          className="w-fit text-left text-xs text-zinc-500 hover:text-zinc-950 hover:underline dark:text-zinc-500 dark:hover:text-zinc-200 transition-colors"
+          className="w-fit text-left text-xs text-[#191612]/50 hover:text-[#191612] dark:text-[#F7F5F0]/50 dark:hover:text-[#F7F5F0] transition-colors"
         >
           Вход для персонала
         </button>

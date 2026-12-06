@@ -329,7 +329,7 @@ export function AdminSheet({ isOpen, onClose }: AdminSheetProps) {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18 }}
             onClick={onClose}
-            className="absolute inset-0 bg-black/65 backdrop-blur-sm"
+            className="absolute inset-0 bg-black/70"
           />
 
           <motion.div
@@ -339,21 +339,21 @@ export function AdminSheet({ isOpen, onClose }: AdminSheetProps) {
             exit={{ y: '100%' }}
             transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
             className={[
-              'relative z-10 flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-xl border border-black/15 bg-white text-zinc-950 shadow-2xl dark:border-white/15 dark:bg-[#09090B] dark:text-white sm:rounded-xl',
+              'relative z-10 flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-3xl border-t border-r border-black/15 bg-gradient-to-bl from-[#FAF8F4] via-[#F5F4F0] to-[#EBE4D7] text-[#191612] dark:border-white/15 dark:from-[#1B130C] dark:via-[#100C09] dark:to-[#08080A] dark:text-[#F7F5F0] sm:rounded-3xl',
               isAuthorized ? 'max-w-3xl' : 'max-w-sm',
             ].join(' ')}
           >
             {/* Шапка */}
-            <div className="flex items-center justify-between gap-3 border-b border-black/10 px-4 py-3 dark:border-white/10 sm:px-5">
+            <div className="flex items-center justify-between gap-3 px-5 pt-4 pb-3">
               <div className="min-w-0">
-                <h2 className="font-display text-lg font-bold uppercase leading-tight tracking-[0.06em]">
+                <h2 className="text-base font-semibold tracking-tight leading-tight">
                   {isAuthorized ? 'Записи БЕРКУТ' : 'Вход для персонала'}
                 </h2>
                 {isAuthorized && (
-                  <div className="mt-0.5 text-[11px] text-zinc-500 dark:text-zinc-400">
+                  <div className="mt-0.5 text-[11px] text-[#191612]/55 dark:text-[#F7F5F0]/55">
                     {isSupabaseConfigured
-                      ? `Realtime / ${session?.user.email ?? ''}`
-                      : 'Демо-режим (localStorage)'}
+                      ? `Realtime · ${session?.user.email ?? ''}`
+                      : 'Локальный режим (localStorage)'}
                   </div>
                 )}
               </div>
@@ -363,7 +363,7 @@ export function AdminSheet({ isOpen, onClose }: AdminSheetProps) {
                   <button
                     type="button"
                     onClick={() => void handleSignOut()}
-                    className="inline-flex h-8 items-center rounded-md border border-black/15 px-2.5 text-xs font-medium text-zinc-700 hover:bg-black/5 dark:border-white/15 dark:text-zinc-200 dark:hover:bg-white/10"
+                    className="btn-ghost-fade inline-flex h-9 items-center rounded-2xl px-3 text-xs font-medium"
                   >
                     Выйти
                   </button>
@@ -372,7 +372,7 @@ export function AdminSheet({ isOpen, onClose }: AdminSheetProps) {
                   type="button"
                   onClick={onClose}
                   aria-label="Закрыть"
-                  className="flex h-8 w-8 items-center justify-center rounded-md border border-black/15 text-zinc-600 hover:text-zinc-950 dark:border-white/15 dark:text-zinc-300 dark:hover:text-white"
+                  className="btn-ghost-fade flex h-9 w-9 items-center justify-center rounded-2xl"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -380,18 +380,18 @@ export function AdminSheet({ isOpen, onClose }: AdminSheetProps) {
             </div>
 
             {/* Тело */}
-            <div className="subtle-scroll flex-1 overflow-y-auto px-4 py-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-5">
+            <div className="subtle-scroll flex-1 overflow-y-auto px-5 py-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
               {authChecking ? (
-                <div className="flex h-36 items-center justify-center gap-2 text-xs text-zinc-500">
-                  <Loader2 className="h-4 w-4 animate-spin" />
+                <div className="flex h-36 items-center justify-center gap-2 text-xs text-[#191612]/55 dark:text-[#F7F5F0]/55">
+                  <Loader2 className="h-4 w-4 animate-spin text-[#C88A3B]" />
                   <span>Проверка сессии…</span>
                 </div>
               ) : !isAuthorized ? (
                 <div className="space-y-4">
                   {!isSupabaseConfigured ? (
                     <div className="space-y-3">
-                      <div className="rounded-md border border-black/15 bg-zinc-50 p-3.5 text-xs leading-relaxed text-zinc-700 dark:border-white/15 dark:bg-zinc-900 dark:text-zinc-300">
-                        <div className="font-semibold text-zinc-950 dark:text-white">
+                      <div className="surface-fade rounded-2xl p-4 text-xs leading-relaxed text-[#191612]/75 dark:text-[#F7F5F0]/75">
+                        <div className="font-semibold text-[#191612] dark:text-[#F7F5F0]">
                           Supabase не подключён
                         </div>
                         <p className="mt-1.5">
@@ -405,7 +405,7 @@ export function AdminSheet({ isOpen, onClose }: AdminSheetProps) {
                       <button
                         type="button"
                         onClick={() => setLocalPreviewUnlocked(true)}
-                        className="inline-flex h-11 w-full items-center justify-center rounded-md bg-zinc-950 px-4 text-xs font-semibold text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200 transition-colors"
+                        className="btn-bronze-fade inline-flex h-12 w-full items-center justify-center rounded-2xl px-4 text-xs font-semibold"
                       >
                         Открыть локальные записи
                       </button>
@@ -419,7 +419,7 @@ export function AdminSheet({ isOpen, onClose }: AdminSheetProps) {
                       <div>
                         <label
                           htmlFor="admin-email"
-                          className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300"
+                          className="mb-1.5 block text-xs font-medium text-[#191612]/75 dark:text-[#F7F5F0]/75"
                         >
                           Email
                         </label>
@@ -433,14 +433,14 @@ export function AdminSheet({ isOpen, onClose }: AdminSheetProps) {
                             setLoginError(null);
                           }}
                           placeholder="admin@berkut.ru"
-                          className="h-11 w-full rounded-md border border-black/20 bg-transparent px-3 text-sm outline-none focus:border-zinc-950 dark:border-white/20 dark:focus:border-white"
+                          className="surface-fade h-11 w-full rounded-2xl px-4 text-sm outline-none focus:border-[#C88A3B]/70"
                         />
                       </div>
 
                       <div>
                         <label
                           htmlFor="admin-password"
-                          className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300"
+                          className="mb-1.5 block text-xs font-medium text-[#191612]/75 dark:text-[#F7F5F0]/75"
                         >
                           Пароль
                         </label>
@@ -455,13 +455,13 @@ export function AdminSheet({ isOpen, onClose }: AdminSheetProps) {
                               setLoginError(null);
                             }}
                             placeholder="••••••••"
-                            className="h-11 w-full rounded-md border border-black/20 bg-transparent pl-3 pr-10 text-sm outline-none focus:border-zinc-950 dark:border-white/20 dark:focus:border-white"
+                            className="surface-fade h-11 w-full rounded-2xl pl-4 pr-10 text-sm outline-none focus:border-[#C88A3B]/70"
                           />
                           <button
                             type="button"
                             onClick={() => setShowPassword((v) => !v)}
                             aria-label={showPassword ? 'Скрыть' : 'Показать'}
-                            className="absolute right-1.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center text-zinc-500 hover:text-zinc-950 dark:hover:text-white"
+                            className="absolute right-1.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center text-[#191612]/50 hover:text-[#191612] dark:text-[#F7F5F0]/50 dark:hover:text-[#F7F5F0]"
                           >
                             {showPassword ? (
                               <EyeOff className="h-4 w-4" />
@@ -473,13 +473,13 @@ export function AdminSheet({ isOpen, onClose }: AdminSheetProps) {
                       </div>
 
                       {loginError && (
-                        <div className="rounded-md border border-zinc-950 bg-zinc-100 px-3 py-2 text-xs font-medium dark:border-white dark:bg-zinc-900">
+                        <div className="surface-fade-selected rounded-2xl px-3.5 py-2.5 text-xs font-medium">
                           {loginError}
                         </div>
                       )}
 
                       {cooldownLeft > 0 && (
-                        <div className="text-xs text-zinc-500 dark:text-zinc-400">
+                        <div className="text-xs text-[#191612]/60 dark:text-[#F7F5F0]/60">
                           Повторная попытка через{' '}
                           <span className="font-mono font-semibold">{cooldownLeft} сек</span>
                         </div>
@@ -488,7 +488,7 @@ export function AdminSheet({ isOpen, onClose }: AdminSheetProps) {
                       <button
                         type="submit"
                         disabled={loginLoading || cooldownLeft > 0}
-                        className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-md bg-zinc-950 px-4 text-xs font-semibold text-white hover:bg-zinc-800 disabled:opacity-50 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200 transition-colors"
+                        className="btn-bronze-fade inline-flex h-12 w-full items-center justify-center gap-2 rounded-2xl px-4 text-xs font-semibold disabled:opacity-50"
                       >
                         {loginLoading ? (
                           <Loader2 className="h-4 w-4 animate-spin" />
@@ -504,28 +504,28 @@ export function AdminSheet({ isOpen, onClose }: AdminSheetProps) {
               ) : (
                 <div className="space-y-4">
                   {/* Показатели */}
-                  <div className="grid grid-cols-3 divide-x divide-black/10 rounded-md border border-black/10 dark:divide-white/10 dark:border-white/10">
-                    <div className="p-3">
-                      <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                  <div className="grid grid-cols-3 gap-2">
+                    <div className="surface-fade rounded-2xl p-3">
+                      <div className="text-[11px] text-[#191612]/55 dark:text-[#F7F5F0]/55">
                         Сегодня
                       </div>
-                      <div className="mt-0.5 font-mono text-lg font-bold">
+                      <div className="mt-0.5 font-mono text-lg font-semibold">
                         {stats.todayCount}
                       </div>
                     </div>
-                    <div className="p-3">
-                      <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                    <div className="surface-fade rounded-2xl p-3">
+                      <div className="text-[11px] text-[#191612]/55 dark:text-[#F7F5F0]/55">
                         Новых
                       </div>
-                      <div className="mt-0.5 font-mono text-lg font-bold">
+                      <div className="mt-0.5 font-mono text-lg font-semibold text-[#7D511B] dark:text-[#E6B875]">
                         {stats.newCount}
                       </div>
                     </div>
-                    <div className="p-3">
-                      <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                    <div className="surface-fade rounded-2xl p-3">
+                      <div className="text-[11px] text-[#191612]/55 dark:text-[#F7F5F0]/55">
                         План дня
                       </div>
-                      <div className="mt-0.5 truncate font-mono text-base font-bold sm:text-lg">
+                      <div className="mt-0.5 truncate font-mono text-base font-semibold sm:text-lg">
                         {formatPrice(stats.todayRevenue)}
                       </div>
                     </div>
@@ -533,7 +533,7 @@ export function AdminSheet({ isOpen, onClose }: AdminSheetProps) {
 
                   {/* Фильтры */}
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex gap-1 rounded-md border border-black/15 p-0.5 dark:border-white/15">
+                    <div className="flex gap-1.5">
                       {(
                         [
                           { id: 'today', label: 'Сегодня' },
@@ -546,10 +546,10 @@ export function AdminSheet({ isOpen, onClose }: AdminSheetProps) {
                           type="button"
                           onClick={() => setFilter(tab.id)}
                           className={[
-                            'h-8 rounded px-2.5 text-xs font-medium transition-colors',
+                            'h-9 rounded-2xl px-3 text-xs font-medium transition-all',
                             filter === tab.id
-                              ? 'bg-zinc-950 text-white dark:bg-white dark:text-zinc-950'
-                              : 'text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white',
+                              ? 'btn-bronze-fade font-semibold'
+                              : 'surface-fade-soft',
                           ].join(' ')}
                         >
                           {tab.label}
@@ -561,7 +561,7 @@ export function AdminSheet({ isOpen, onClose }: AdminSheetProps) {
                       <button
                         type="button"
                         onClick={() => setSortAsc((v) => !v)}
-                        className="h-9 rounded-md border border-black/15 px-2.5 text-xs font-medium text-zinc-700 hover:bg-black/5 dark:border-white/15 dark:text-zinc-300 dark:hover:bg-white/10"
+                        className="btn-ghost-fade h-9 rounded-2xl px-3 text-xs font-medium"
                       >
                         {sortAsc ? 'Сначала ранние' : 'Сначала поздние'}
                       </button>
@@ -569,7 +569,7 @@ export function AdminSheet({ isOpen, onClose }: AdminSheetProps) {
                         type="button"
                         onClick={() => void loadBookings()}
                         disabled={loadingList}
-                        className="h-9 rounded-md border border-black/15 px-2.5 text-xs font-medium text-zinc-700 hover:bg-black/5 disabled:opacity-40 dark:border-white/15 dark:text-zinc-300 dark:hover:bg-white/10"
+                        className="btn-ghost-fade h-9 rounded-2xl px-3 text-xs font-medium disabled:opacity-40"
                       >
                         Обновить
                       </button>
@@ -582,29 +582,29 @@ export function AdminSheet({ isOpen, onClose }: AdminSheetProps) {
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Поиск по имени, телефону, мастеру или коду"
-                    className="h-10 w-full rounded-md border border-black/15 bg-transparent px-3 text-sm outline-none placeholder:text-zinc-400 focus:border-zinc-950 dark:border-white/15 dark:placeholder:text-zinc-600 dark:focus:border-white"
+                    className="surface-fade h-10 w-full rounded-2xl px-4 text-sm outline-none placeholder:text-[#191612]/35 focus:border-[#C88A3B]/70 dark:placeholder:text-[#F7F5F0]/35"
                   />
 
                   {listError && (
-                    <div className="rounded-md border border-zinc-950 bg-zinc-100 p-2.5 text-xs dark:border-white dark:bg-zinc-900">
+                    <div className="surface-fade-selected rounded-2xl p-3 text-xs">
                       {listError}
                     </div>
                   )}
 
                   {/* Список */}
                   {loadingList && bookings.length === 0 ? (
-                    <div className="flex h-28 items-center justify-center gap-2 text-xs text-zinc-500">
-                      <Loader2 className="h-4 w-4 animate-spin" />
+                    <div className="flex h-28 items-center justify-center gap-2 text-xs text-[#191612]/55 dark:text-[#F7F5F0]/55">
+                      <Loader2 className="h-4 w-4 animate-spin text-[#C88A3B]" />
                       <span>Загрузка…</span>
                     </div>
                   ) : filteredBookings.length === 0 ? (
-                    <div className="rounded-md border border-dashed border-black/15 p-6 text-center text-xs text-zinc-500 dark:border-white/15 dark:text-zinc-400">
+                    <div className="surface-fade-soft rounded-3xl p-6 text-center text-xs text-[#191612]/55 dark:text-[#F7F5F0]/55">
                       {bookings.length === 0
                         ? 'Записей пока нет.'
                         : 'По выбранному фильтру записей нет.'}
                     </div>
                   ) : (
-                    <div className="divide-y divide-black/10 rounded-md border border-black/15 dark:divide-white/10 dark:border-white/15">
+                    <div className="space-y-2.5">
                       {filteredBookings.map((row) => {
                         const statusMeta = BOOKING_STATUS_META[row.status];
                         const phoneDigits = row.client_phone.replace(/\D/g, '');
@@ -613,19 +613,22 @@ export function AdminSheet({ isOpen, onClose }: AdminSheetProps) {
                         const isConfirmingDelete = confirmDeleteId === row.id;
 
                         return (
-                          <article key={row.id} className="space-y-2.5 p-3.5 text-xs">
+                          <article
+                            key={row.id}
+                            className="surface-fade space-y-2.5 rounded-3xl p-4 text-xs"
+                          >
                             <div className="flex flex-wrap items-center justify-between gap-2">
                               <div className="flex items-center gap-2 font-mono">
-                                <span className="font-semibold text-zinc-950 dark:text-white">
+                                <span className="font-semibold text-[#6E491E] dark:text-[#E6B875]">
                                   {formatIsoDateRu(row.booking_date)}, {row.booking_time}
                                 </span>
-                                <span className="text-[11px] text-zinc-400">
+                                <span className="text-[11px] text-[#191612]/45 dark:text-[#F7F5F0]/45">
                                   {row.booking_code}
                                 </span>
                               </div>
                               <span
                                 className={[
-                                  'rounded border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider',
+                                  'rounded-xl px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider',
                                   statusMeta.badgeClass,
                                 ].join(' ')}
                               >
@@ -635,10 +638,10 @@ export function AdminSheet({ isOpen, onClose }: AdminSheetProps) {
 
                             <div className="flex flex-wrap items-baseline justify-between gap-2">
                               <div>
-                                <div className="text-sm font-semibold text-zinc-950 dark:text-white">
+                                <div className="text-sm font-semibold">
                                   {row.client_name}
                                 </div>
-                                <div className="mt-1 flex flex-wrap gap-2 text-[11px]">
+                                <div className="mt-1 flex flex-wrap gap-2.5 text-[11px]">
                                   <a
                                     href={`tel:${row.client_phone}`}
                                     className="font-mono font-medium underline underline-offset-2"
@@ -649,7 +652,7 @@ export function AdminSheet({ isOpen, onClose }: AdminSheetProps) {
                                     href={`https://wa.me/${phoneDigits}?text=${encodedMsg}`}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="text-zinc-600 hover:underline dark:text-zinc-400"
+                                    className="text-[#191612]/65 hover:underline dark:text-[#F7F5F0]/65"
                                   >
                                     WhatsApp
                                   </a>
@@ -657,7 +660,7 @@ export function AdminSheet({ isOpen, onClose }: AdminSheetProps) {
                                     href={`https://t.me/+${phoneDigits}`}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="text-zinc-600 hover:underline dark:text-zinc-400"
+                                    className="text-[#191612]/65 hover:underline dark:text-[#F7F5F0]/65"
                                   >
                                     Telegram
                                   </a>
@@ -665,17 +668,17 @@ export function AdminSheet({ isOpen, onClose }: AdminSheetProps) {
                               </div>
 
                               <div className="text-right font-mono">
-                                <div className="text-sm font-bold">
+                                <div className="text-sm font-semibold">
                                   {formatPrice(row.total_price)}
                                 </div>
-                                <div className="font-sans text-[11px] text-zinc-500 dark:text-zinc-400">
+                                <div className="font-sans text-[11px] text-[#191612]/55 dark:text-[#F7F5F0]/55">
                                   {formatDurationRu(row.duration_minutes)}
                                 </div>
                               </div>
                             </div>
 
-                            <div className="text-zinc-600 dark:text-zinc-400">
-                              <span className="font-medium text-zinc-900 dark:text-zinc-200">
+                            <div className="text-[#191612]/70 dark:text-[#F7F5F0]/70">
+                              <span className="font-medium text-[#191612] dark:text-[#F7F5F0]">
                                 {row.barber_name}:
                               </span>{' '}
                               {row.services.map((s) => s.name).join(', ')}
@@ -686,7 +689,7 @@ export function AdminSheet({ isOpen, onClose }: AdminSheetProps) {
                             </div>
 
                             <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                              <div className="flex flex-wrap gap-1">
+                              <div className="flex flex-wrap gap-1.5">
                                 {ALL_STATUSES.map((st) => {
                                   const active = row.status === st;
                                   return (
@@ -698,10 +701,10 @@ export function AdminSheet({ isOpen, onClose }: AdminSheetProps) {
                                         void handleStatusChange(row.id, st)
                                       }
                                       className={[
-                                        'h-7 rounded border px-2 text-[11px] font-medium transition-colors',
+                                        'h-8 rounded-xl px-2.5 text-[11px] font-medium transition-all',
                                         active
-                                          ? 'border-zinc-950 bg-zinc-950 text-white dark:border-white dark:bg-white dark:text-zinc-950'
-                                          : 'border-black/15 text-zinc-600 hover:border-zinc-950 hover:text-zinc-950 dark:border-white/15 dark:text-zinc-400 dark:hover:border-white dark:hover:text-white',
+                                          ? 'btn-bronze-fade font-semibold'
+                                          : 'surface-fade-soft',
                                       ].join(' ')}
                                     >
                                       {BOOKING_STATUS_META[st].label}
@@ -716,14 +719,14 @@ export function AdminSheet({ isOpen, onClose }: AdminSheetProps) {
                                     type="button"
                                     disabled={isBusy}
                                     onClick={() => void handleDelete(row.id)}
-                                    className="h-7 rounded bg-zinc-950 px-2.5 text-[11px] font-semibold text-white dark:bg-white dark:text-zinc-950"
+                                    className="btn-bronze-fade h-8 rounded-xl px-3 text-[11px] font-semibold"
                                   >
                                     {isBusy ? '…' : 'Подтвердить'}
                                   </button>
                                   <button
                                     type="button"
                                     onClick={() => setConfirmDeleteId(null)}
-                                    className="h-7 rounded border border-black/15 px-2 text-[11px] text-zinc-600 dark:border-white/15 dark:text-zinc-400"
+                                    className="btn-ghost-fade h-8 rounded-xl px-2.5 text-[11px]"
                                   >
                                     Отмена
                                   </button>
@@ -733,7 +736,7 @@ export function AdminSheet({ isOpen, onClose }: AdminSheetProps) {
                                   type="button"
                                   disabled={isBusy}
                                   onClick={() => setConfirmDeleteId(row.id)}
-                                  className="text-[11px] text-zinc-400 hover:text-zinc-950 hover:underline dark:hover:text-white"
+                                  className="text-[11px] text-[#191612]/45 hover:text-[#191612] hover:underline dark:text-[#F7F5F0]/45 dark:hover:text-[#F7F5F0]"
                                 >
                                   Удалить
                                 </button>

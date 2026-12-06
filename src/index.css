@@ -11,21 +11,46 @@
 
   html.dark {
     color-scheme: dark;
-    background-color: #09090B;
-    color: #FFFFFF;
+    background-color: #08080A;
+    color: #F7F5F0;
   }
 
   html.light {
     color-scheme: light;
-    background-color: #FFFFFF;
-    color: #09090B;
+    background-color: #F5F4F0;
+    color: #191612;
   }
 
   body {
     margin: 0;
-    font-family: 'Manrope', system-ui, -apple-system, sans-serif;
+    font-family: 'Inter', 'Manrope', system-ui, -apple-system, sans-serif;
     background-color: transparent;
     overflow-x: hidden;
+  }
+}
+
+@layer components {
+  /* Диагонально растворяющаяся поверхность: плотнее вверху справа -> прозрачная влево вниз, без backdrop-blur и сплошных рамок */
+  .surface-fade {
+    @apply bg-gradient-to-bl from-black/[0.06] via-black/[0.02] to-transparent border-t border-r border-black/15 dark:from-white/[0.09] dark:via-white/[0.03] dark:to-transparent dark:border-white/15;
+  }
+
+  .surface-fade-soft {
+    @apply bg-gradient-to-bl from-black/[0.04] via-black/[0.015] to-transparent border-t border-r border-black/10 dark:from-white/[0.06] dark:via-white/[0.02] dark:to-transparent dark:border-white/10;
+  }
+
+  .surface-fade-selected {
+    @apply bg-gradient-to-bl from-[#C88A3B]/30 via-[#C88A3B]/10 to-transparent border-t border-r border-[#C88A3B]/50 dark:from-[#C88A3B]/25 dark:via-[#C88A3B]/10 dark:to-transparent dark:border-[#C88A3B]/45;
+  }
+
+  /* Бронзовая кнопка с диагональным растворением */
+  .btn-bronze-fade {
+    @apply bg-gradient-to-bl from-[#C88A3B] via-[#C88A3B]/55 to-[#C88A3B]/10 border-t border-r border-[#F2C98A]/50 text-[#19130B] dark:text-[#FFF8EE] hover:from-[#D49748] hover:via-[#C88A3B]/65 hover:to-[#C88A3B]/20 active:scale-[0.985] transition-all duration-200;
+  }
+
+  /* Вторичная растворяющаяся кнопка */
+  .btn-ghost-fade {
+    @apply bg-gradient-to-bl from-black/[0.07] via-black/[0.025] to-transparent border-t border-r border-black/15 text-[#191612] hover:from-black/[0.11] hover:via-black/[0.04] dark:from-white/[0.10] dark:via-white/[0.035] dark:to-transparent dark:border-white/15 dark:text-[#F7F5F0] dark:hover:from-white/[0.15] dark:hover:via-white/[0.05] active:scale-[0.985] transition-all duration-200;
   }
 }
 
@@ -49,7 +74,7 @@
     border-radius: 9999px;
   }
   .light .subtle-scroll::-webkit-scrollbar-thumb {
-    background: rgba(9, 9, 11, 0.16);
+    background: rgba(25, 22, 18, 0.16);
     border-radius: 9999px;
   }
 }
