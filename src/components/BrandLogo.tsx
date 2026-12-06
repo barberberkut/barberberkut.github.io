@@ -20,7 +20,7 @@ export function BrandLogo({ className = '' }: BrandLogoProps) {
   return (
     <div
       className={[
-        'relative h-20 w-20 shrink-0 overflow-hidden rounded-3xl bg-black border-t border-r border-black/20 dark:border-white/20 select-none flex items-center justify-center sm:h-24 sm:w-24',
+        'relative h-20 w-20 shrink-0 overflow-hidden rounded-3xl bg-black border-t border-r border-black/30 dark:border-white/30 select-none flex items-center justify-center sm:h-24 sm:w-24',
         className,
       ].join(' ')}
     >

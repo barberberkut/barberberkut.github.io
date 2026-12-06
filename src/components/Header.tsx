@@ -13,14 +13,14 @@ export function Header() {
           className="flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.2em] text-[#0A0A0A] dark:text-white focus:outline-none"
         >
           <span>{BARBERSHOP_INFO.brandName}</span>
-          <span className="hidden text-[11px] font-normal normal-case tracking-normal text-black/50 dark:text-white/50 sm:inline">
+          <span className="hidden text-[11px] font-normal normal-case tracking-normal text-black/60 dark:text-white/60 sm:inline">
             Люблинская, 102А
           </span>
         </a>
 
         <nav
           aria-label="Навигация"
-          className="hidden md:flex items-center gap-6 text-[13px] font-medium text-black/65 dark:text-white/65"
+          className="hidden md:flex items-center gap-6 text-[13px] font-medium text-black/75 dark:text-white/75"
         >
           <a
             href="#services"

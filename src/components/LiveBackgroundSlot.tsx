@@ -4,23 +4,23 @@ import { useTheme } from '../context/ThemeContext';
 const PLASMA_THEMES = {
   dark: {
     // Строгий чёрно-белый монохром: глубокий чёрный с мягкими дымчато-белыми волнами
-    colors: ['#060606', '#060606', '#0E0E0E', '#1F1F1F', '#3C3C3C', '#646464'] as const,
+    colors: ['#060606', '#060606', '#0D0D0D', '#1B1B1B', '#353535', '#585858'] as const,
     contrast: 1.0,
-    brightness: -0.09,
+    brightness: -0.10,
     saturation: 0.0,
-    vignette: 0.58,
+    vignette: 0.60,
     fallback:
-      'radial-gradient(circle at 80% 18%, #282828 0%, #101010 42%, #060606 84%)',
+      'radial-gradient(circle at 80% 18%, #242424 0%, #0E0E0E 42%, #060606 84%)',
   },
   light: {
     // Строгий бело-чёрный монохром: чистый белый с мягкими графитово-серыми волнами
-    colors: ['#FFFFFF', '#FFFFFF', '#F2F2F2', '#E2E2E2', '#CFCFCF', '#B8B8B8'] as const,
-    contrast: 0.96,
-    brightness: 0.02,
+    colors: ['#FFFFFF', '#FFFFFF', '#F5F5F5', '#E8E8E8', '#D8D8D8', '#C4C4C4'] as const,
+    contrast: 0.95,
+    brightness: 0.03,
     saturation: 0.0,
-    vignette: 0.08,
+    vignette: 0.07,
     fallback:
-      'radial-gradient(circle at 80% 18%, #D4D4D4 0%, #EFEFEF 42%, #FFFFFF 84%)',
+      'radial-gradient(circle at 80% 18%, #DCDCDC 0%, #F2F2F2 42%, #FFFFFF 84%)',
   },
 } as const;
 

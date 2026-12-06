@@ -38,7 +38,7 @@ export function ServiceBuilder({
             <h2 className="font-sans text-xl font-semibold tracking-tight text-[#0A0A0A] dark:text-white">
               Услуги и цены
             </h2>
-            <p className="mt-1 text-xs text-black/55 dark:text-white/55">
+            <p className="mt-1 text-xs text-black/65 dark:text-white/65">
               Отметьте нужные позиции — итог появится внизу
             </p>
           </div>
@@ -72,7 +72,7 @@ export function ServiceBuilder({
                   'shrink-0 rounded-2xl px-2.5 py-1.5 text-[11px] font-medium transition-all duration-200 touch-manipulation sm:px-3.5 sm:py-2 sm:text-xs',
                   isActive
                     ? 'btn-primary-fade font-semibold'
-                    : 'surface-fade-soft text-black/70 hover:text-black dark:text-white/70 dark:hover:text-white',
+                    : 'surface-fade-soft text-black/80 hover:text-black dark:text-white/80 dark:hover:text-white',
                 ].join(' ')}
               >
                 {cat.label}
@@ -94,7 +94,7 @@ export function ServiceBuilder({
                   'group flex w-full items-center justify-between gap-3 rounded-2xl px-4 py-3.5 text-left transition-all duration-200 touch-manipulation active:scale-[0.99]',
                   isSelected
                     ? 'surface-fade-selected'
-                    : 'surface-fade hover:from-black/[0.09] dark:hover:from-white/[0.13]',
+                    : 'surface-fade hover:from-black/[0.13] dark:hover:from-white/[0.18]',
                 ].join(' ')}
               >
                 <div className="min-w-0 flex-1">
@@ -102,7 +102,7 @@ export function ServiceBuilder({
                     {service.name}
                   </div>
                   {service.description && (
-                    <div className="mt-0.5 truncate text-xs text-black/50 dark:text-white/50">
+                    <div className="mt-0.5 truncate text-xs text-black/65 dark:text-white/65">
                       {service.description}
                     </div>
                   )}
@@ -113,7 +113,7 @@ export function ServiceBuilder({
                     <div className="font-mono text-sm font-semibold tabular-nums text-[#0A0A0A] dark:text-white">
                       {formatPrice(service.price)}
                     </div>
-                    <div className="text-[11px] tabular-nums text-black/45 dark:text-white/45">
+                    <div className="text-[11px] tabular-nums text-black/60 dark:text-white/60">
                       {service.duration} мин
                     </div>
                   </div>
@@ -123,7 +123,7 @@ export function ServiceBuilder({
                       'flex h-8 w-8 items-center justify-center rounded-2xl transition-all duration-200',
                       isSelected
                         ? 'btn-primary-fade'
-                        : 'bg-gradient-to-bl from-black/[0.07] to-transparent border-t border-r border-black/15 text-black/55 group-hover:text-black dark:from-white/[0.10] dark:to-transparent dark:border-white/15 dark:text-white/55 dark:group-hover:text-white',
+                        : 'bg-gradient-to-bl from-black/[0.10] to-transparent border-t border-r border-black/25 text-black/70 group-hover:text-black dark:from-white/[0.14] dark:to-transparent dark:border-white/25 dark:text-white/70 dark:group-hover:text-white',
                     ].join(' ')}
                   >
                     {isSelected ? (
@@ -138,7 +138,7 @@ export function ServiceBuilder({
           })}
         </div>
 
-        <p className="mt-4 text-[11px] text-black/45 dark:text-white/45">
+        <p className="mt-4 text-[11px] text-black/60 dark:text-white/60">
           Оплата после визита: карта, наличные или перевод.
         </p>
       </div>

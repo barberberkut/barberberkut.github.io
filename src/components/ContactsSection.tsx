@@ -29,22 +29,22 @@ export function ContactsSection() {
           <div className="surface-fade flex flex-col justify-between gap-5 rounded-3xl p-5 text-sm sm:p-6">
             <div className="space-y-4">
               <div>
-                <div className="text-[11px] font-medium uppercase tracking-wider text-black/45 dark:text-white/45">
+                <div className="text-[11px] font-medium uppercase tracking-wider text-black/55 dark:text-white/55">
                   Адрес
                 </div>
                 <div className="mt-1 font-medium text-[#0A0A0A] dark:text-white">
                   {BARBERSHOP_INFO.addressFull}
                 </div>
-                <div className="mt-0.5 text-xs text-black/50 dark:text-white/50">
+                <div className="mt-0.5 text-xs text-black/65 dark:text-white/65">
                   {BARBERSHOP_INFO.buildingNote}
                 </div>
               </div>
 
               <div>
-                <div className="text-[11px] font-medium uppercase tracking-wider text-black/45 dark:text-white/45">
+                <div className="text-[11px] font-medium uppercase tracking-wider text-black/55 dark:text-white/55">
                   Метро
                 </div>
-                <div className="mt-1 text-black/80 dark:text-white/80">
+                <div className="mt-1 text-black/85 dark:text-white/85">
                   {BARBERSHOP_INFO.metro
                     .map((m) => `${m.name} (${m.walk})`)
                     .join(', ')}
@@ -53,7 +53,7 @@ export function ContactsSection() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <div className="text-[11px] font-medium uppercase tracking-wider text-black/45 dark:text-white/45">
+                  <div className="text-[11px] font-medium uppercase tracking-wider text-black/55 dark:text-white/55">
                     Режим работы
                   </div>
                   <div className="mt-1 font-medium text-[#0A0A0A] dark:text-white">
@@ -61,10 +61,10 @@ export function ContactsSection() {
                   </div>
                 </div>
                 <div>
-                  <div className="text-[11px] font-medium uppercase tracking-wider text-black/45 dark:text-white/45">
+                  <div className="text-[11px] font-medium uppercase tracking-wider text-black/55 dark:text-white/55">
                     Оплата
                   </div>
-                  <div className="mt-1 text-black/80 dark:text-white/80">
+                  <div className="mt-1 text-black/85 dark:text-white/85">
                     {BARBERSHOP_INFO.paymentMethods.join(', ')}
                   </div>
                 </div>
@@ -92,7 +92,7 @@ export function ContactsSection() {
 
           <div className="surface-fade flex flex-col justify-between gap-5 rounded-3xl p-5 sm:p-6">
             <div>
-              <div className="text-[11px] font-medium uppercase tracking-wider text-black/45 dark:text-white/45">
+              <div className="text-[11px] font-medium uppercase tracking-wider text-black/55 dark:text-white/55">
                 Телефон
               </div>
               <a
@@ -125,7 +125,7 @@ export function ContactsSection() {
             </div>
 
             <div>
-              <div className="text-[11px] font-medium uppercase tracking-wider text-black/45 dark:text-white/45">
+              <div className="text-[11px] font-medium uppercase tracking-wider text-black/55 dark:text-white/55">
                 Отзывы на картах
               </div>
               <div className="mt-2.5 flex flex-col gap-2">

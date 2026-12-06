@@ -31,7 +31,7 @@ export function BarbersSection({
                     className="h-12 w-12 shrink-0 rounded-2xl border-t border-r border-black/15 object-cover grayscale dark:border-white/20"
                   />
                 ) : (
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-bl from-black/[0.10] via-black/[0.03] to-transparent border-t border-r border-black/15 text-sm font-semibold tracking-wider text-black dark:from-white/[0.14] dark:via-white/[0.04] dark:border-white/20 dark:text-white">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-bl from-black/[0.14] via-black/[0.05] to-transparent border-t border-r border-black/25 text-sm font-semibold tracking-wider text-black dark:from-white/[0.18] dark:via-white/[0.06] dark:border-white/25 dark:text-white">
                     {barber.initials}
                   </div>
                 )}
@@ -39,13 +39,13 @@ export function BarbersSection({
                   <h3 className="truncate text-sm font-semibold text-[#0A0A0A] dark:text-white">
                     {barber.name}
                   </h3>
-                  <div className="text-xs text-black/50 dark:text-white/50">
+                  <div className="text-xs text-black/65 dark:text-white/65">
                     {barber.role}
                   </div>
                 </div>
               </div>
 
-              <p className="hidden text-xs leading-relaxed text-black/60 dark:text-white/60 sm:block">
+              <p className="hidden text-xs leading-relaxed text-black/70 dark:text-white/70 sm:block">
                 {barber.focus}
               </p>
 

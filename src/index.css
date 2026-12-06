@@ -53,25 +53,25 @@
 @layer components {
   /* Диагонально растворяющаяся ЧБ-поверхность: плотнее вверху справа -> прозрачная влево вниз */
   .surface-fade {
-    @apply bg-transparent bg-gradient-to-bl from-black/[0.06] via-black/[0.02] to-transparent border-t border-r border-black/15 dark:from-white/[0.09] dark:via-white/[0.03] dark:to-transparent dark:border-white/15;
+    @apply bg-transparent bg-gradient-to-bl from-black/[0.095] via-black/[0.035] to-transparent border-t border-r border-black/25 dark:from-white/[0.13] dark:via-white/[0.045] dark:to-transparent dark:border-white/25;
   }
 
   .surface-fade-soft {
-    @apply bg-transparent bg-gradient-to-bl from-black/[0.04] via-black/[0.015] to-transparent border-t border-r border-black/10 dark:from-white/[0.06] dark:via-white/[0.02] dark:to-transparent dark:border-white/10;
+    @apply bg-transparent bg-gradient-to-bl from-black/[0.065] via-black/[0.025] to-transparent border-t border-r border-black/20 dark:from-white/[0.09] dark:via-white/[0.03] dark:to-transparent dark:border-white/20;
   }
 
   .surface-fade-selected {
-    @apply bg-transparent bg-gradient-to-bl from-black/[0.16] via-black/[0.06] to-transparent border-t border-r border-black/45 dark:from-white/[0.22] dark:via-white/[0.08] dark:to-transparent dark:border-white/45;
+    @apply bg-transparent bg-gradient-to-bl from-black/[0.20] via-black/[0.08] to-transparent border-t border-r border-black/55 dark:from-white/[0.26] dark:via-white/[0.10] dark:to-transparent dark:border-white/55;
   }
 
   /* Главная ЧБ-кнопка с диагональным растворением */
   .btn-primary-fade {
-    @apply bg-gradient-to-bl from-black via-black/80 to-black/45 border-t border-r border-black/75 text-white hover:from-black hover:via-black/90 hover:to-black/60 dark:from-white dark:via-white/80 dark:to-white/45 dark:border-white/90 dark:text-[#060606] dark:hover:from-white dark:hover:via-white/90 dark:hover:to-white/60 active:scale-[0.985] transition-all duration-200;
+    @apply bg-gradient-to-bl from-black via-black/85 to-black/55 border-t border-r border-black/85 text-white hover:from-black hover:via-black/90 hover:to-black/65 dark:from-white dark:via-white/85 dark:to-white/55 dark:border-white/95 dark:text-[#060606] dark:hover:from-white dark:hover:via-white/95 dark:hover:to-white/70 active:scale-[0.985] transition-all duration-200;
   }
 
   /* Вторичная растворяющаяся ЧБ-кнопка */
   .btn-ghost-fade {
-    @apply bg-gradient-to-bl from-black/[0.07] via-black/[0.025] to-transparent border-t border-r border-black/15 text-[#0A0A0A] hover:from-black/[0.12] hover:via-black/[0.045] dark:from-white/[0.10] dark:via-white/[0.035] dark:to-transparent dark:border-white/15 dark:text-white dark:hover:from-white/[0.16] dark:hover:via-white/[0.06] active:scale-[0.985] transition-all duration-200;
+    @apply bg-transparent bg-gradient-to-bl from-black/[0.10] via-black/[0.04] to-transparent border-t border-r border-black/25 text-[#0A0A0A] hover:from-black/[0.15] hover:via-black/[0.06] dark:from-white/[0.14] dark:via-white/[0.05] dark:to-transparent dark:border-white/25 dark:text-white dark:hover:from-white/[0.20] dark:hover:via-white/[0.08] active:scale-[0.985] transition-all duration-200;
   }
 }
 
