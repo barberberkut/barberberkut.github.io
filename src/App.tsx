@@ -1,4 +1,5 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
+import { MotionConfig } from 'framer-motion';
 import { BarbersSection } from './components/BarbersSection';
 import { BookingSheet } from './components/BookingSheet';
 import { ContactsSection } from './components/ContactsSection';
@@ -8,6 +9,7 @@ import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
 import { LiveBackgroundSlot } from './components/LiveBackgroundSlot';
 import { ServiceBuilder } from './components/ServiceBuilder';
+import { WorksGallery } from './components/WorksGallery';
 import { ThemeProvider } from './context/ThemeContext';
 import { SERVICES } from './data/barbershop';
 
@@ -59,6 +61,14 @@ function BarbershopAppContent() {
     setBookingOpen(true);
   }, []);
 
+  const handleBookWorkService = useCallback((serviceId: string) => {
+    setSelectedServiceIds((prev) =>
+      prev.includes(serviceId) ? prev : [...prev, serviceId]
+    );
+    setBookingBarberId('any');
+    setBookingOpen(true);
+  }, []);
+
   const scrollToServices = useCallback(() => {
     const el = document.getElementById('services');
     if (el) {
@@ -84,63 +94,67 @@ function BarbershopAppContent() {
   }, []);
 
   return (
-    <div className="relative min-h-[100dvh] text-[#0A0A0A] dark:text-white transition-colors duration-300">
-      <LiveBackgroundSlot />
+    <MotionConfig reducedMotion="user">
+      <div className="relative min-h-[100dvh] text-[#0A0A0A] dark:text-white transition-colors duration-300">
+        <LiveBackgroundSlot />
 
-      {routeIsAdmin ? (
-        <Suspense
-          fallback={
-            <div className="flex min-h-[100dvh] items-center justify-center text-xs text-black/60 dark:text-white/60">
-              Загрузка…
-            </div>
-          }
-        >
-          <AdminPage onNavigateHome={() => navigateTo('/')} />
-        </Suspense>
-      ) : (
-        <>
-          <Header />
+        {routeIsAdmin ? (
+          <Suspense
+            fallback={
+              <div className="flex min-h-[100dvh] items-center justify-center text-xs text-black/60 dark:text-white/60">
+                Загрузка…
+              </div>
+            }
+          >
+            <AdminPage onNavigateHome={() => navigateTo('/')} />
+          </Suspense>
+        ) : (
+          <>
+            <Header />
 
-          <main>
-            <HeroSection onScrollToServices={scrollToServices} />
+            <main>
+              <HeroSection onScrollToServices={scrollToServices} />
 
-            <ServiceBuilder
-              selectedIds={selectedServiceIds}
+              <ServiceBuilder
+                selectedIds={selectedServiceIds}
+                onToggleService={toggleService}
+                onClearSelection={clearSelection}
+              />
+
+              <WorksGallery onBookService={handleBookWorkService} />
+
+              <BarbersSection
+                onSelectBarberForBooking={(barberId) => openBooking(barberId)}
+              />
+
+              <ContactsSection />
+            </main>
+
+            <Footer
+              onOpenAdmin={() => navigateTo('/admin')}
+              hasBottomSummary={selectedServiceIds.length > 0}
+            />
+
+            <FloatingBottomDock
+              selectedCount={selectedServiceIds.length}
+              totalPrice={totalPrice}
+              totalDuration={totalDuration}
+              onOpenBooking={() => openBooking('any')}
+              hidden={bookingOpen}
+            />
+
+            <BookingSheet
+              isOpen={bookingOpen}
+              onClose={() => setBookingOpen(false)}
+              selectedServiceIds={selectedServiceIds}
               onToggleService={toggleService}
-              onClearSelection={clearSelection}
+              initialBarberId={bookingBarberId}
+              onBookingCompleted={handleBookingCompleted}
             />
-
-            <BarbersSection
-              onSelectBarberForBooking={(barberId) => openBooking(barberId)}
-            />
-
-            <ContactsSection />
-          </main>
-
-          <Footer
-            onOpenAdmin={() => navigateTo('/admin')}
-            hasBottomSummary={selectedServiceIds.length > 0}
-          />
-
-          <FloatingBottomDock
-            selectedCount={selectedServiceIds.length}
-            totalPrice={totalPrice}
-            totalDuration={totalDuration}
-            onOpenBooking={() => openBooking('any')}
-            hidden={bookingOpen}
-          />
-
-          <BookingSheet
-            isOpen={bookingOpen}
-            onClose={() => setBookingOpen(false)}
-            selectedServiceIds={selectedServiceIds}
-            onToggleService={toggleService}
-            initialBarberId={bookingBarberId}
-            onBookingCompleted={handleBookingCompleted}
-          />
-        </>
-      )}
-    </div>
+          </>
+        )}
+      </div>
+    </MotionConfig>
   );
 }
 

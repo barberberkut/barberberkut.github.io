@@ -73,6 +73,199 @@
   .btn-ghost-fade {
     @apply bg-transparent bg-gradient-to-bl from-black/[0.10] via-black/[0.04] to-transparent border-t border-r border-black/25 text-[#0A0A0A] hover:from-black/[0.15] hover:via-black/[0.06] dark:from-white/[0.14] dark:via-white/[0.05] dark:to-transparent dark:border-white/25 dark:text-white dark:hover:from-white/[0.20] dark:hover:via-white/[0.08] active:scale-[0.985] transition-all duration-200;
   }
+
+  /* Плотная верхняя/нижняя панель без размытия фона (чистый нейтральный ЧБ) */
+  .bar-fade {
+    @apply border-t border-r border-black/25 bg-gradient-to-bl from-[#F2F2F2] via-[#F9F9F9] to-white dark:border-white/25 dark:from-[#181818] dark:via-[#0E0E0E] dark:to-[#070707];
+  }
+}
+
+/* Однократный диагональный луч света по гербу-орлу */
+@keyframes berkut-logo-sheen {
+  0% {
+    transform: translate3d(-150%, 0, 0) skewX(-24deg);
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  82% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(260%, 0, 0) skewX(-24deg);
+    opacity: 0;
+  }
+}
+
+.logo-sheen-beam {
+  position: absolute;
+  inset: -10% 0;
+  width: 44%;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.34) 50%,
+    transparent 100%
+  );
+  transform: translate3d(-150%, 0, 0) skewX(-24deg);
+  animation: berkut-logo-sheen 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.55s 1 forwards;
+}
+
+/* Медленный стекающий импульс в индикаторе прокрутки Hero */
+@keyframes berkut-scroll-pulse {
+  0% {
+    transform: translate3d(0, -100%, 0);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.95;
+  }
+  75% {
+    opacity: 0.7;
+  }
+  100% {
+    transform: translate3d(0, 260%, 0);
+    opacity: 0;
+  }
+}
+
+.scroll-indicator-pulse {
+  animation: berkut-scroll-pulse 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  will-change: transform, opacity;
+}
+
+/* Однократный металлический отблеск для талона записи и кнопки дока */
+@keyframes berkut-pass-sheen {
+  0% {
+    transform: translate3d(-130%, 0, 0) skewX(-22deg);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(290%, 0, 0) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
+.pass-sheen-beam {
+  position: absolute;
+  inset: 0;
+  width: 38%;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(0, 0, 0, 0.08) 50%,
+    transparent 100%
+  );
+  transform: translate3d(-130%, 0, 0) skewX(-22deg);
+  animation: berkut-pass-sheen 1.05s cubic-bezier(0.22, 1, 0.36, 1) 0.25s 1 forwards;
+}
+
+.dark .pass-sheen-beam {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.16) 50%,
+    transparent 100%
+  );
+}
+
+.dock-cta-pulse {
+  position: absolute;
+  inset: 0;
+  width: 48%;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.28) 50%,
+    transparent 100%
+  );
+  transform: translate3d(-130%, 0, 0) skewX(-22deg);
+  animation: berkut-pass-sheen 0.72s cubic-bezier(0.22, 1, 0.36, 1) 1 forwards;
+}
+
+.dark .dock-cta-pulse {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(0, 0, 0, 0.18) 50%,
+    transparent 100%
+  );
+}
+
+/* Тонкий блик «лезвия» по карточке при наведении — только на ПК (hover: hover) */
+.razor-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .razor-sheen::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      115deg,
+      transparent 35%,
+      rgba(0, 0, 0, 0.065) 50%,
+      transparent 65%
+    );
+    transform: translate3d(-115%, 0, 0);
+    opacity: 0;
+    transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+  }
+
+  .dark .razor-sheen::after {
+    background: linear-gradient(
+      115deg,
+      transparent 35%,
+      rgba(255, 255, 255, 0.11) 50%,
+      transparent 65%
+    );
+  }
+
+  .razor-sheen:hover::after {
+    transform: translate3d(115%, 0, 0);
+    opacity: 1;
+  }
+}
+
+/* Круговая волна переключения темы (View Transitions API) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .logo-sheen-beam,
+  .scroll-indicator-pulse,
+  .pass-sheen-beam,
+  .dock-cta-pulse {
+    animation: none;
+    opacity: 0;
+  }
+  .razor-sheen::after {
+    display: none;
+  }
 }
 
 .no-scrollbar::-webkit-scrollbar {

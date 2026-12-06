@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { motion } from 'framer-motion';
 import { Check, Plus } from 'lucide-react';
 import {
   SERVICE_CATEGORIES,
@@ -12,6 +13,8 @@ interface ServiceBuilderProps {
   onToggleService: (serviceId: string) => void;
   onClearSelection: () => void;
 }
+
+const EASE_LUX: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
 export function ServiceBuilder({
   selectedIds,
@@ -30,10 +33,16 @@ export function ServiceBuilder({
   return (
     <section
       id="services"
-      className="scroll-mt-10 px-4 py-6 sm:px-6 sm:py-10"
+      className="scroll-mt-20 px-4 py-8 sm:px-6 sm:py-12"
     >
       <div className="mx-auto max-w-4xl">
-        <div className="flex items-end justify-between gap-3">
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.4 }}
+          transition={{ duration: 0.55, ease: EASE_LUX }}
+          className="flex items-end justify-between gap-3"
+        >
           <div>
             <h2 className="font-sans text-xl font-semibold tracking-tight text-[#0A0A0A] dark:text-white">
               Услуги и цены
@@ -52,8 +61,9 @@ export function ServiceBuilder({
               Сбросить ({selectedIds.length})
             </button>
           )}
-        </div>
+        </motion.div>
 
+        {/* Скользящая плашка категорий (Spring Pill) */}
         <div
           role="tablist"
           aria-label="Категории услуг"
@@ -69,19 +79,32 @@ export function ServiceBuilder({
                 aria-selected={isActive}
                 onClick={() => setActiveCategory(cat.id)}
                 className={[
-                  'shrink-0 rounded-2xl px-2.5 py-1.5 text-[11px] font-medium transition-all duration-200 touch-manipulation sm:px-3.5 sm:py-2 sm:text-xs',
+                  'relative shrink-0 rounded-2xl px-3 py-1.5 text-[11px] font-medium transition-colors duration-200 touch-manipulation sm:px-4 sm:py-2 sm:text-xs',
                   isActive
-                    ? 'btn-primary-fade font-semibold'
+                    ? 'font-semibold text-white dark:text-[#060606]'
                     : 'surface-fade-soft text-black/80 hover:text-black dark:text-white/80 dark:hover:text-white',
                 ].join(' ')}
               >
-                {cat.label}
+                {isActive && (
+                  <motion.span
+                    layoutId="service-cat-pill"
+                    transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                    className="btn-primary-fade pointer-events-none absolute inset-0 rounded-2xl"
+                  />
+                )}
+                <span className="relative z-10">{cat.label}</span>
               </button>
             );
           })}
         </div>
 
-        <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
+        <motion.div
+          key={activeCategory}
+          initial={{ opacity: 0.4, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.24, ease: EASE_LUX }}
+          className="mt-4 grid gap-2.5 sm:grid-cols-2"
+        >
           {visibleServices.map((service) => {
             const isSelected = selectedSet.has(service.id);
             return (
@@ -91,7 +114,7 @@ export function ServiceBuilder({
                 onClick={() => onToggleService(service.id)}
                 aria-pressed={isSelected}
                 className={[
-                  'group flex w-full items-center justify-between gap-3 rounded-2xl px-4 py-3.5 text-left transition-all duration-200 touch-manipulation active:scale-[0.99]',
+                  'razor-sheen group flex w-full items-center justify-between gap-3 rounded-2xl px-4 py-3.5 text-left transition-all duration-200 touch-manipulation active:scale-[0.99]',
                   isSelected
                     ? 'surface-fade-selected'
                     : 'surface-fade hover:from-black/[0.13] dark:hover:from-white/[0.18]',
@@ -122,21 +145,28 @@ export function ServiceBuilder({
                     className={[
                       'flex h-8 w-8 items-center justify-center rounded-2xl transition-all duration-200',
                       isSelected
-                        ? 'btn-primary-fade'
+                        ? 'btn-primary-fade scale-100'
                         : 'bg-gradient-to-bl from-black/[0.10] to-transparent border-t border-r border-black/25 text-black/70 group-hover:text-black dark:from-white/[0.14] dark:to-transparent dark:border-white/25 dark:text-white/70 dark:group-hover:text-white',
                     ].join(' ')}
                   >
-                    {isSelected ? (
-                      <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
-                    ) : (
-                      <Plus className="h-3.5 w-3.5" strokeWidth={2} />
-                    )}
+                    <span
+                      className={[
+                        'inline-flex transition-transform duration-200',
+                        isSelected ? 'rotate-0 scale-100' : 'rotate-0 scale-95 group-hover:rotate-90',
+                      ].join(' ')}
+                    >
+                      {isSelected ? (
+                        <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
+                      ) : (
+                        <Plus className="h-3.5 w-3.5" strokeWidth={2} />
+                      )}
+                    </span>
                   </span>
                 </div>
               </button>
             );
           })}
-        </div>
+        </motion.div>
 
         <p className="mt-4 text-[11px] text-black/60 dark:text-white/60">
           Оплата после визита: карта, наличные или перевод.

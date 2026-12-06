@@ -1,3 +1,4 @@
+import { motion } from 'framer-motion';
 import { BARBERSHOP_INFO, formatPrice } from '../data/barbershop';
 import { downloadBookingIcs } from '../lib/calendar';
 import { formatDurationRu, formatIsoDateRu } from '../lib/date';
@@ -10,6 +11,8 @@ interface BookingPassProps {
   onClose: () => void;
 }
 
+const EASE_LUX: [number, number, number, number] = [0.16, 1, 0.3, 1];
+
 export function BookingPass({
   booking,
   storageMode,
@@ -17,12 +20,33 @@ export function BookingPass({
 }: BookingPassProps) {
   return (
     <div className="space-y-4">
-      <div className="surface-fade-selected rounded-2xl px-4 py-3 text-xs">
-        <div className="font-semibold text-[#0A0A0A] dark:text-white">
-          Запись оформлена
-        </div>
-        <div className="mt-0.5 text-black/65 dark:text-white/65">
-          Назовите имя или код на входе.
+      <div className="surface-fade-selected flex items-center gap-3 rounded-2xl px-4 py-3 text-xs">
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-black text-white dark:bg-white dark:text-[#060606]">
+          <svg
+            viewBox="0 0 20 20"
+            fill="none"
+            className="h-4 w-4"
+            aria-hidden="true"
+          >
+            <motion.path
+              d="M4.5 10.5L8.25 14.25L15.5 6.25"
+              stroke="currentColor"
+              strokeWidth="2.1"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              initial={{ pathLength: 0, opacity: 0.4 }}
+              animate={{ pathLength: 1, opacity: 1 }}
+              transition={{ duration: 0.48, delay: 0.12, ease: EASE_LUX }}
+            />
+          </svg>
+        </span>
+        <div>
+          <div className="font-semibold text-[#0A0A0A] dark:text-white">
+            Запись оформлена
+          </div>
+          <div className="mt-0.5 text-black/65 dark:text-white/65">
+            Назовите имя или код на входе.
+          </div>
         </div>
       </div>
 
@@ -32,8 +56,15 @@ export function BookingPass({
         </div>
       )}
 
-      {/* Цифровой пропуск */}
-      <div className="surface-fade overflow-hidden rounded-3xl">
+      {/* Цифровой пропуск с однократным металлическим отблеском */}
+      <motion.div
+        initial={{ opacity: 0, y: 10, scale: 0.985 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.42, ease: EASE_LUX }}
+        className="surface-fade relative overflow-hidden rounded-3xl"
+      >
+        <span aria-hidden="true" className="pass-sheen-beam" />
+
         <div className="flex items-center justify-between bg-gradient-to-bl from-black/15 via-black/5 to-transparent px-5 py-3.5 dark:from-white/15 dark:via-white/5 dark:to-transparent">
           <div className="text-xs font-semibold uppercase tracking-[0.2em] text-[#0A0A0A] dark:text-white">
             {BARBERSHOP_INFO.brandName}
@@ -120,7 +151,7 @@ export function BookingPass({
             </div>
           </div>
         </div>
-      </div>
+      </motion.div>
 
       <button
         type="button"

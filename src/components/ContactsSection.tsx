@@ -1,6 +1,9 @@
 import { useState } from 'react';
+import { motion } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
 import { BARBERSHOP_INFO } from '../data/barbershop';
+
+const EASE_LUX: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
 export function ContactsSection() {
   const [copied, setCopied] = useState(false);
@@ -18,15 +21,27 @@ export function ContactsSection() {
   return (
     <section
       id="contacts"
-      className="scroll-mt-10 px-4 py-6 sm:px-6 sm:py-10"
+      className="scroll-mt-20 px-4 py-8 sm:px-6 sm:py-12"
     >
       <div className="mx-auto max-w-4xl">
-        <h2 className="font-sans text-xl font-semibold tracking-tight text-[#0A0A0A] dark:text-white">
+        <motion.h2
+          initial={{ opacity: 0, y: 12 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.4 }}
+          transition={{ duration: 0.55, ease: EASE_LUX }}
+          className="font-sans text-xl font-semibold tracking-tight text-[#0A0A0A] dark:text-white"
+        >
           Контакты
-        </h2>
+        </motion.h2>
 
-        <div className="mt-4 grid gap-3 md:grid-cols-2">
-          <div className="surface-fade flex flex-col justify-between gap-5 rounded-3xl p-5 text-sm sm:p-6">
+        <motion.div
+          initial={{ opacity: 0, y: 14 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.6, delay: 0.05, ease: EASE_LUX }}
+          className="mt-4 grid gap-3 md:grid-cols-2"
+        >
+          <div className="surface-fade razor-sheen flex flex-col justify-between gap-5 rounded-3xl p-5 text-sm sm:p-6">
             <div className="space-y-4">
               <div>
                 <div className="text-[11px] font-medium uppercase tracking-wider text-black/55 dark:text-white/55">
@@ -90,14 +105,14 @@ export function ContactsSection() {
             </div>
           </div>
 
-          <div className="surface-fade flex flex-col justify-between gap-5 rounded-3xl p-5 sm:p-6">
+          <div className="surface-fade razor-sheen flex flex-col justify-between gap-5 rounded-3xl p-5 sm:p-6">
             <div>
               <div className="text-[11px] font-medium uppercase tracking-wider text-black/55 dark:text-white/55">
                 Телефон
               </div>
               <a
                 href={BARBERSHOP_INFO.phoneHref}
-                className="mt-1 inline-block font-mono text-xl font-semibold tracking-tight text-[#0A0A0A] hover:underline dark:text-white"
+                className="mt-1 inline-block font-mono text-xl font-semibold tracking-tight tabular-nums text-[#0A0A0A] hover:underline dark:text-white"
               >
                 {BARBERSHOP_INFO.phoneDisplay}
               </a>
@@ -150,7 +165,7 @@ export function ContactsSection() {
               </div>
             </div>
           </div>
-        </div>
+        </motion.div>
       </div>
     </section>
   );

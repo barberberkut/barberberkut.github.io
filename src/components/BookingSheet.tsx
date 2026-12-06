@@ -80,6 +80,7 @@ export function BookingSheet({
 
   const scrollBodyRef = useRef<HTMLDivElement | null>(null);
   const detailsEnteredAtRef = useRef<number>(0);
+  const prevStepIndexRef = useRef<number>(1);
 
   const selectedServices: ServiceItem[] = useMemo(() => {
     const idSet = new Set(selectedServiceIds);
@@ -318,6 +319,18 @@ export function BookingSheet({
   const stepIndex =
     step === 'barber' ? 1 : step === 'datetime' ? 2 : step === 'details' ? 3 : 4;
 
+  const stepDirection = stepIndex >= prevStepIndexRef.current ? 1 : -1;
+
+  useEffect(() => {
+    prevStepIndexRef.current = stepIndex;
+  }, [stepIndex]);
+
+  const stepSlideVariants = {
+    enter: (dir: number) => ({ opacity: 0, x: dir * 22 }),
+    center: { opacity: 1, x: 0 },
+    exit: (dir: number) => ({ opacity: 0, x: dir * -18 }),
+  };
+
   const quickServices = showAllQuickServices ? SERVICES : SERVICES.slice(0, 6);
 
   return (
@@ -397,22 +410,34 @@ export function BookingSheet({
                 {[1, 2, 3].map((idx) => (
                   <div
                     key={idx}
-                    className={[
-                      'h-1 rounded-full transition-colors',
-                      idx <= stepIndex
-                        ? 'bg-gradient-to-l from-black to-black/25 dark:from-white dark:to-white/25'
-                        : 'bg-black/10 dark:bg-white/10',
-                    ].join(' ')}
-                  />
+                    className="h-1 overflow-hidden rounded-full bg-black/10 dark:bg-white/10"
+                  >
+                    <motion.div
+                      initial={false}
+                      animate={{ scaleX: idx <= stepIndex ? 1 : 0 }}
+                      transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
+                      className="h-full w-full origin-left bg-gradient-to-l from-black to-black/35 dark:from-white dark:to-white/35"
+                    />
+                  </div>
                 ))}
               </div>
             )}
 
-            {/* Содержимое */}
+            {/* Содержимое с направленным слайдом шагов */}
             <div
               ref={scrollBodyRef}
-              className="subtle-scroll flex-1 overflow-y-auto px-5 py-3"
+              className="subtle-scroll flex-1 overflow-x-hidden overflow-y-auto px-5 py-3"
             >
+              <AnimatePresence mode="wait" initial={false} custom={stepDirection}>
+                <motion.div
+                  key={step}
+                  custom={stepDirection}
+                  variants={stepSlideVariants}
+                  initial="enter"
+                  animate="center"
+                  exit="exit"
+                  transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                >
               {/* ШАГ 1 */}
               {step === 'barber' && (
                 <div className="space-y-5">
@@ -875,6 +900,8 @@ export function BookingSheet({
                   onClose={onClose}
                 />
               )}
+                </motion.div>
+              </AnimatePresence>
             </div>
 
             {/* Нижняя кнопка */}

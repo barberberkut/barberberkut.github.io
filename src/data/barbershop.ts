@@ -4,6 +4,7 @@ import type {
   PreferenceOption,
   ServiceCategory,
   ServiceItem,
+  WorkPhoto,
 } from '../types';
 
 export const BARBERSHOP_INFO = {
@@ -34,6 +35,7 @@ export const BARBERSHOP_INFO = {
   paymentMethods: ['Карта', 'наличные', 'перевод'],
   links: {
     yandexOrg: 'https://yandex.ru/maps/org/22175258080',
+    yandexGallery: 'https://yandex.ru/maps/org/berkut/22175258080/gallery/',
     yandexReviews: 'https://yandex.ru/maps/org/berkut/22175258080/reviews/',
     yandexRoute:
       'https://yandex.ru/maps/?ll=37.741853%2C55.652437&mode=routes&rtext=~55.652437%2C37.741853&ruri=~ymapsbm1%3A%2F%2Forg%3Foid%3D22175258080&z=16',
@@ -220,6 +222,101 @@ export const BARBERS: Barber[] = [
 ];
 
 export const ALL_BARBER_CHOICES: Barber[] = [ANY_BARBER, ...BARBERS];
+
+/**
+ * 8 реальных примеров работ барбершопа «БЕРКУТ» (Люблинская ул., 102А)
+ * из официальной карточки на Яндекс.Картах, локально оптимизированных в WebP.
+ */
+export const WORK_PHOTOS: WorkPhoto[] = [
+  {
+    id: 'work-01',
+    indexLabel: '01',
+    src: '/works/work-01.webp',
+    title: 'Стрижка и борода',
+    subtitle: 'Фейд, чёткий контур',
+    alt: 'Пример работы БЕРКУТ: мужская стрижка с фейдом и оформлением бороды',
+    serviceId: 'combo-haircut-beard',
+    width: 720,
+    height: 960,
+  },
+  {
+    id: 'work-02',
+    indexLabel: '02',
+    src: '/works/work-02.webp',
+    title: 'Скин-фейд',
+    subtitle: 'Плавный переход',
+    alt: 'Пример работы БЕРКУТ: скин-фейд с плавным переходом и текстурным верхом',
+    serviceId: 'mens-haircut',
+    width: 720,
+    height: 960,
+  },
+  {
+    id: 'work-03',
+    indexLabel: '03',
+    src: '/works/work-03.webp',
+    title: 'Фейд и борода',
+    subtitle: 'Контур и укладка',
+    alt: 'Пример работы БЕРКУТ: мужская стрижка фейд и моделирование бороды',
+    serviceId: 'combo-haircut-beard',
+    width: 720,
+    height: 960,
+  },
+  {
+    id: 'work-04',
+    indexLabel: '04',
+    src: '/works/work-04.webp',
+    title: 'Высокий фейд',
+    subtitle: 'Короткая форма',
+    alt: 'Пример работы БЕРКУТ: короткая мужская стрижка с высоким фейдом',
+    serviceId: 'mens-haircut',
+    width: 720,
+    height: 960,
+  },
+  {
+    id: 'work-05',
+    indexLabel: '05',
+    src: '/works/work-05.webp',
+    title: 'Моделирование бороды',
+    subtitle: 'Форма и бритьё',
+    alt: 'Пример работы БЕРКУТ: моделирование длинной бороды и бритьё',
+    serviceId: 'beard-modeling',
+    width: 720,
+    height: 960,
+  },
+  {
+    id: 'work-06',
+    indexLabel: '06',
+    src: '/works/work-06.webp',
+    title: 'Текстурный кроп',
+    subtitle: 'Ровная линия лба',
+    alt: 'Пример работы БЕРКУТ: текстурный кроп с чистой окантовкой и фейдом',
+    serviceId: 'mens-haircut',
+    width: 720,
+    height: 960,
+  },
+  {
+    id: 'work-07',
+    indexLabel: '07',
+    src: '/works/work-07.webp',
+    title: 'Кроп и борода',
+    subtitle: 'Комплексный уход',
+    alt: 'Пример работы БЕРКУТ: короткий кроп и аккуратная борода',
+    serviceId: 'combo-haircut-beard',
+    width: 720,
+    height: 960,
+  },
+  {
+    id: 'work-08',
+    indexLabel: '08',
+    src: '/works/work-08.webp',
+    title: 'Текстурная стрижка',
+    subtitle: 'Ножницы и тэйпер',
+    alt: 'Пример работы БЕРКУТ: удлинённая текстурная мужская стрижка ножницами',
+    serviceId: 'scissors-haircut',
+    width: 720,
+    height: 960,
+  },
+];
 
 export const TIME_SLOTS: { label: string; period: 'morning' | 'day' | 'evening' }[] = [
   { label: '10:00', period: 'morning' },

@@ -1,5 +1,7 @@
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { BARBERSHOP_INFO, formatPrice } from '../data/barbershop';
+import { RollingNumber } from './ui/RollingNumber';
 
 interface FloatingBottomDockProps {
   selectedCount: number;
@@ -9,6 +11,8 @@ interface FloatingBottomDockProps {
   hidden?: boolean;
 }
 
+const EASE_LUX: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
 export function FloatingBottomDock({
   selectedCount,
   totalPrice,
@@ -16,6 +20,16 @@ export function FloatingBottomDock({
   onOpenBooking,
   hidden = false,
 }: FloatingBottomDockProps) {
+  const prevCountRef = useRef<number>(selectedCount);
+  const [pulseKey, setPulseKey] = useState<number>(0);
+
+  useEffect(() => {
+    if (selectedCount > prevCountRef.current) {
+      setPulseKey((k) => k + 1);
+    }
+    prevCountRef.current = selectedCount;
+  }, [selectedCount]);
+
   if (hidden) return null;
 
   return (
@@ -26,15 +40,20 @@ export function FloatingBottomDock({
             <motion.button
               key="dock-summary"
               type="button"
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 10 }}
-              transition={{ duration: 0.2 }}
+              initial={{ opacity: 0, y: 12, scale: 0.985 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 10, scale: 0.985 }}
+              transition={{ duration: 0.24, ease: EASE_LUX }}
               onClick={onOpenBooking}
-              className="pointer-events-auto flex h-10 w-full items-center justify-between rounded-2xl border-t border-r border-black/25 bg-gradient-to-bl from-white/95 via-zinc-100/90 to-white/80 px-4 text-xs text-[#0A0A0A] dark:border-white/25 dark:from-zinc-900/95 dark:via-[#0E0E0E]/90 dark:to-[#060606]/80 dark:text-white touch-manipulation"
+              className="bar-fade pointer-events-auto flex h-10 w-full items-center justify-between rounded-2xl px-4 text-xs text-[#0A0A0A] dark:text-white touch-manipulation"
             >
-              <span className="font-mono tabular-nums">
-                {selectedCount} усл. · {formatPrice(totalPrice)} · {totalDuration} мин
+              <span className="inline-flex items-baseline gap-1 font-mono tabular-nums">
+                <RollingNumber value={selectedCount} />
+                <span>усл. ·</span>
+                <RollingNumber value={totalPrice} format={formatPrice} className="font-semibold" />
+                <span>·</span>
+                <RollingNumber value={totalDuration} />
+                <span>мин</span>
               </span>
               <span className="font-medium underline underline-offset-2">
                 Выбрать время
@@ -45,7 +64,7 @@ export function FloatingBottomDock({
 
         <nav
           aria-label="Быстрые действия"
-          className="pointer-events-auto grid grid-cols-[1fr_1fr_1.45fr] gap-2 rounded-3xl border-t border-r border-black/25 bg-gradient-to-bl from-white/95 via-zinc-100/90 to-white/80 p-2 dark:border-white/25 dark:from-zinc-900/95 dark:via-[#0E0E0E]/90 dark:to-[#060606]/80"
+          className="bar-fade pointer-events-auto grid grid-cols-[1fr_1fr_1.45fr] gap-2 rounded-3xl p-2"
         >
           <a
             href={BARBERSHOP_INFO.phoneHref}
@@ -64,9 +83,19 @@ export function FloatingBottomDock({
           <button
             type="button"
             onClick={onOpenBooking}
-            className="btn-primary-fade inline-flex h-12 items-center justify-center rounded-2xl px-4 text-xs font-semibold touch-manipulation"
+            className="btn-primary-fade relative inline-flex h-12 items-center justify-center overflow-hidden rounded-2xl px-4 text-xs font-semibold touch-manipulation"
           >
-            Записаться{selectedCount > 0 ? ` (${selectedCount})` : ''}
+            <span className="relative z-10 inline-flex items-baseline gap-1">
+              <span>Записаться</span>
+              {selectedCount > 0 && (
+                <span className="inline-flex items-baseline font-mono tabular-nums">
+                  (<RollingNumber value={selectedCount} />)
+                </span>
+              )}
+            </span>
+            {pulseKey > 0 && (
+              <span key={pulseKey} aria-hidden="true" className="dock-cta-pulse" />
+            )}
           </button>
         </nav>
       </div>

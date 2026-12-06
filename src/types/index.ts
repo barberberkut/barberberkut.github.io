@@ -79,3 +79,15 @@ export interface PreferenceOption {
   label: string;
   shortLabel: string;
 }
+
+export interface WorkPhoto {
+  id: string;
+  indexLabel: string;
+  src: string;
+  title: string;
+  subtitle: string;
+  alt: string;
+  serviceId: string;
+  width: number;
+  height: number;
+}

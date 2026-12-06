@@ -1,8 +1,11 @@
+import { motion } from 'framer-motion';
 import { BARBERS } from '../data/barbershop';
 
 interface BarbersSectionProps {
   onSelectBarberForBooking: (barberId: string) => void;
 }
+
+const EASE_LUX: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
 export function BarbersSection({
   onSelectBarberForBooking,
@@ -10,18 +13,28 @@ export function BarbersSection({
   return (
     <section
       id="barbers"
-      className="scroll-mt-10 px-4 py-6 sm:px-6 sm:py-10"
+      className="scroll-mt-20 px-4 py-8 sm:px-6 sm:py-12"
     >
       <div className="mx-auto max-w-4xl">
-        <h2 className="font-sans text-xl font-semibold tracking-tight text-[#0A0A0A] dark:text-white">
+        <motion.h2
+          initial={{ opacity: 0, y: 12 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.4 }}
+          transition={{ duration: 0.55, ease: EASE_LUX }}
+          className="font-sans text-xl font-semibold tracking-tight text-[#0A0A0A] dark:text-white"
+        >
           Мастера
-        </h2>
+        </motion.h2>
 
         <div className="mt-4 grid gap-3 sm:grid-cols-3">
-          {BARBERS.map((barber) => (
-            <div
+          {BARBERS.map((barber, idx) => (
+            <motion.div
               key={barber.id}
-              className="surface-fade flex items-center justify-between gap-3 rounded-3xl p-4 sm:flex-col sm:items-start sm:p-5"
+              initial={{ opacity: 0, y: 14 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.55, delay: idx * 0.06, ease: EASE_LUX }}
+              className="surface-fade razor-sheen flex items-center justify-between gap-3 rounded-3xl p-4 sm:flex-col sm:items-start sm:p-5"
             >
               <div className="flex min-w-0 items-center gap-3 sm:w-full">
                 {barber.photoUrl ? (
@@ -35,7 +48,7 @@ export function BarbersSection({
                     {barber.initials}
                   </div>
                 )}
-                <div className="min-w-0">
+                <div className="min-w-0 flex-1">
                   <h3 className="truncate text-sm font-semibold text-[#0A0A0A] dark:text-white">
                     {barber.name}
                   </h3>
@@ -43,6 +56,12 @@ export function BarbersSection({
                     {barber.role}
                   </div>
                 </div>
+                <span
+                  aria-hidden="true"
+                  className="hidden self-start font-mono text-[10px] tracking-widest text-black/35 dark:text-white/35 sm:inline"
+                >
+                  0{idx + 1}
+                </span>
               </div>
 
               <p className="hidden text-xs leading-relaxed text-black/70 dark:text-white/70 sm:block">
@@ -56,7 +75,7 @@ export function BarbersSection({
               >
                 Выбрать
               </button>
-            </div>
+            </motion.div>
           ))}
         </div>
       </div>
