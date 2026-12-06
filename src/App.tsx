@@ -69,13 +69,6 @@ function BarbershopAppContent() {
     setBookingOpen(true);
   }, []);
 
-  const scrollToServices = useCallback(() => {
-    const el = document.getElementById('services');
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  }, []);
-
   const { totalPrice, totalDuration } = useMemo(() => {
     const idSet = new Set(selectedServiceIds);
     let price = 0;
@@ -95,13 +88,13 @@ function BarbershopAppContent() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="relative min-h-[100dvh] text-[#0A0A0A] dark:text-white transition-colors duration-300">
+      <div className="relative min-h-[100dvh] text-[#18181B] dark:text-[#F4F4F5] transition-colors duration-200">
         <LiveBackgroundSlot />
 
         {routeIsAdmin ? (
           <Suspense
             fallback={
-              <div className="flex min-h-[100dvh] items-center justify-center text-xs text-black/60 dark:text-white/60">
+              <div className="flex min-h-[100dvh] items-center justify-center text-xs text-[#78716C] dark:text-[#A1A1AA]">
                 Загрузка…
               </div>
             }
@@ -113,7 +106,7 @@ function BarbershopAppContent() {
             <Header />
 
             <main>
-              <HeroSection onScrollToServices={scrollToServices} />
+              <HeroSection />
 
               <ServiceBuilder
                 selectedIds={selectedServiceIds}

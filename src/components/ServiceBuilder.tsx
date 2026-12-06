@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Check, Plus } from 'lucide-react';
+import { Check } from 'lucide-react';
 import {
   SERVICE_CATEGORIES,
   SERVICES,
   formatPrice,
 } from '../data/barbershop';
-import type { ServiceCategory } from '../types';
+import type { ServiceCategory, ServiceItem } from '../types';
 
 interface ServiceBuilderProps {
   selectedIds: string[];
@@ -14,7 +14,21 @@ interface ServiceBuilderProps {
   onClearSelection: () => void;
 }
 
-const EASE_LUX: [number, number, number, number] = [0.16, 1, 0.3, 1];
+const EASE_SNAPPY: [number, number, number, number] = [0.16, 1, 0.3, 1];
+
+const GROUP_ORDER: Exclude<ServiceCategory, 'all'>[] = [
+  'haircuts',
+  'beard',
+  'combos',
+  'care',
+];
+
+const GROUP_LABELS: Record<Exclude<ServiceCategory, 'all'>, string> = {
+  haircuts: 'Стрижки',
+  beard: 'Борода и бритьё',
+  combos: 'Комплексы',
+  care: 'Уход',
+};
 
 export function ServiceBuilder({
   selectedIds,
@@ -25,30 +39,95 @@ export function ServiceBuilder({
 
   const selectedSet = useMemo(() => new Set(selectedIds), [selectedIds]);
 
-  const visibleServices = useMemo(() => {
-    if (activeCategory === 'all') return SERVICES;
-    return SERVICES.filter((s) => s.category === activeCategory);
+  const sections = useMemo(() => {
+    if (activeCategory !== 'all') {
+      return [
+        {
+          id: activeCategory,
+          label: null as string | null,
+          items: SERVICES.filter((s) => s.category === activeCategory),
+        },
+      ];
+    }
+    return GROUP_ORDER.map((cat) => ({
+      id: cat,
+      label: GROUP_LABELS[cat],
+      items: SERVICES.filter((s) => s.category === cat),
+    })).filter((g) => g.items.length > 0);
   }, [activeCategory]);
+
+  const renderRow = (service: ServiceItem) => {
+    const isSelected = selectedSet.has(service.id);
+    return (
+      <button
+        key={service.id}
+        type="button"
+        onClick={() => onToggleService(service.id)}
+        aria-pressed={isSelected}
+        className={[
+          'group flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors duration-150 touch-manipulation active:scale-[0.99] sm:px-5 sm:py-3.5',
+          isSelected
+            ? 'bg-[#F8F2E7] shadow-[inset_3px_0_0_#B5792E] dark:bg-[#1E1A14] dark:shadow-[inset_3px_0_0_#C88A3B]'
+            : 'bg-[#FFFFFF] hover:bg-[#FAF8F4] dark:bg-[#141416] dark:hover:bg-[#19191D]',
+        ].join(' ')}
+      >
+        <div className="flex min-w-0 flex-1 items-center gap-3">
+          <span
+            aria-hidden="true"
+            className={[
+              'flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors duration-150',
+              isSelected
+                ? 'border-[#B5792E] bg-[#B5792E] text-[#FFFFFF] dark:border-[#C88A3B] dark:bg-[#C88A3B] dark:text-[#0A0A0B]'
+                : 'border-[#CFC9BC] bg-[#FAF8F4] text-transparent group-hover:border-[#8C857B] dark:border-[#323238] dark:bg-[#0E0E10] dark:group-hover:border-[#52525B]',
+            ].join(' ')}
+          >
+            <Check className="h-3 w-3" strokeWidth={3} />
+          </span>
+
+          <div className="min-w-0 flex-1">
+            <div className="text-[14px] font-medium leading-snug text-[#18181B] dark:text-[#F4F4F5]">
+              {service.name}
+            </div>
+            {service.description && (
+              <div className="mt-0.5 truncate text-xs text-[#78716C] dark:text-[#8A8A94]">
+                {service.description}
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="flex shrink-0 items-baseline gap-2.5 sm:gap-4">
+          <span className="font-mono text-[11px] tabular-nums text-[#78716C] dark:text-[#76767F]">
+            {service.duration} мин
+          </span>
+          <span
+            className={[
+              'min-w-[64px] text-right font-mono text-sm font-semibold tabular-nums',
+              isSelected
+                ? 'text-[#966120] dark:text-[#C88A3B]'
+                : 'text-[#18181B] dark:text-[#F4F4F5]',
+            ].join(' ')}
+          >
+            {formatPrice(service.price)}
+          </span>
+        </div>
+      </button>
+    );
+  };
 
   return (
     <section
       id="services"
-      className="scroll-mt-20 px-4 py-8 sm:px-6 sm:py-12"
+      className="scroll-mt-16 px-4 py-5 sm:px-6 sm:py-9"
     >
       <div className="mx-auto max-w-4xl">
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.4 }}
-          transition={{ duration: 0.55, ease: EASE_LUX }}
-          className="flex items-end justify-between gap-3"
-        >
+        <div className="flex items-end justify-between gap-3">
           <div>
-            <h2 className="font-sans text-xl font-semibold tracking-tight text-[#0A0A0A] dark:text-white">
-              Услуги и цены
+            <h2 className="font-sans text-lg font-semibold tracking-tight text-[#18181B] dark:text-[#F4F4F5] sm:text-xl">
+              Прайс-лист
             </h2>
-            <p className="mt-1 text-xs text-black/65 dark:text-white/65">
-              Отметьте нужные позиции — итог появится внизу
+            <p className="mt-0.5 text-xs text-[#78716C] dark:text-[#8A8A94]">
+              Нажмите на строку, чтобы добавить к записи
             </p>
           </div>
 
@@ -56,18 +135,18 @@ export function ServiceBuilder({
             <button
               type="button"
               onClick={onClearSelection}
-              className="text-xs font-medium text-black/65 underline underline-offset-4 hover:text-black dark:text-white/65 dark:hover:text-white transition-colors"
+              className="shrink-0 text-xs font-medium text-[#57534E] underline underline-offset-4 transition-colors hover:text-[#18181B] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
             >
               Сбросить ({selectedIds.length})
             </button>
           )}
-        </motion.div>
+        </div>
 
-        {/* Скользящая плашка категорий (Spring Pill) */}
+        {/* Плотный сегментный переключатель категорий */}
         <div
           role="tablist"
           aria-label="Категории услуг"
-          className="mt-4 flex flex-wrap gap-1.5 pb-1 sm:gap-2"
+          className="no-scrollbar mt-3.5 inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-xl border border-[#DDD8CE] bg-[#EAE5DB] p-1 dark:border-[#222226] dark:bg-[#141416]"
         >
           {SERVICE_CATEGORIES.map((cat) => {
             const isActive = activeCategory === cat.id;
@@ -79,17 +158,17 @@ export function ServiceBuilder({
                 aria-selected={isActive}
                 onClick={() => setActiveCategory(cat.id)}
                 className={[
-                  'relative shrink-0 rounded-2xl px-3 py-1.5 text-[11px] font-medium transition-colors duration-200 touch-manipulation sm:px-4 sm:py-2 sm:text-xs',
+                  'relative shrink-0 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors duration-150 touch-manipulation active:scale-[0.98] sm:px-3.5',
                   isActive
-                    ? 'font-semibold text-white dark:text-[#060606]'
-                    : 'surface-fade-soft text-black/80 hover:text-black dark:text-white/80 dark:hover:text-white',
+                    ? 'font-semibold text-[#FFFFFF] dark:text-[#0A0A0B]'
+                    : 'text-[#57534E] hover:text-[#18181B] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]',
                 ].join(' ')}
               >
                 {isActive && (
                   <motion.span
                     layoutId="service-cat-pill"
-                    transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                    className="btn-primary-fade pointer-events-none absolute inset-0 rounded-2xl"
+                    transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+                    className="pointer-events-none absolute inset-0 rounded-lg bg-[#18181B] dark:bg-[#C88A3B]"
                   />
                 )}
                 <span className="relative z-10">{cat.label}</span>
@@ -98,77 +177,36 @@ export function ServiceBuilder({
           })}
         </div>
 
+        {/* Единый плотный список услуг */}
         <motion.div
           key={activeCategory}
-          initial={{ opacity: 0.4, y: 6 }}
+          initial={{ opacity: 0.6, y: 4 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.24, ease: EASE_LUX }}
-          className="mt-4 grid gap-2.5 sm:grid-cols-2"
+          transition={{ duration: 0.18, ease: EASE_SNAPPY }}
+          className="card-solid mt-3 overflow-hidden rounded-2xl"
         >
-          {visibleServices.map((service) => {
-            const isSelected = selectedSet.has(service.id);
-            return (
-              <button
-                key={service.id}
-                type="button"
-                onClick={() => onToggleService(service.id)}
-                aria-pressed={isSelected}
-                className={[
-                  'razor-sheen group flex w-full items-center justify-between gap-3 rounded-2xl px-4 py-3.5 text-left transition-all duration-200 touch-manipulation active:scale-[0.99]',
-                  isSelected
-                    ? 'surface-fade-selected'
-                    : 'surface-fade hover:from-black/[0.13] dark:hover:from-white/[0.18]',
-                ].join(' ')}
-              >
-                <div className="min-w-0 flex-1">
-                  <div className="text-sm font-medium text-[#0A0A0A] dark:text-white">
-                    {service.name}
-                  </div>
-                  {service.description && (
-                    <div className="mt-0.5 truncate text-xs text-black/65 dark:text-white/65">
-                      {service.description}
-                    </div>
-                  )}
+          {sections.map((group, groupIdx) => (
+            <div
+              key={group.id}
+              className={
+                groupIdx > 0
+                  ? 'border-t border-[#E4E0D8] dark:border-[#222226]'
+                  : undefined
+              }
+            >
+              {group.label && (
+                <div className="border-b border-[#E4E0D8] bg-[#FAF8F4] px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#78716C] dark:border-[#222226] dark:bg-[#101012] dark:text-[#76767F] sm:px-5">
+                  {group.label}
                 </div>
-
-                <div className="flex shrink-0 items-center gap-3">
-                  <div className="text-right">
-                    <div className="font-mono text-sm font-semibold tabular-nums text-[#0A0A0A] dark:text-white">
-                      {formatPrice(service.price)}
-                    </div>
-                    <div className="text-[11px] tabular-nums text-black/60 dark:text-white/60">
-                      {service.duration} мин
-                    </div>
-                  </div>
-
-                  <span
-                    className={[
-                      'flex h-8 w-8 items-center justify-center rounded-2xl transition-all duration-200',
-                      isSelected
-                        ? 'btn-primary-fade scale-100'
-                        : 'bg-gradient-to-bl from-black/[0.10] to-transparent border-t border-r border-black/25 text-black/70 group-hover:text-black dark:from-white/[0.14] dark:to-transparent dark:border-white/25 dark:text-white/70 dark:group-hover:text-white',
-                    ].join(' ')}
-                  >
-                    <span
-                      className={[
-                        'inline-flex transition-transform duration-200',
-                        isSelected ? 'rotate-0 scale-100' : 'rotate-0 scale-95 group-hover:rotate-90',
-                      ].join(' ')}
-                    >
-                      {isSelected ? (
-                        <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
-                      ) : (
-                        <Plus className="h-3.5 w-3.5" strokeWidth={2} />
-                      )}
-                    </span>
-                  </span>
-                </div>
-              </button>
-            );
-          })}
+              )}
+              <div className="divide-y divide-[#E4E0D8] dark:divide-[#222226]">
+                {group.items.map(renderRow)}
+              </div>
+            </div>
+          ))}
         </motion.div>
 
-        <p className="mt-4 text-[11px] text-black/60 dark:text-white/60">
+        <p className="mt-3 text-[11px] text-[#78716C] dark:text-[#76767F]">
           Оплата после визита: карта, наличные или перевод.
         </p>
       </div>

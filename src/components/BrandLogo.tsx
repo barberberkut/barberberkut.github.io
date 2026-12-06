@@ -20,33 +20,27 @@ export function BrandLogo({ className = '' }: BrandLogoProps) {
 
   return (
     <motion.div
-      initial={{ opacity: 0, scale: 1.08 }}
+      initial={{ opacity: 0, scale: 1.05 }}
       animate={{ opacity: 1, scale: 1 }}
-      transition={{ duration: 0.72, ease: [0.16, 1, 0.3, 1] }}
+      transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
       className={[
-        'relative h-20 w-20 shrink-0 overflow-hidden rounded-3xl bg-black border-t border-r border-black/30 dark:border-white/35 select-none flex items-center justify-center sm:h-24 sm:w-24',
+        'relative flex h-14 w-14 shrink-0 select-none items-center justify-center overflow-hidden rounded-xl border border-[#DDD8CE] bg-[#0A0A0B] dark:border-[#2C2C32] sm:h-16 sm:w-16',
         className,
       ].join(' ')}
     >
       {!failed ? (
-        <motion.img
+        <img
           src={src}
           alt="Логотип барбершопа БЕРКУТ"
           onError={handleError}
           draggable={false}
-          initial={{ scale: 1.12 }}
-          animate={{ scale: 1.04 }}
-          transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-          className="h-full w-full object-cover grayscale contrast-110"
+          className="h-full w-full scale-[1.04] object-cover grayscale contrast-110"
         />
       ) : (
-        <span className="font-display text-2xl font-semibold tracking-wider text-white">
+        <span className="font-display text-xl font-semibold tracking-wider text-[#F4F4F5]">
           Б
         </span>
       )}
-
-      {/* Одиночный диагональный луч света при первом открытии */}
-      <span aria-hidden="true" className="logo-sheen-beam" />
     </motion.div>
   );
 }

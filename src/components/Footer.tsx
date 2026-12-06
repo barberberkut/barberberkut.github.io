@@ -20,18 +20,18 @@ export function Footer({ onOpenAdmin, hasBottomSummary }: FooterProps) {
   return (
     <footer
       className={[
-        'px-4 pt-6 sm:px-6',
-        hasBottomSummary ? 'pb-40 sm:pb-32' : 'pb-28 sm:pb-28',
+        'px-4 pt-4 sm:px-6 sm:pt-6',
+        hasBottomSummary ? 'pb-32 sm:pb-32' : 'pb-24 sm:pb-24',
       ].join(' ')}
     >
-      <div className="mx-auto flex max-w-4xl flex-col gap-2.5 border-t border-black/15 pt-5 text-xs text-black/55 dark:border-white/15 dark:text-white/55 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mx-auto flex max-w-4xl flex-col gap-2 border-t border-[#DCD7CC] pt-4 text-xs text-[#78716C] dark:border-[#222226] dark:text-[#76767F] sm:flex-row sm:items-center sm:justify-between">
         <div>
           © {year} {BARBERSHOP_INFO.brandName} · {BARBERSHOP_INFO.addressShort}
         </div>
         <a
           href="/admin"
           onClick={handleAdminClick}
-          className="w-fit text-left text-xs text-black/55 hover:text-black dark:text-white/55 dark:hover:text-white transition-colors"
+          className="w-fit text-left text-xs text-[#78716C] transition-colors hover:text-[#18181B] dark:text-[#76767F] dark:hover:text-[#F4F4F5]"
         >
           Вход для персонала
         </a>

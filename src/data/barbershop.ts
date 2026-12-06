@@ -10,8 +10,8 @@ import type {
 export const BARBERSHOP_INFO = {
   brandName: 'БЕРКУТ',
   brandSubtitle: 'Барбершоп',
-  heroHeadline: 'Мужские стрижки и бритьё в Марьино',
-  heroSlogan: 'Точная форма, моделирование бороды и опасное бритьё без лишней суеты.',
+  heroHeadline: 'БЕРКУТ · Мужские стрижки и бритьё в Марьино',
+  addressOneLine: 'Люблинская ул., 102А · ТЦ «Марьинский пассаж» · 10:00–22:00',
   addressFull: 'Москва, Люблинская ул., 102А, 109369, этаж\u00A01',
   addressShort: 'Люблинская ул., 102А, этаж\u00A01',
   buildingNote: 'ТЦ «Марьинский пассаж», вход с улицы',
@@ -367,26 +367,26 @@ export const BOOKING_STATUS_META: Record<
   new: {
     label: 'Новая',
     badgeClass:
-      'bg-gradient-to-bl from-black via-black/80 to-black/50 border-t border-r border-black/80 text-white dark:from-white dark:via-white/80 dark:to-white/50 dark:border-white/90 dark:text-[#060606]',
-    dot: 'bg-white dark:bg-black',
+      'border border-[#B5792E] bg-[#B5792E] text-[#FFFFFF] dark:border-[#C88A3B] dark:bg-[#C88A3B] dark:text-[#0A0A0B]',
+    dot: 'bg-[#FFFFFF] dark:bg-[#0A0A0B]',
   },
   confirmed: {
     label: 'Подтверждена',
     badgeClass:
-      'bg-gradient-to-bl from-black/15 via-black/5 to-transparent border-t border-r border-black/30 text-[#0A0A0A] dark:from-white/20 dark:via-white/10 dark:to-transparent dark:border-white/35 dark:text-white',
-    dot: 'bg-black dark:bg-white',
+      'border border-[#18181B] bg-[#18181B] text-[#FFFFFF] dark:border-[#3A3A42] dark:bg-[#24242A] dark:text-[#F4F4F5]',
+    dot: 'bg-[#FFFFFF] dark:bg-[#F4F4F5]',
   },
   completed: {
     label: 'Выполнена',
     badgeClass:
-      'bg-gradient-to-bl from-black/5 to-transparent border-t border-r border-black/10 text-zinc-600 dark:from-white/10 dark:to-transparent dark:border-white/15 dark:text-zinc-300',
-    dot: 'bg-zinc-500',
+      'border border-[#DDD8CE] bg-[#F4F1EA] text-[#57534E] dark:border-[#28282E] dark:bg-[#1B1B1F] dark:text-[#A1A1AA]',
+    dot: 'bg-[#78716C] dark:bg-[#A1A1AA]',
   },
   cancelled: {
     label: 'Отменена',
     badgeClass:
-      'bg-transparent border-t border-r border-black/10 text-zinc-400 line-through dark:border-white/10 dark:text-zinc-500',
-    dot: 'bg-zinc-400 dark:bg-zinc-600',
+      'border border-[#E4E0D8] bg-[#FAF8F4] text-[#8C857B] line-through dark:border-[#222226] dark:bg-[#0E0E10] dark:text-[#66666F]',
+    dot: 'bg-[#8C857B] dark:bg-[#66666F]',
   },
 };
 

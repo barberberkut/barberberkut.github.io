@@ -448,11 +448,11 @@ export function AdminPage({ onNavigateHome }: AdminPageProps) {
 
   return (
     <div className="flex min-h-[100dvh] flex-col">
-      {/* Верхняя панель /admin */}
-      <header className="relative z-20 w-full px-4 pt-3 sm:px-6 sm:pt-4">
+      {/* Плотная верхняя панель /admin */}
+      <header className="bar-solid sticky top-0 z-20 w-full border-b">
         <div
           className={[
-            'surface-fade mx-auto flex min-h-[54px] items-center justify-between gap-3 rounded-2xl px-4 sm:px-5',
+            'mx-auto flex h-[52px] items-center justify-between gap-3 px-4 sm:px-6',
             isAuthorized ? 'max-w-5xl' : 'max-w-4xl',
           ].join(' ')}
         >
@@ -460,18 +460,16 @@ export function AdminPage({ onNavigateHome }: AdminPageProps) {
             <a
               href="/"
               onClick={handleBackClick}
-              className="btn-ghost-fade inline-flex h-9 shrink-0 items-center gap-1.5 rounded-2xl px-3 text-xs font-medium"
+              className="btn-secondary inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl px-3 text-xs touch-manipulation"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               <span>На сайт</span>
             </a>
-            <div className="min-w-0">
-              <div className="truncate text-sm font-semibold uppercase tracking-[0.18em] text-[#0A0A0A] dark:text-white">
-                {BARBERSHOP_INFO.brandName}{' '}
-                <span className="font-normal normal-case tracking-normal text-black/60 dark:text-white/60">
-                  · /admin
-                </span>
-              </div>
+            <div className="min-w-0 truncate text-sm font-semibold uppercase tracking-[0.18em] text-[#18181B] dark:text-[#F4F4F5]">
+              {BARBERSHOP_INFO.brandName}{' '}
+              <span className="font-mono text-xs font-normal normal-case tracking-normal text-[#78716C] dark:text-[#76767F]">
+                · /admin
+              </span>
             </div>
           </div>
 
@@ -480,22 +478,22 @@ export function AdminPage({ onNavigateHome }: AdminPageProps) {
               <button
                 type="button"
                 onClick={() => void handleSignOut()}
-                className="btn-ghost-fade inline-flex h-9 items-center rounded-2xl px-3.5 text-xs font-medium touch-manipulation"
+                className="btn-secondary inline-flex h-9 items-center rounded-xl px-3.5 text-xs touch-manipulation"
               >
                 Выйти
               </button>
             )}
             <button
               type="button"
-              onClick={toggleTheme}
+              onClick={(e) => toggleTheme(e)}
               aria-label={isDark ? 'Светлая тема' : 'Тёмная тема'}
               title={isDark ? 'Светлая тема' : 'Тёмная тема'}
-              className="btn-ghost-fade flex h-9 w-9 items-center justify-center rounded-2xl touch-manipulation"
+              className="btn-secondary flex h-9 w-9 items-center justify-center rounded-xl touch-manipulation"
             >
               {isDark ? (
-                <Sun className="h-4 w-4 text-white" strokeWidth={1.75} />
+                <Sun className="h-4 w-4 text-[#C88A3B]" strokeWidth={1.8} />
               ) : (
-                <Moon className="h-4 w-4 text-black" strokeWidth={1.75} />
+                <Moon className="h-4 w-4 text-[#18181B]" strokeWidth={1.8} />
               )}
             </button>
           </div>
@@ -505,33 +503,33 @@ export function AdminPage({ onNavigateHome }: AdminPageProps) {
       {/* Основное содержимое */}
       {authChecking ? (
         <main className="flex flex-1 items-center justify-center px-4 py-16">
-          <div className="surface-fade flex items-center gap-2.5 rounded-3xl px-6 py-4 text-xs text-black/70 dark:text-white/70">
-            <Loader2 className="h-4 w-4 animate-spin text-black dark:text-white" />
+          <div className="card-solid flex items-center gap-2.5 rounded-2xl px-6 py-4 text-xs text-[#57534E] dark:text-[#A1A1AA]">
+            <Loader2 className="h-4 w-4 animate-spin text-[#B5792E] dark:text-[#C88A3B]" />
             <span>Проверка доступа…</span>
           </div>
         </main>
       ) : !isAuthorized ? (
         /* Экран входа для любого неавторизованного посетителя /admin */
         <main className="flex flex-1 items-center justify-center px-4 py-10 sm:px-6">
-          <div className="surface-fade w-full max-w-sm rounded-3xl p-6 sm:p-7">
+          <div className="card-solid w-full max-w-sm rounded-2xl p-6">
             <div className="flex items-center gap-3">
-              <div className="surface-fade-soft flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl">
-                <Lock className="h-4 w-4 text-[#0A0A0A] dark:text-white" strokeWidth={1.75} />
+              <div className="surface-inset flex h-10 w-10 shrink-0 items-center justify-center rounded-xl">
+                <Lock className="h-4 w-4 text-[#18181B] dark:text-[#C88A3B]" strokeWidth={1.8} />
               </div>
               <div>
-                <h1 className="text-lg font-semibold tracking-tight leading-tight text-[#0A0A0A] dark:text-white">
+                <h1 className="text-base font-semibold leading-tight tracking-tight text-[#18181B] dark:text-[#F4F4F5]">
                   Вход для персонала
                 </h1>
-                <p className="mt-0.5 text-xs text-black/60 dark:text-white/60">
+                <p className="mt-0.5 text-xs text-[#78716C] dark:text-[#8A8A94]">
                   Введите email и пароль администратора
                 </p>
               </div>
             </div>
 
             {!isSupabaseConfigured ? (
-              <div className="mt-6 space-y-3">
-                <div className="surface-fade-soft rounded-2xl p-4 text-xs leading-relaxed text-black/75 dark:text-white/75">
-                  <div className="font-semibold text-[#0A0A0A] dark:text-white">
+              <div className="mt-5 space-y-3">
+                <div className="surface-inset rounded-xl p-4 text-xs leading-relaxed text-[#57534E] dark:text-[#A1A1AA]">
+                  <div className="font-semibold text-[#18181B] dark:text-[#F4F4F5]">
                     Доступ закрыт
                   </div>
                   <p className="mt-1.5">
@@ -545,7 +543,7 @@ export function AdminPage({ onNavigateHome }: AdminPageProps) {
                   <button
                     type="button"
                     onClick={() => setLocalPreviewUnlocked(true)}
-                    className="btn-primary-fade inline-flex h-12 w-full items-center justify-center rounded-2xl px-4 text-xs font-semibold"
+                    className="btn-primary inline-flex h-11 w-full items-center justify-center rounded-xl px-4 text-xs touch-manipulation"
                   >
                     Открыть локальные записи (dev)
                   </button>
@@ -555,12 +553,12 @@ export function AdminPage({ onNavigateHome }: AdminPageProps) {
               <form
                 onSubmit={(e) => void handleSignIn(e)}
                 noValidate
-                className="mt-6 space-y-4"
+                className="mt-5 space-y-4"
               >
                 <div>
                   <label
                     htmlFor="admin-email"
-                    className="mb-1.5 block text-xs font-medium text-black/75 dark:text-white/75"
+                    className="mb-1.5 block text-xs font-medium text-[#18181B] dark:text-[#E4E4E7]"
                   >
                     Email
                   </label>
@@ -575,14 +573,14 @@ export function AdminPage({ onNavigateHome }: AdminPageProps) {
                       setLoginError(null);
                     }}
                     placeholder="admin@example.com"
-                    className="surface-fade h-11 w-full rounded-2xl px-4 text-sm outline-none placeholder:text-black/35 focus:border-black/60 dark:placeholder:text-white/35 dark:focus:border-white/60"
+                    className="input-solid h-11 w-full rounded-xl px-3.5 text-sm outline-none transition-colors"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="admin-password"
-                    className="mb-1.5 block text-xs font-medium text-black/75 dark:text-white/75"
+                    className="mb-1.5 block text-xs font-medium text-[#18181B] dark:text-[#E4E4E7]"
                   >
                     Пароль
                   </label>
@@ -597,13 +595,13 @@ export function AdminPage({ onNavigateHome }: AdminPageProps) {
                         setLoginError(null);
                       }}
                       placeholder="••••••••"
-                      className="surface-fade h-11 w-full rounded-2xl pl-4 pr-10 text-sm outline-none placeholder:text-black/35 focus:border-black/60 dark:placeholder:text-white/35 dark:focus:border-white/60"
+                      className="input-solid h-11 w-full rounded-xl pl-3.5 pr-10 text-sm outline-none transition-colors"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword((v) => !v)}
                       aria-label={showPassword ? 'Скрыть пароль' : 'Показать пароль'}
-                      className="absolute right-1.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center text-black/55 hover:text-black dark:text-white/55 dark:hover:text-white"
+                      className="absolute right-1.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center text-[#78716C] hover:text-[#18181B] dark:text-[#8A8A94] dark:hover:text-[#F4F4F5]"
                     >
                       {showPassword ? (
                         <EyeOff className="h-4 w-4" />
@@ -617,14 +615,14 @@ export function AdminPage({ onNavigateHome }: AdminPageProps) {
                 {loginError && (
                   <div
                     role="alert"
-                    className="surface-fade-selected rounded-2xl px-3.5 py-2.5 text-xs font-medium"
+                    className="surface-selected rounded-xl px-3.5 py-2.5 text-xs font-medium"
                   >
                     {loginError}
                   </div>
                 )}
 
                 {cooldownLeft > 0 && (
-                  <div className="text-xs text-black/65 dark:text-white/65">
+                  <div className="text-xs text-[#57534E] dark:text-[#A1A1AA]">
                     Повторная попытка через{' '}
                     <span className="font-mono font-semibold">{cooldownLeft} сек</span>
                   </div>
@@ -633,7 +631,7 @@ export function AdminPage({ onNavigateHome }: AdminPageProps) {
                 <button
                   type="submit"
                   disabled={loginLoading || cooldownLeft > 0}
-                  className="btn-primary-fade inline-flex h-12 w-full items-center justify-center gap-2 rounded-2xl px-4 text-xs font-semibold disabled:opacity-50 touch-manipulation"
+                  className="btn-primary inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl px-4 text-xs disabled:cursor-not-allowed touch-manipulation"
                 >
                   {loginLoading ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -644,7 +642,7 @@ export function AdminPage({ onNavigateHome }: AdminPageProps) {
                   )}
                 </button>
 
-                <p className="text-[11px] leading-relaxed text-black/55 dark:text-white/55">
+                <p className="text-[11px] leading-relaxed text-[#78716C] dark:text-[#76767F]">
                   Раздел только для администраторов барбершопа. Сессия действует в текущей вкладке и автоматически завершается через 30 минут бездействия.
                 </p>
               </form>
@@ -654,13 +652,13 @@ export function AdminPage({ onNavigateHome }: AdminPageProps) {
       ) : (
         /* Полноценная страница управления записями (только после проверки Supabase Auth + admin_users) */
         <main className="flex-1 px-4 py-6 pb-14 sm:px-6 sm:py-8">
-          <div className="mx-auto max-w-5xl space-y-5">
+          <div className="mx-auto max-w-5xl space-y-4">
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
-                <h1 className="text-2xl font-semibold tracking-tight text-[#0A0A0A] dark:text-white">
+                <h1 className="text-xl font-semibold tracking-tight text-[#18181B] dark:text-[#F4F4F5] sm:text-2xl">
                   Записи клиентов
                 </h1>
-                <p className="mt-1 text-xs text-black/60 dark:text-white/60">
+                <p className="mt-0.5 text-xs text-[#78716C] dark:text-[#8A8A94]">
                   {isSupabaseConfigured
                     ? `Realtime · ${session?.user.email ?? ''}`
                     : 'Локальный режим разработки (localStorage)'}
@@ -671,7 +669,7 @@ export function AdminPage({ onNavigateHome }: AdminPageProps) {
                 <button
                   type="button"
                   onClick={() => setSortAsc((v) => !v)}
-                  className="btn-ghost-fade inline-flex h-9 items-center rounded-2xl px-3 text-xs font-medium"
+                  className="btn-secondary inline-flex h-9 items-center rounded-xl px-3 text-xs touch-manipulation"
                 >
                   {sortAsc ? 'Сначала ранние' : 'Сначала поздние'}
                 </button>
@@ -679,7 +677,7 @@ export function AdminPage({ onNavigateHome }: AdminPageProps) {
                   type="button"
                   onClick={() => void loadBookings()}
                   disabled={loadingList}
-                  className="btn-ghost-fade inline-flex h-9 items-center gap-1.5 rounded-2xl px-3 text-xs font-medium disabled:opacity-40"
+                  className="btn-secondary inline-flex h-9 items-center gap-1.5 rounded-xl px-3 text-xs disabled:cursor-not-allowed touch-manipulation"
                 >
                   <RefreshCw
                     className={['h-3.5 w-3.5', loadingList ? 'animate-spin' : ''].join(' ')}
@@ -691,32 +689,32 @@ export function AdminPage({ onNavigateHome }: AdminPageProps) {
 
             {/* Сводка */}
             <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3">
-              <div className="surface-fade rounded-2xl p-4">
-                <div className="text-[11px] uppercase tracking-wider text-black/55 dark:text-white/55">
+              <div className="card-solid rounded-xl p-4">
+                <div className="text-[11px] uppercase tracking-wider text-[#78716C] dark:text-[#76767F]">
                   Сегодня
                 </div>
                 <div className="mt-1 font-mono text-2xl font-semibold tabular-nums">
                   {stats.todayCount}
                 </div>
               </div>
-              <div className="surface-fade rounded-2xl p-4">
-                <div className="text-[11px] uppercase tracking-wider text-black/55 dark:text-white/55">
+              <div className="card-solid rounded-xl p-4">
+                <div className="text-[11px] uppercase tracking-wider text-[#78716C] dark:text-[#76767F]">
                   Новых
                 </div>
-                <div className="mt-1 font-mono text-2xl font-semibold tabular-nums">
+                <div className="mt-1 font-mono text-2xl font-semibold tabular-nums text-[#966120] dark:text-[#C88A3B]">
                   {stats.newCount}
                 </div>
               </div>
-              <div className="surface-fade rounded-2xl p-4">
-                <div className="text-[11px] uppercase tracking-wider text-black/55 dark:text-white/55">
+              <div className="card-solid rounded-xl p-4">
+                <div className="text-[11px] uppercase tracking-wider text-[#78716C] dark:text-[#76767F]">
                   Активных
                 </div>
                 <div className="mt-1 font-mono text-2xl font-semibold tabular-nums">
                   {stats.activeCount}
                 </div>
               </div>
-              <div className="surface-fade rounded-2xl p-4">
-                <div className="text-[11px] uppercase tracking-wider text-black/55 dark:text-white/55">
+              <div className="card-solid rounded-xl p-4">
+                <div className="text-[11px] uppercase tracking-wider text-[#78716C] dark:text-[#76767F]">
                   План дня
                 </div>
                 <div className="mt-1 truncate font-mono text-xl font-semibold tabular-nums sm:text-2xl">
@@ -726,7 +724,7 @@ export function AdminPage({ onNavigateHome }: AdminPageProps) {
             </div>
 
             {/* Панель фильтров и поиска */}
-            <div className="surface-fade space-y-3 rounded-3xl p-4 sm:p-5">
+            <div className="card-solid space-y-3 rounded-2xl p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap gap-1.5">
                   {(
@@ -742,10 +740,8 @@ export function AdminPage({ onNavigateHome }: AdminPageProps) {
                       type="button"
                       onClick={() => setDateFilter(tab.id)}
                       className={[
-                        'h-9 rounded-2xl px-3 text-xs font-medium transition-all touch-manipulation',
-                        dateFilter === tab.id
-                          ? 'btn-primary-fade font-semibold'
-                          : 'surface-fade-soft text-black/80 dark:text-white/80',
+                        'h-9 rounded-xl px-3 text-xs font-medium active:scale-[0.98] touch-manipulation',
+                        dateFilter === tab.id ? 'btn-primary' : 'surface-inset',
                       ].join(' ')}
                     >
                       {tab.label}
@@ -758,7 +754,7 @@ export function AdminPage({ onNavigateHome }: AdminPageProps) {
                     aria-label="Фильтр по мастеру"
                     value={barberFilter}
                     onChange={(e) => setBarberFilter(e.target.value)}
-                    className="surface-fade h-9 rounded-2xl px-3 text-xs font-medium outline-none bg-white text-[#0A0A0A] dark:bg-[#111111] dark:text-white"
+                    className="input-solid h-9 rounded-xl px-3 text-xs font-medium outline-none"
                   >
                     <option value="all">Все мастера</option>
                     {ALL_BARBER_CHOICES.map((b) => (
@@ -774,7 +770,7 @@ export function AdminPage({ onNavigateHome }: AdminPageProps) {
                     onChange={(e) =>
                       setStatusFilter(e.target.value as AdminStatusFilter)
                     }
-                    className="surface-fade h-9 rounded-2xl px-3 text-xs font-medium outline-none bg-white text-[#0A0A0A] dark:bg-[#111111] dark:text-white"
+                    className="input-solid h-9 rounded-xl px-3 text-xs font-medium outline-none"
                   >
                     <option value="all">Все статусы</option>
                     {ALL_STATUSES.map((st) => (
@@ -792,14 +788,14 @@ export function AdminPage({ onNavigateHome }: AdminPageProps) {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Поиск по имени, телефону, мастеру или коду BRK-..."
-                className="surface-fade h-10 w-full rounded-2xl px-4 text-sm outline-none placeholder:text-black/40 focus:border-black/60 dark:placeholder:text-white/40 dark:focus:border-white/60"
+                className="input-solid h-10 w-full rounded-xl px-3.5 text-sm outline-none transition-colors"
               />
             </div>
 
             {listError && (
               <div
                 role="alert"
-                className="surface-fade-selected rounded-2xl p-3.5 text-xs font-medium"
+                className="surface-selected rounded-xl p-3.5 text-xs font-medium"
               >
                 {listError}
               </div>
@@ -807,19 +803,19 @@ export function AdminPage({ onNavigateHome }: AdminPageProps) {
 
             {/* Список записей */}
             {loadingList && bookings.length === 0 ? (
-              <div className="surface-fade-soft flex h-36 items-center justify-center gap-2 rounded-3xl text-xs text-black/65 dark:text-white/65">
-                <Loader2 className="h-4 w-4 animate-spin text-black dark:text-white" />
+              <div className="card-solid flex h-36 items-center justify-center gap-2 rounded-2xl text-xs text-[#57534E] dark:text-[#A1A1AA]">
+                <Loader2 className="h-4 w-4 animate-spin text-[#B5792E] dark:text-[#C88A3B]" />
                 <span>Загрузка записей…</span>
               </div>
             ) : filteredBookings.length === 0 ? (
-              <div className="surface-fade-soft rounded-3xl p-8 text-center text-xs text-black/60 dark:text-white/60">
+              <div className="card-solid rounded-2xl p-8 text-center text-xs text-[#78716C] dark:text-[#8A8A94]">
                 {bookings.length === 0
                   ? 'Записей пока нет.'
                   : 'По выбранным фильтрам записей нет.'}
               </div>
             ) : (
-              <div className="space-y-3">
-                <div className="text-[11px] text-black/55 dark:text-white/55">
+              <div className="space-y-2.5">
+                <div className="text-[11px] text-[#78716C] dark:text-[#76767F]">
                   Показано: {filteredBookings.length} из {bookings.length}
                 </div>
 
@@ -834,20 +830,20 @@ export function AdminPage({ onNavigateHome }: AdminPageProps) {
                   return (
                     <article
                       key={row.id}
-                      className="surface-fade space-y-3 rounded-3xl p-4 text-xs sm:p-5"
+                      className="card-solid space-y-3 rounded-2xl p-4 text-xs sm:p-5"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex flex-wrap items-center gap-2.5 font-mono">
-                          <span className="text-sm font-semibold text-[#0A0A0A] dark:text-white">
+                          <span className="text-sm font-semibold text-[#18181B] dark:text-[#F4F4F5]">
                             {formatIsoDateRu(row.booking_date)}, {row.booking_time}
                           </span>
-                          <span className="text-[11px] text-black/55 dark:text-white/55">
+                          <span className="text-[11px] text-[#78716C] dark:text-[#76767F]">
                             {row.booking_code}
                           </span>
                         </div>
                         <span
                           className={[
-                            'rounded-xl px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider',
+                            'rounded-lg px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider',
                             statusMeta.badgeClass,
                           ].join(' ')}
                         >
@@ -857,7 +853,7 @@ export function AdminPage({ onNavigateHome }: AdminPageProps) {
 
                       <div className="flex flex-wrap items-baseline justify-between gap-3">
                         <div>
-                          <div className="text-base font-semibold text-[#0A0A0A] dark:text-white">
+                          <div className="text-base font-semibold text-[#18181B] dark:text-[#F4F4F5]">
                             {row.client_name}
                           </div>
                           <div className="mt-1 flex flex-wrap gap-3 text-xs">
@@ -879,7 +875,7 @@ export function AdminPage({ onNavigateHome }: AdminPageProps) {
                                   href={`https://wa.me/${phoneDigits}?text=${encodedMsg}`}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="text-black/70 hover:text-black hover:underline dark:text-white/70 dark:hover:text-white"
+                                  className="text-[#57534E] hover:text-[#18181B] hover:underline dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
                                 >
                                   WhatsApp
                                 </a>
@@ -887,7 +883,7 @@ export function AdminPage({ onNavigateHome }: AdminPageProps) {
                                   href={`https://t.me/+${phoneDigits}`}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="text-black/70 hover:text-black hover:underline dark:text-white/70 dark:hover:text-white"
+                                  className="text-[#57534E] hover:text-[#18181B] hover:underline dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
                                 >
                                   Telegram
                                 </a>
@@ -897,17 +893,17 @@ export function AdminPage({ onNavigateHome }: AdminPageProps) {
                         </div>
 
                         <div className="text-right font-mono">
-                          <div className="text-base font-semibold tabular-nums">
+                          <div className="text-base font-semibold tabular-nums text-[#966120] dark:text-[#C88A3B]">
                             {formatPrice(row.total_price)}
                           </div>
-                          <div className="font-sans text-[11px] text-black/60 dark:text-white/60">
+                          <div className="font-sans text-[11px] text-[#78716C] dark:text-[#8A8A94]">
                             {formatDurationRu(row.duration_minutes)}
                           </div>
                         </div>
                       </div>
 
-                      <div className="text-xs leading-relaxed text-black/75 dark:text-white/75">
-                        <span className="font-semibold text-[#0A0A0A] dark:text-white">
+                      <div className="text-xs leading-relaxed text-[#57534E] dark:text-[#A1A1AA]">
+                        <span className="font-semibold text-[#18181B] dark:text-[#F4F4F5]">
                           {row.barber_name}:
                         </span>{' '}
                         {row.services.map((s) => s.name).join(', ')}
@@ -917,7 +913,7 @@ export function AdminPage({ onNavigateHome }: AdminPageProps) {
                         {row.comment && <span> — «{row.comment}»</span>}
                       </div>
 
-                      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-black/10 pt-3 dark:border-white/10">
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E4E0D8] pt-3 dark:border-[#222226]">
                         <div className="flex flex-wrap gap-1.5">
                           {ALL_STATUSES.map((st) => {
                             const active = row.status === st;
@@ -928,10 +924,8 @@ export function AdminPage({ onNavigateHome }: AdminPageProps) {
                                 disabled={isBusy || active}
                                 onClick={() => void handleStatusChange(row.id, st)}
                                 className={[
-                                  'h-8 rounded-xl px-2.5 text-[11px] font-medium transition-all touch-manipulation',
-                                  active
-                                    ? 'btn-primary-fade font-semibold'
-                                    : 'surface-fade-soft text-black/80 dark:text-white/80',
+                                  'h-8 rounded-lg px-2.5 text-[11px] font-medium active:scale-[0.98] touch-manipulation',
+                                  active ? 'btn-primary' : 'surface-inset',
                                 ].join(' ')}
                               >
                                 {BOOKING_STATUS_META[st].label}
@@ -946,14 +940,14 @@ export function AdminPage({ onNavigateHome }: AdminPageProps) {
                               type="button"
                               disabled={isBusy}
                               onClick={() => void handleDelete(row.id)}
-                              className="btn-primary-fade h-8 rounded-xl px-3 text-[11px] font-semibold"
+                              className="btn-primary h-8 rounded-lg px-3 text-[11px]"
                             >
                               {isBusy ? '…' : 'Подтвердить'}
                             </button>
                             <button
                               type="button"
                               onClick={() => setConfirmDeleteId(null)}
-                              className="btn-ghost-fade h-8 rounded-xl px-2.5 text-[11px]"
+                              className="btn-secondary h-8 rounded-lg px-2.5 text-[11px]"
                             >
                               Отмена
                             </button>
@@ -963,7 +957,7 @@ export function AdminPage({ onNavigateHome }: AdminPageProps) {
                             type="button"
                             disabled={isBusy}
                             onClick={() => setConfirmDeleteId(row.id)}
-                            className="text-[11px] text-black/55 hover:text-black hover:underline dark:text-white/55 dark:hover:text-white"
+                            className="text-[11px] text-[#78716C] hover:text-[#18181B] hover:underline dark:text-[#8A8A94] dark:hover:text-[#F4F4F5]"
                           >
                             Удалить
                           </button>

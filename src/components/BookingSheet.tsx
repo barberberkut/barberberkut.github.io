@@ -33,6 +33,12 @@ type SheetStep = 'barber' | 'datetime' | 'details' | 'pass';
 
 const MIN_DETAILS_FILL_MS = 1_800;
 
+const STEP_SLIDE_VARIANTS = {
+  enter: (dir: number) => ({ opacity: 0, x: dir * 20 }),
+  center: { opacity: 1, x: 0 },
+  exit: (dir: number) => ({ opacity: 0, x: dir * -16 }),
+};
+
 interface BookingSheetProps {
   isOpen: boolean;
   onClose: () => void;
@@ -325,12 +331,6 @@ export function BookingSheet({
     prevStepIndexRef.current = stepIndex;
   }, [stepIndex]);
 
-  const stepSlideVariants = {
-    enter: (dir: number) => ({ opacity: 0, x: dir * 22 }),
-    center: { opacity: 1, x: 0 },
-    exit: (dir: number) => ({ opacity: 0, x: dir * -18 }),
-  };
-
   const quickServices = showAllQuickServices ? SERVICES : SERVICES.slice(0, 6);
 
   return (
@@ -342,16 +342,17 @@ export function BookingSheet({
           aria-label="Онлайн-запись в барбершоп БЕРКУТ"
           className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4"
         >
+          {/* Плотная непрозрачная подложка без стекла и размытия */}
           <motion.div
             key="booking-backdrop"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.18 }}
+            transition={{ duration: 0.16 }}
             onClick={() => {
               if (!submitting) onClose();
             }}
-            className="absolute inset-0 bg-black/75"
+            className="absolute inset-0 bg-[#E6E1D7] dark:bg-[#0A0A0B]"
           />
 
           <motion.div
@@ -360,10 +361,15 @@ export function BookingSheet({
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
             transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-            className="relative z-10 flex max-h-[90dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border-t border-r border-black/15 bg-gradient-to-bl from-white via-zinc-50 to-zinc-100 text-[#0A0A0A] dark:border-white/15 dark:from-[#161616] dark:via-[#0D0D0D] dark:to-[#060606] dark:text-white sm:rounded-3xl"
+            className="relative z-10 flex max-h-[93dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-2xl border-t border-x border-[#E4E0D8] bg-[#FFFFFF] text-[#18181B] shadow-[0_-12px_40px_rgba(24,24,27,0.12)] dark:border-[#222226] dark:bg-[#141416] dark:text-[#F4F4F5] dark:shadow-[0_-16px_48px_rgba(0,0,0,0.8)] sm:max-h-[88dvh] sm:rounded-2xl sm:border sm:shadow-[0_24px_60px_rgba(24,24,27,0.16)]"
           >
+            {/* Хэндл шторки на мобильном */}
+            <div className="flex justify-center pt-2 sm:hidden" aria-hidden="true">
+              <span className="h-1 w-9 rounded-full bg-[#D8D3C8] dark:bg-[#323238]" />
+            </div>
+
             {/* Шапка */}
-            <div className="flex items-center justify-between gap-3 px-5 pt-4 pb-3">
+            <div className="flex items-center justify-between gap-3 border-b border-[#E4E0D8] px-4 pt-3 pb-3 dark:border-[#222226] sm:px-5 sm:pt-4">
               <div className="flex items-center gap-2.5">
                 {step !== 'barber' && step !== 'pass' && (
                   <button
@@ -372,20 +378,20 @@ export function BookingSheet({
                       setStep(step === 'details' ? 'datetime' : 'barber')
                     }
                     aria-label="Назад"
-                    className="btn-ghost-fade flex h-9 w-9 items-center justify-center rounded-2xl"
+                    className="btn-secondary flex h-9 w-9 items-center justify-center rounded-xl touch-manipulation"
                   >
                     <ArrowLeft className="h-4 w-4" />
                   </button>
                 )}
                 <div>
-                  <h2 className="text-base font-semibold tracking-tight leading-tight">
+                  <h2 className="text-base font-semibold leading-tight tracking-tight">
                     {step === 'barber' && 'Услуги и мастер'}
                     {step === 'datetime' && 'Дата и время'}
                     {step === 'details' && 'Контакты'}
                     {step === 'pass' && 'Запись'}
                   </h2>
                   {step !== 'pass' && (
-                    <p className="text-[11px] text-black/55 dark:text-white/55">
+                    <p className="text-[11px] text-[#78716C] dark:text-[#8A8A94]">
                       Шаг {stepIndex} из 3
                     </p>
                   )}
@@ -398,25 +404,25 @@ export function BookingSheet({
                   if (!submitting) onClose();
                 }}
                 aria-label="Закрыть"
-                className="btn-ghost-fade flex h-9 w-9 items-center justify-center rounded-2xl"
+                className="btn-secondary flex h-9 w-9 items-center justify-center rounded-xl touch-manipulation"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            {/* Тонкий прогресс */}
+            {/* Плотный прогресс по шагам */}
             {step !== 'pass' && (
-              <div className="grid grid-cols-3 gap-1.5 px-5 pb-2">
+              <div className="grid grid-cols-3 gap-1.5 bg-[#FAF8F4] px-4 py-2 border-b border-[#E4E0D8] dark:bg-[#101012] dark:border-[#222226] sm:px-5">
                 {[1, 2, 3].map((idx) => (
                   <div
                     key={idx}
-                    className="h-1 overflow-hidden rounded-full bg-black/10 dark:bg-white/10"
+                    className="h-1 overflow-hidden rounded-full bg-[#E4E0D8] dark:bg-[#222226]"
                   >
                     <motion.div
                       initial={false}
                       animate={{ scaleX: idx <= stepIndex ? 1 : 0 }}
-                      transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
-                      className="h-full w-full origin-left bg-gradient-to-l from-black to-black/35 dark:from-white dark:to-white/35"
+                      transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                      className="h-full w-full origin-left bg-[#B5792E] dark:bg-[#C88A3B]"
                     />
                   </div>
                 ))}
@@ -426,497 +432,511 @@ export function BookingSheet({
             {/* Содержимое с направленным слайдом шагов */}
             <div
               ref={scrollBodyRef}
-              className="subtle-scroll flex-1 overflow-x-hidden overflow-y-auto px-5 py-3"
+              className="subtle-scroll flex-1 overflow-x-hidden overflow-y-auto px-4 py-4 sm:px-5"
             >
               <AnimatePresence mode="wait" initial={false} custom={stepDirection}>
                 <motion.div
                   key={step}
                   custom={stepDirection}
-                  variants={stepSlideVariants}
+                  variants={STEP_SLIDE_VARIANTS}
                   initial="enter"
                   animate="center"
                   exit="exit"
-                  transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                  transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
                 >
-              {/* ШАГ 1 */}
-              {step === 'barber' && (
-                <div className="space-y-5">
-                  <div>
-                    <div className="flex items-center justify-between gap-2 text-xs">
-                      <span className="font-medium text-[#0A0A0A] dark:text-white">
-                        {selectedServices.length > 0
-                          ? `Услуги (${selectedServices.length})`
-                          : 'Выберите услуги'}
-                      </span>
-                      {selectedServices.length > 0 && (
-                        <span className="font-mono font-semibold text-[#0A0A0A] dark:text-white">
-                          {formatPrice(totalPrice)} · {totalDuration} мин
-                        </span>
-                      )}
-                    </div>
+                  {/* ШАГ 1 */}
+                  {step === 'barber' && (
+                    <div className="space-y-5">
+                      <div>
+                        <div className="flex items-center justify-between gap-2 text-xs">
+                          <span className="font-semibold text-[#18181B] dark:text-[#F4F4F5]">
+                            {selectedServices.length > 0
+                              ? `Услуги (${selectedServices.length})`
+                              : 'Выберите услуги'}
+                          </span>
+                          {selectedServices.length > 0 && (
+                            <span className="font-mono font-semibold tabular-nums text-[#966120] dark:text-[#C88A3B]">
+                              {formatPrice(totalPrice)} · {totalDuration} мин
+                            </span>
+                          )}
+                        </div>
 
-                    {selectedServices.length > 0 && (
-                      <div className="mt-2.5 flex flex-wrap gap-1.5">
-                        {selectedServices.map((s) => (
-                          <button
-                            key={s.id}
-                            type="button"
-                            onClick={() => onToggleService(s.id)}
-                            className="btn-primary-fade inline-flex items-center gap-1.5 rounded-2xl px-3 py-1.5 text-xs font-medium"
-                          >
-                            <span>{s.name}</span>
-                            <X className="h-3 w-3 opacity-80" />
-                          </button>
-                        ))}
-                        <button
-                          type="button"
-                          onClick={() => setShowAllQuickServices((v) => !v)}
-                          className="btn-ghost-fade inline-flex items-center gap-1 rounded-2xl px-3 py-1.5 text-xs"
-                        >
-                          <Plus className="h-3 w-3" />
-                          <span>{showAllQuickServices ? 'Скрыть' : 'Добавить'}</span>
-                        </button>
-                      </div>
-                    )}
-
-                    {(selectedServices.length === 0 || showAllQuickServices) && (
-                      <div className="mt-2.5 space-y-1.5">
-                        {quickServices.map((service) => {
-                          const active = selectedServiceIds.includes(service.id);
-                          return (
+                        {selectedServices.length > 0 && (
+                          <div className="mt-2.5 flex flex-wrap gap-1.5">
+                            {selectedServices.map((s) => (
+                              <button
+                                key={s.id}
+                                type="button"
+                                onClick={() => onToggleService(s.id)}
+                                className="surface-selected inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium active:scale-[0.98] touch-manipulation"
+                              >
+                                <span>{s.name}</span>
+                                <X className="h-3 w-3 text-[#78716C] dark:text-[#C88A3B]" />
+                              </button>
+                            ))}
                             <button
-                              key={service.id}
                               type="button"
-                              onClick={() => onToggleService(service.id)}
-                              className={[
-                                'flex w-full items-center justify-between gap-2 rounded-2xl px-3.5 py-2.5 text-left text-xs transition-all touch-manipulation',
-                                active ? 'surface-fade-selected' : 'surface-fade-soft',
-                              ].join(' ')}
+                              onClick={() => setShowAllQuickServices((v) => !v)}
+                              className="btn-secondary inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs touch-manipulation"
                             >
-                              <span className="truncate font-medium">
-                                {service.name}
-                              </span>
-                              <div className="flex shrink-0 items-center gap-2.5">
-                                <span className="font-mono text-black/75 dark:text-white/75">
-                                  {formatPrice(service.price)}
-                                </span>
-                                <span
+                              <Plus className="h-3 w-3" />
+                              <span>{showAllQuickServices ? 'Скрыть' : 'Добавить'}</span>
+                            </button>
+                          </div>
+                        )}
+
+                        {(selectedServices.length === 0 || showAllQuickServices) && (
+                          <div className="mt-2.5 overflow-hidden rounded-xl border border-[#E4E0D8] divide-y divide-[#E4E0D8] dark:border-[#222226] dark:divide-[#222226]">
+                            {quickServices.map((service) => {
+                              const active = selectedServiceIds.includes(service.id);
+                              return (
+                                <button
+                                  key={service.id}
+                                  type="button"
+                                  onClick={() => onToggleService(service.id)}
                                   className={[
-                                    'flex h-6 w-6 items-center justify-center rounded-xl',
+                                    'flex w-full items-center justify-between gap-2 px-3 py-2.5 text-left text-xs transition-colors active:scale-[0.99] touch-manipulation',
                                     active
-                                      ? 'btn-primary-fade'
-                                      : 'surface-fade-soft text-black/50 dark:text-white/50',
+                                      ? 'bg-[#F8F2E7] shadow-[inset_3px_0_0_#B5792E] dark:bg-[#1E1A14] dark:shadow-[inset_3px_0_0_#C88A3B]'
+                                      : 'bg-[#FAF8F4] hover:bg-[#F4F1EA] dark:bg-[#0E0E10] dark:hover:bg-[#18181C]',
                                   ].join(' ')}
                                 >
-                                  {active ? (
-                                    <Check className="h-3 w-3" strokeWidth={2.5} />
-                                  ) : (
-                                    <Plus className="h-3 w-3" />
-                                  )}
-                                </span>
-                              </div>
-                            </button>
-                          );
-                        })}
-                        <button
-                          type="button"
-                          onClick={() => setShowAllQuickServices((v) => !v)}
-                          className="w-full py-2 text-center text-[11px] font-medium text-black/55 hover:text-black dark:text-white/55 dark:hover:text-white"
-                        >
-                          {showAllQuickServices
-                            ? 'Свернуть'
-                            : `Показать все (${SERVICES.length})`}
-                        </button>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Выбор мастера */}
-                  <div>
-                    <div className="text-xs font-medium text-[#0A0A0A] dark:text-white">
-                      Мастер
-                    </div>
-                    <div className="mt-2.5 grid grid-cols-2 gap-2">
-                      {ALL_BARBER_CHOICES.map((barber) => {
-                        const isSelected = barberId === barber.id;
-                        return (
-                          <button
-                            key={barber.id}
-                            type="button"
-                            onClick={() => setBarberId(barber.id)}
-                            className={[
-                              'flex items-center gap-2.5 rounded-2xl p-3 text-left transition-all touch-manipulation',
-                              isSelected ? 'surface-fade-selected' : 'surface-fade-soft',
-                            ].join(' ')}
-                          >
-                            {barber.photoUrl ? (
-                              <img
-                                src={barber.photoUrl}
-                                alt={barber.name}
-                                className="h-9 w-9 shrink-0 rounded-xl object-cover grayscale"
-                              />
-                            ) : (
-                              <span
-                                className={[
-                                  'flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-xs font-semibold',
-                                  isSelected
-                                    ? 'bg-gradient-to-bl from-black via-black/80 to-black/50 text-white dark:from-white dark:via-white/80 dark:to-white/50 dark:text-[#060606]'
-                                    : 'bg-gradient-to-bl from-black/[0.08] to-transparent border-t border-r border-black/15 text-black dark:from-white/[0.12] dark:border-white/15 dark:text-white',
-                                ].join(' ')}
-                              >
-                                {barber.initials}
-                              </span>
-                            )}
-                            <div className="min-w-0">
-                              <div className="truncate text-xs font-semibold">
-                                {barber.name}
-                              </div>
-                              <div className="truncate text-[11px] text-black/55 dark:text-white/55">
-                                {barber.role}
-                              </div>
-                            </div>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* ШАГ 2 */}
-              {step === 'datetime' && (
-                <div className="space-y-4">
-                  <div className="surface-fade-soft flex items-center justify-between rounded-2xl px-3.5 py-2.5 text-xs text-black/70 dark:text-white/70">
-                    <span>
-                      Мастер:{' '}
-                      <strong className="font-semibold text-[#0A0A0A] dark:text-white">
-                        {selectedBarber.name}
-                      </strong>
-                    </span>
-                    <span className="font-mono">
-                      {formatDurationRu(totalDuration || 30)}
-                    </span>
-                  </div>
-
-                  {/* Дата */}
-                  <div>
-                    <div className="text-xs font-medium text-[#0A0A0A] dark:text-white">
-                      Дата
-                    </div>
-                    <div className="no-scrollbar -mx-5 mt-2 flex gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:px-0">
-                      {days.map((day) => {
-                        const active = selectedDate === day.iso;
-                        return (
-                          <button
-                            key={day.iso}
-                            type="button"
-                            onClick={() => {
-                              setSelectedDate(day.iso);
-                              setSelectedTime('');
-                            }}
-                            className={[
-                              'flex h-16 min-w-[66px] shrink-0 flex-col items-center justify-center rounded-2xl px-2 transition-all touch-manipulation',
-                              active ? 'btn-primary-fade' : 'surface-fade-soft',
-                            ].join(' ')}
-                          >
-                            <span className="text-[10px] uppercase opacity-75">
-                              {day.relativeLabel ?? day.weekdayShort}
-                            </span>
-                            <span className="font-mono text-base font-semibold leading-tight">
-                              {day.dayNum}
-                            </span>
-                            <span className="text-[10px] opacity-75">
-                              {day.monthShort}
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  {/* Время */}
-                  <div>
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-medium text-[#0A0A0A] dark:text-white">
-                        Время (МСК)
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => void loadSlots()}
-                        disabled={loadingSlots}
-                        className="text-[11px] text-black/65 underline underline-offset-2 hover:text-black disabled:opacity-40 dark:text-white/65 dark:hover:text-white"
-                      >
-                        Обновить
-                      </button>
-                    </div>
-
-                    {slotsError && (
-                      <div className="surface-fade-selected mt-2 rounded-2xl px-3.5 py-2.5 text-xs">
-                        {slotsError}
-                      </div>
-                    )}
-
-                    {loadingSlots ? (
-                      <div className="mt-3 flex h-28 items-center justify-center gap-2 text-xs text-black/55 dark:text-white/55">
-                        <Loader2 className="h-4 w-4 animate-spin text-black dark:text-white" />
-                        <span>Загрузка…</span>
-                      </div>
-                    ) : (
-                      <div className="mt-2.5 space-y-3">
-                        {(['morning', 'day', 'evening'] as const).map((period) => (
-                          <div key={period}>
-                            <div className="mb-1.5 text-[11px] text-black/50 dark:text-white/50">
-                              {TIME_PERIOD_LABELS[period]}
-                            </div>
-                            <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-5">
-                              {groupedSlots[period].map((slot) => {
-                                const isDisabled =
-                                  slot.booked || slot.pastOrClose !== null;
-                                const isActive = selectedTime === slot.label;
-
-                                return (
-                                  <button
-                                    key={slot.label}
-                                    type="button"
-                                    disabled={isDisabled}
-                                    onClick={() => setSelectedTime(slot.label)}
-                                    className={[
-                                      'flex h-11 flex-col items-center justify-center rounded-2xl font-mono text-xs font-medium transition-all touch-manipulation',
-                                      isActive
-                                        ? 'btn-primary-fade font-semibold'
-                                        : slot.booked
-                                          ? 'cursor-not-allowed bg-black/[0.04] text-black/30 dark:bg-white/[0.04] dark:text-white/30'
-                                          : slot.pastOrClose
-                                            ? 'cursor-not-allowed text-black/25 dark:text-white/20'
-                                            : 'surface-fade-soft hover:from-black/15 dark:hover:from-white/15',
-                                    ].join(' ')}
-                                  >
+                                  <div className="flex min-w-0 items-center gap-2.5">
                                     <span
-                                      className={
-                                        slot.booked
-                                          ? 'line-through leading-none'
-                                          : 'leading-none'
-                                      }
+                                      className={[
+                                        'flex h-4 w-4 shrink-0 items-center justify-center rounded border',
+                                        active
+                                          ? 'border-[#B5792E] bg-[#B5792E] text-[#FFFFFF] dark:border-[#C88A3B] dark:bg-[#C88A3B] dark:text-[#0A0A0B]'
+                                          : 'border-[#CFC9BC] bg-[#FFFFFF] text-transparent dark:border-[#323238] dark:bg-[#141416]',
+                                      ].join(' ')}
                                     >
-                                      {slot.label}
+                                      <Check className="h-2.5 w-2.5" strokeWidth={3} />
                                     </span>
-                                    {slot.booked && (
-                                      <span className="mt-0.5 font-sans text-[8px] uppercase tracking-wider opacity-70">
-                                        Занято
-                                      </span>
-                                    )}
-                                  </button>
-                                );
-                              })}
-                            </div>
-                          </div>
-                        ))}
-
-                        {freeSlotsCount === 0 && (
-                          <div className="surface-fade-soft rounded-2xl p-3 text-center text-xs text-black/60 dark:text-white/60">
-                            На эту дату нет свободного времени. Выберите другой день или мастера.
+                                    <span className="truncate font-medium text-[#18181B] dark:text-[#F4F4F5]">
+                                      {service.name}
+                                    </span>
+                                  </div>
+                                  <span className="shrink-0 font-mono font-semibold tabular-nums text-[#57534E] dark:text-[#A1A1AA]">
+                                    {formatPrice(service.price)}
+                                  </span>
+                                </button>
+                              );
+                            })}
+                            <button
+                              type="button"
+                              onClick={() => setShowAllQuickServices((v) => !v)}
+                              className="w-full bg-[#F4F1EA] py-2 text-center text-[11px] font-medium text-[#57534E] hover:text-[#18181B] dark:bg-[#1B1B1F] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
+                            >
+                              {showAllQuickServices
+                                ? 'Свернуть'
+                                : `Показать все (${SERVICES.length})`}
+                            </button>
                           </div>
                         )}
                       </div>
-                    )}
-                  </div>
-                </div>
-              )}
 
-              {/* ШАГ 3 */}
-              {step === 'details' && (
-                <form
-                  id="berkut-booking-form"
-                  onSubmit={(e) => void handleSubmitBooking(e)}
-                  noValidate
-                  className="space-y-4"
-                >
-                  {/* Honeypot-ловушка для ботов (невидима для пользователей и скринридеров) */}
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute -left-[9999px] h-0 w-0 overflow-hidden opacity-0"
-                  >
-                    <label htmlFor="booking-website">Website</label>
-                    <input
-                      id="booking-website"
-                      name="website"
-                      type="text"
-                      tabIndex={-1}
-                      autoComplete="off"
-                      value={websiteTrap}
-                      onChange={(e) => setWebsiteTrap(e.target.value)}
-                    />
-                  </div>
-
-                  <div className="surface-fade-selected rounded-2xl p-3.5 text-xs">
-                    <div className="flex items-center justify-between gap-2 font-semibold">
-                      <span>
-                        {formatIsoDateRu(selectedDate)},{' '}
-                        <span className="font-mono">{selectedTime}</span>
-                      </span>
-                      <span className="font-mono text-[#0A0A0A] dark:text-white">
-                        {formatPrice(totalPrice)} · {totalDuration} мин
-                      </span>
-                    </div>
-                    <div className="mt-1 text-black/65 dark:text-white/65">
-                      {selectedBarber.name} —{' '}
-                      {selectedServices.map((s) => s.name).join(', ')}
-                    </div>
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="client-name"
-                      className="mb-1.5 block text-xs font-medium text-black/75 dark:text-white/75"
-                    >
-                      Имя *
-                    </label>
-                    <input
-                      id="client-name"
-                      type="text"
-                      autoComplete="given-name"
-                      maxLength={60}
-                      placeholder="Александр"
-                      value={clientName}
-                      onChange={(e) => {
-                        setClientName(filterNameInput(e.target.value));
-                        if (formErrors.name) {
-                          setFormErrors((prev) => ({ ...prev, name: undefined }));
-                        }
-                      }}
-                      className={[
-                        'surface-fade h-11 w-full rounded-2xl px-4 text-sm outline-none transition-colors placeholder:text-black/35 dark:placeholder:text-white/35',
-                        formErrors.name
-                          ? 'border-black ring-1 ring-black/60 dark:border-white dark:ring-white/60'
-                          : 'focus:border-black/50 dark:focus:border-white/50',
-                      ].join(' ')}
-                    />
-                    {formErrors.name && (
-                      <p className="mt-1 text-xs font-medium text-black dark:text-white">
-                        {formErrors.name}
-                      </p>
-                    )}
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="client-phone"
-                      className="mb-1.5 block text-xs font-medium text-black/75 dark:text-white/75"
-                    >
-                      Телефон *
-                    </label>
-                    <input
-                      id="client-phone"
-                      type="tel"
-                      inputMode="tel"
-                      autoComplete="tel"
-                      placeholder="+7 (999) 123-45-67"
-                      value={clientPhone}
-                      onFocus={() => {
-                        if (!clientPhone) setClientPhone('+7 ');
-                      }}
-                      onBlur={() => {
-                        if (clientPhone.trim() === '+7') setClientPhone('');
-                      }}
-                      onChange={(e) => handlePhoneChange(e.target.value)}
-                      className={[
-                        'surface-fade h-11 w-full rounded-2xl px-4 font-mono text-sm outline-none transition-colors placeholder:text-black/35 dark:placeholder:text-white/35',
-                        formErrors.phone
-                          ? 'border-black ring-1 ring-black/60 dark:border-white dark:ring-white/60'
-                          : 'focus:border-black/50 dark:focus:border-white/50',
-                      ].join(' ')}
-                    />
-                    {formErrors.phone && (
-                      <p className="mt-1 text-xs font-medium text-black dark:text-white">
-                        {formErrors.phone}
-                      </p>
-                    )}
-                  </div>
-
-                  <div>
-                    <div className="mb-1.5 text-xs font-medium text-black/75 dark:text-white/75">
-                      Пожелания
-                    </div>
-                    <div className="flex flex-wrap gap-1.5">
-                      {PREFERENCE_OPTIONS.map((pref) => {
-                        const active = selectedPrefs.includes(pref.label);
-                        return (
-                          <button
-                            key={pref.id}
-                            type="button"
-                            aria-pressed={active}
-                            onClick={() => togglePreference(pref.label)}
-                            className={[
-                              'h-9 rounded-2xl px-3.5 text-xs font-medium transition-all touch-manipulation',
-                              active ? 'btn-primary-fade' : 'surface-fade-soft',
-                            ].join(' ')}
-                          >
-                            {pref.label}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  <div>
-                    <div className="mb-1.5 flex items-center justify-between text-xs">
-                      <label
-                        htmlFor="client-comment"
-                        className="font-medium text-black/75 dark:text-white/75"
-                      >
-                        Комментарий
-                      </label>
-                      <span className="font-mono text-[11px] text-black/40 dark:text-white/40">
-                        {comment.length}/200
-                      </span>
-                    </div>
-                    <textarea
-                      id="client-comment"
-                      rows={2}
-                      maxLength={200}
-                      placeholder="Необязательно"
-                      value={comment}
-                      onChange={(e) => setComment(e.target.value.slice(0, 200))}
-                      className="surface-fade w-full resize-none rounded-2xl px-4 py-2.5 text-sm outline-none placeholder:text-black/35 focus:border-black/50 dark:placeholder:text-white/35 dark:focus:border-white/50"
-                    />
-                  </div>
-
-                  {formErrors.submit && (
-                    <div
-                      role="alert"
-                      className="surface-fade-selected rounded-2xl p-3 text-xs font-medium"
-                    >
-                      {formErrors.submit}
+                      {/* Выбор мастера */}
+                      <div>
+                        <div className="text-xs font-semibold text-[#18181B] dark:text-[#F4F4F5]">
+                          Мастер
+                        </div>
+                        <div className="mt-2.5 grid grid-cols-2 gap-2">
+                          {ALL_BARBER_CHOICES.map((barber) => {
+                            const isSelected = barberId === barber.id;
+                            return (
+                              <button
+                                key={barber.id}
+                                type="button"
+                                onClick={() => setBarberId(barber.id)}
+                                className={[
+                                  'flex items-center gap-2.5 rounded-xl p-2.5 text-left transition-colors active:scale-[0.98] touch-manipulation',
+                                  isSelected ? 'surface-selected' : 'surface-inset hover:border-[#C8C1B4] dark:hover:border-[#3A3A42]',
+                                ].join(' ')}
+                              >
+                                {barber.photoUrl ? (
+                                  <img
+                                    src={barber.photoUrl}
+                                    alt={barber.name}
+                                    className="h-9 w-9 shrink-0 rounded-lg object-cover grayscale"
+                                  />
+                                ) : (
+                                  <span
+                                    className={[
+                                      'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg font-mono text-xs font-semibold',
+                                      isSelected
+                                        ? 'bg-[#B5792E] text-[#FFFFFF] dark:bg-[#C88A3B] dark:text-[#0A0A0B]'
+                                        : 'border border-[#DCD7CC] bg-[#FFFFFF] text-[#18181B] dark:border-[#2C2C32] dark:bg-[#141416] dark:text-[#F4F4F5]',
+                                    ].join(' ')}
+                                  >
+                                    {barber.initials}
+                                  </span>
+                                )}
+                                <div className="min-w-0">
+                                  <div className="truncate text-xs font-semibold text-[#18181B] dark:text-[#F4F4F5]">
+                                    {barber.name}
+                                  </div>
+                                  <div className="truncate text-[11px] text-[#78716C] dark:text-[#8A8A94]">
+                                    {barber.role}
+                                  </div>
+                                </div>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
                     </div>
                   )}
-                </form>
-              )}
 
-              {/* ШАГ 4 */}
-              {step === 'pass' && completedBooking && (
-                <BookingPass
-                  booking={completedBooking}
-                  storageMode={storageMode}
-                  onClose={onClose}
-                />
-              )}
+                  {/* ШАГ 2 */}
+                  {step === 'datetime' && (
+                    <div className="space-y-4">
+                      <div className="surface-inset flex items-center justify-between rounded-xl px-3.5 py-2.5 text-xs text-[#57534E] dark:text-[#A1A1AA]">
+                        <span>
+                          Мастер:{' '}
+                          <strong className="font-semibold text-[#18181B] dark:text-[#F4F4F5]">
+                            {selectedBarber.name}
+                          </strong>
+                        </span>
+                        <span className="font-mono tabular-nums text-[#18181B] dark:text-[#F4F4F5]">
+                          {formatDurationRu(totalDuration || 30)}
+                        </span>
+                      </div>
+
+                      {/* Дата */}
+                      <div>
+                        <div className="text-xs font-semibold text-[#18181B] dark:text-[#F4F4F5]">
+                          Дата
+                        </div>
+                        <div className="no-scrollbar -mx-4 mt-2 flex gap-1.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-7 sm:overflow-visible sm:px-0">
+                          {days.map((day) => {
+                            const active = selectedDate === day.iso;
+                            return (
+                              <button
+                                key={day.iso}
+                                type="button"
+                                onClick={() => {
+                                  setSelectedDate(day.iso);
+                                  setSelectedTime('');
+                                }}
+                                className={[
+                                  'flex h-16 min-w-[60px] shrink-0 flex-col items-center justify-center rounded-xl px-1.5 transition-colors active:scale-[0.98] touch-manipulation sm:min-w-0',
+                                  active
+                                    ? 'btn-primary'
+                                    : 'surface-inset hover:border-[#C8C1B4] dark:hover:border-[#3A3A42]',
+                                ].join(' ')}
+                              >
+                                <span
+                                  className={[
+                                    'text-[10px] uppercase',
+                                    active
+                                      ? 'text-[#D4D4D8] dark:text-[#2A2013]'
+                                      : 'text-[#78716C] dark:text-[#8A8A94]',
+                                  ].join(' ')}
+                                >
+                                  {day.relativeLabel ?? day.weekdayShort}
+                                </span>
+                                <span className="font-mono text-base font-semibold leading-tight tabular-nums">
+                                  {day.dayNum}
+                                </span>
+                                <span
+                                  className={[
+                                    'text-[10px]',
+                                    active
+                                      ? 'text-[#D4D4D8] dark:text-[#2A2013]'
+                                      : 'text-[#78716C] dark:text-[#8A8A94]',
+                                  ].join(' ')}
+                                >
+                                  {day.monthShort}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      {/* Время */}
+                      <div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="font-semibold text-[#18181B] dark:text-[#F4F4F5]">
+                            Время (МСК)
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => void loadSlots()}
+                            disabled={loadingSlots}
+                            className="text-[11px] font-medium text-[#57534E] underline underline-offset-2 hover:text-[#18181B] disabled:text-[#A8A29E] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5] dark:disabled:text-[#52525B]"
+                          >
+                            Обновить
+                          </button>
+                        </div>
+
+                        {slotsError && (
+                          <div className="surface-selected mt-2 rounded-xl px-3.5 py-2.5 text-xs">
+                            {slotsError}
+                          </div>
+                        )}
+
+                        {loadingSlots ? (
+                          <div className="mt-3 flex h-28 items-center justify-center gap-2 text-xs text-[#78716C] dark:text-[#8A8A94]">
+                            <Loader2 className="h-4 w-4 animate-spin text-[#B5792E] dark:text-[#C88A3B]" />
+                            <span>Загрузка…</span>
+                          </div>
+                        ) : (
+                          <div className="mt-2.5 space-y-3">
+                            {(['morning', 'day', 'evening'] as const).map((period) => (
+                              <div key={period}>
+                                <div className="mb-1.5 text-[11px] font-medium text-[#78716C] dark:text-[#76767F]">
+                                  {TIME_PERIOD_LABELS[period]}
+                                </div>
+                                <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-5">
+                                  {groupedSlots[period].map((slot) => {
+                                    const isDisabled =
+                                      slot.booked || slot.pastOrClose !== null;
+                                    const isActive = selectedTime === slot.label;
+
+                                    return (
+                                      <button
+                                        key={slot.label}
+                                        type="button"
+                                        disabled={isDisabled}
+                                        onClick={() => setSelectedTime(slot.label)}
+                                        className={[
+                                          'flex h-10 flex-col items-center justify-center rounded-xl font-mono text-xs font-medium tabular-nums transition-colors touch-manipulation',
+                                          isActive
+                                            ? 'btn-primary font-semibold'
+                                            : slot.booked
+                                              ? 'cursor-not-allowed border border-[#EAE5DB] bg-[#F4F1EA] text-[#A8A29E] dark:border-[#1E1E22] dark:bg-[#0E0E10] dark:text-[#4B4B53]'
+                                              : slot.pastOrClose
+                                                ? 'cursor-not-allowed border border-[#F0ECE3] bg-[#FAF8F4] text-[#C4BEB3] dark:border-[#19191D] dark:bg-[#0E0E10] dark:text-[#3A3A42]'
+                                                : 'surface-inset hover:border-[#B5792E] active:scale-[0.98] dark:hover:border-[#C88A3B]',
+                                        ].join(' ')}
+                                      >
+                                        <span
+                                          className={
+                                            slot.booked
+                                              ? 'line-through leading-none'
+                                              : 'leading-none'
+                                          }
+                                        >
+                                          {slot.label}
+                                        </span>
+                                        {slot.booked && (
+                                          <span className="mt-0.5 font-sans text-[8px] uppercase tracking-wider">
+                                            Занято
+                                          </span>
+                                        )}
+                                      </button>
+                                    );
+                                  })}
+                                </div>
+                              </div>
+                            ))}
+
+                            {freeSlotsCount === 0 && (
+                              <div className="surface-inset rounded-xl p-3 text-center text-xs text-[#57534E] dark:text-[#A1A1AA]">
+                                На эту дату нет свободного времени. Выберите другой день или мастера.
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* ШАГ 3 */}
+                  {step === 'details' && (
+                    <form
+                      id="berkut-booking-form"
+                      onSubmit={(e) => void handleSubmitBooking(e)}
+                      noValidate
+                      className="space-y-4"
+                    >
+                      {/* Honeypot-ловушка для ботов */}
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute -left-[9999px] h-0 w-0 overflow-hidden"
+                      >
+                        <label htmlFor="booking-website">Website</label>
+                        <input
+                          id="booking-website"
+                          name="website"
+                          type="text"
+                          tabIndex={-1}
+                          autoComplete="off"
+                          value={websiteTrap}
+                          onChange={(e) => setWebsiteTrap(e.target.value)}
+                        />
+                      </div>
+
+                      <div className="surface-selected rounded-xl p-3 text-xs">
+                        <div className="flex items-center justify-between gap-2 font-semibold">
+                          <span>
+                            {formatIsoDateRu(selectedDate)},{' '}
+                            <span className="font-mono">{selectedTime}</span>
+                          </span>
+                          <span className="font-mono tabular-nums text-[#966120] dark:text-[#C88A3B]">
+                            {formatPrice(totalPrice)} · {totalDuration} мин
+                          </span>
+                        </div>
+                        <div className="mt-1 text-[#57534E] dark:text-[#A1A1AA]">
+                          {selectedBarber.name} —{' '}
+                          {selectedServices.map((s) => s.name).join(', ')}
+                        </div>
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor="client-name"
+                          className="mb-1.5 block text-xs font-medium text-[#18181B] dark:text-[#E4E4E7]"
+                        >
+                          Имя *
+                        </label>
+                        <input
+                          id="client-name"
+                          type="text"
+                          autoComplete="given-name"
+                          maxLength={60}
+                          placeholder="Александр"
+                          value={clientName}
+                          onChange={(e) => {
+                            setClientName(filterNameInput(e.target.value));
+                            if (formErrors.name) {
+                              setFormErrors((prev) => ({ ...prev, name: undefined }));
+                            }
+                          }}
+                          className={[
+                            'input-solid h-11 w-full rounded-xl px-3.5 text-sm outline-none transition-colors',
+                            formErrors.name
+                              ? 'border-[#B5792E] ring-1 ring-[#B5792E] dark:border-[#C88A3B] dark:ring-[#C88A3B]'
+                              : '',
+                          ].join(' ')}
+                        />
+                        {formErrors.name && (
+                          <p className="mt-1 text-xs font-medium text-[#966120] dark:text-[#C88A3B]">
+                            {formErrors.name}
+                          </p>
+                        )}
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor="client-phone"
+                          className="mb-1.5 block text-xs font-medium text-[#18181B] dark:text-[#E4E4E7]"
+                        >
+                          Телефон *
+                        </label>
+                        <input
+                          id="client-phone"
+                          type="tel"
+                          inputMode="tel"
+                          autoComplete="tel"
+                          placeholder="+7 (999) 123-45-67"
+                          value={clientPhone}
+                          onFocus={() => {
+                            if (!clientPhone) setClientPhone('+7 ');
+                          }}
+                          onBlur={() => {
+                            if (clientPhone.trim() === '+7') setClientPhone('');
+                          }}
+                          onChange={(e) => handlePhoneChange(e.target.value)}
+                          className={[
+                            'input-solid h-11 w-full rounded-xl px-3.5 font-mono text-sm outline-none transition-colors',
+                            formErrors.phone
+                              ? 'border-[#B5792E] ring-1 ring-[#B5792E] dark:border-[#C88A3B] dark:ring-[#C88A3B]'
+                              : '',
+                          ].join(' ')}
+                        />
+                        {formErrors.phone && (
+                          <p className="mt-1 text-xs font-medium text-[#966120] dark:text-[#C88A3B]">
+                            {formErrors.phone}
+                          </p>
+                        )}
+                      </div>
+
+                      <div>
+                        <div className="mb-1.5 text-xs font-medium text-[#18181B] dark:text-[#E4E4E7]">
+                          Пожелания
+                        </div>
+                        <div className="flex flex-wrap gap-1.5">
+                          {PREFERENCE_OPTIONS.map((pref) => {
+                            const active = selectedPrefs.includes(pref.label);
+                            return (
+                              <button
+                                key={pref.id}
+                                type="button"
+                                aria-pressed={active}
+                                onClick={() => togglePreference(pref.label)}
+                                className={[
+                                  'h-9 rounded-xl px-3 text-xs font-medium transition-colors active:scale-[0.98] touch-manipulation',
+                                  active ? 'btn-primary' : 'surface-inset hover:border-[#C8C1B4] dark:hover:border-[#3A3A42]',
+                                ].join(' ')}
+                              >
+                                {pref.label}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      <div>
+                        <div className="mb-1.5 flex items-center justify-between text-xs">
+                          <label
+                            htmlFor="client-comment"
+                            className="font-medium text-[#18181B] dark:text-[#E4E4E7]"
+                          >
+                            Комментарий
+                          </label>
+                          <span className="font-mono text-[11px] tabular-nums text-[#78716C] dark:text-[#76767F]">
+                            {comment.length}/200
+                          </span>
+                        </div>
+                        <textarea
+                          id="client-comment"
+                          rows={2}
+                          maxLength={200}
+                          placeholder="Необязательно"
+                          value={comment}
+                          onChange={(e) => setComment(e.target.value.slice(0, 200))}
+                          className="input-solid w-full resize-none rounded-xl px-3.5 py-2.5 text-sm outline-none transition-colors"
+                        />
+                      </div>
+
+                      {formErrors.submit && (
+                        <div
+                          role="alert"
+                          className="surface-selected rounded-xl p-3 text-xs font-medium"
+                        >
+                          {formErrors.submit}
+                        </div>
+                      )}
+                    </form>
+                  )}
+
+                  {/* ШАГ 4 */}
+                  {step === 'pass' && completedBooking && (
+                    <BookingPass
+                      booking={completedBooking}
+                      storageMode={storageMode}
+                      onClose={onClose}
+                    />
+                  )}
                 </motion.div>
               </AnimatePresence>
             </div>
 
-            {/* Нижняя кнопка */}
+            {/* Нижняя плотная кнопка */}
             {step !== 'pass' && (
-              <div className="px-5 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))]">
+              <div className="border-t border-[#E4E0D8] bg-[#FAF8F4] px-4 pt-3 pb-[max(0.85rem,env(safe-area-inset-bottom))] dark:border-[#222226] dark:bg-[#101012] sm:px-5">
                 {step === 'barber' && (
                   <button
                     type="button"
                     disabled={selectedServices.length === 0}
                     onClick={() => setStep('datetime')}
                     className={[
-                      'inline-flex h-12 w-full items-center justify-center rounded-2xl px-4 text-xs font-semibold transition-all touch-manipulation',
+                      'inline-flex h-11 w-full items-center justify-center rounded-xl px-4 text-xs font-semibold touch-manipulation',
                       selectedServices.length > 0
-                        ? 'btn-primary-fade'
-                        : 'surface-fade-soft cursor-not-allowed opacity-45',
+                        ? 'btn-primary'
+                        : 'cursor-not-allowed border border-[#DDD8CE] bg-[#EAE5DB] text-[#8C857B] dark:border-[#24242A] dark:bg-[#1A1A1E] dark:text-[#5C5C66]',
                     ].join(' ')}
                   >
                     {selectedServices.length > 0
@@ -931,10 +951,10 @@ export function BookingSheet({
                     disabled={!selectedTime}
                     onClick={() => setStep('details')}
                     className={[
-                      'inline-flex h-12 w-full items-center justify-center rounded-2xl px-4 text-xs font-semibold transition-all touch-manipulation',
+                      'inline-flex h-11 w-full items-center justify-center rounded-xl px-4 text-xs font-semibold touch-manipulation',
                       selectedTime
-                        ? 'btn-primary-fade'
-                        : 'surface-fade-soft cursor-not-allowed opacity-45',
+                        ? 'btn-primary'
+                        : 'cursor-not-allowed border border-[#DDD8CE] bg-[#EAE5DB] text-[#8C857B] dark:border-[#24242A] dark:bg-[#1A1A1E] dark:text-[#5C5C66]',
                     ].join(' ')}
                   >
                     {selectedTime
@@ -948,7 +968,7 @@ export function BookingSheet({
                     type="submit"
                     form="berkut-booking-form"
                     disabled={submitting}
-                    className="btn-primary-fade inline-flex h-12 w-full items-center justify-center gap-2 rounded-2xl px-4 text-xs font-semibold disabled:opacity-60 touch-manipulation"
+                    className="btn-primary inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl px-4 text-xs touch-manipulation disabled:cursor-not-allowed"
                   >
                     {submitting ? (
                       <>

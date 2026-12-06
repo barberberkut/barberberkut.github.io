@@ -52,7 +52,7 @@ function applyThemeToDom(next: Theme) {
 
   const meta = document.getElementById('theme-color-meta');
   if (meta) {
-    meta.setAttribute('content', next === 'dark' ? '#060606' : '#FFFFFF');
+    meta.setAttribute('content', next === 'dark' ? '#0A0A0B' : '#F4F1EA');
   }
 
   try {

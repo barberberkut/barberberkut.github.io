@@ -16,13 +16,21 @@ type NavId = (typeof NAV_ITEMS)[number]['id'] | null;
 export function Header() {
   const { isDark, toggleTheme } = useTheme();
   const [activeId, setActiveId] = useState<NavId>(null);
+  const [hasScrolled, setHasScrolled] = useState(false);
 
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
-    stiffness: 320,
-    damping: 36,
+    stiffness: 360,
+    damping: 40,
     restDelta: 0.0005,
   });
+
+  useEffect(() => {
+    const onScroll = () => setHasScrolled(window.scrollY > 6);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   useEffect(() => {
     const sections = NAV_ITEMS.map((item) => document.getElementById(item.id)).filter(
@@ -41,7 +49,7 @@ export function Header() {
             visibleMap.delete(entry.target.id);
           }
         }
-        if (window.scrollY < 140) {
+        if (window.scrollY < 100) {
           setActiveId(null);
           return;
         }
@@ -58,7 +66,7 @@ export function Header() {
         if (bestId) setActiveId(bestId);
       },
       {
-        rootMargin: '-22% 0px -52% 0px',
+        rootMargin: '-20% 0px -55% 0px',
         threshold: [0.05, 0.25, 0.5, 0.75],
       }
     );
@@ -68,22 +76,22 @@ export function Header() {
   }, []);
 
   return (
-    <header className="sticky top-0 z-30 w-full bg-gradient-to-b from-white via-white/75 to-transparent px-4 pt-3 pb-2 dark:from-[#060606] dark:via-[#060606]/75 dark:to-transparent sm:px-6 sm:pt-3.5">
-      <div className="bar-fade relative mx-auto flex min-h-[52px] max-w-4xl items-center justify-between gap-3 overflow-hidden rounded-2xl px-4 sm:px-5">
+    <header className="bar-solid sticky top-0 z-30 w-full border-b shadow-[0_1px_0_rgba(24,24,27,0.03)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.45)]">
+      <div className="mx-auto flex h-[52px] max-w-4xl items-center justify-between gap-3 px-4 sm:px-6">
         <a
           href="#top"
           onClick={() => setActiveId(null)}
-          className="flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.2em] text-[#0A0A0A] dark:text-white focus:outline-none"
+          className="flex items-center gap-2.5 text-sm font-semibold uppercase tracking-[0.2em] text-[#18181B] focus:outline-none dark:text-[#F4F4F5]"
         >
           <span>{BARBERSHOP_INFO.brandName}</span>
-          <span className="hidden text-[11px] font-normal normal-case tracking-normal text-black/55 dark:text-white/55 sm:inline">
-            Люблинская, 102А
+          <span className="hidden text-[11px] font-normal normal-case tracking-normal text-[#78716C] dark:text-[#76767F] sm:inline">
+            м. Марьино
           </span>
         </a>
 
         <nav
           aria-label="Навигация"
-          className="hidden md:flex items-center gap-1 text-[13px] font-medium"
+          className="hidden items-center gap-1 text-[13px] font-medium md:flex"
         >
           {NAV_ITEMS.map((item) => {
             const isActive = activeId === item.id;
@@ -93,17 +101,17 @@ export function Header() {
                 href={item.href}
                 onClick={() => setActiveId(item.id)}
                 className={[
-                  'relative rounded-xl px-3 py-1.5 transition-colors duration-200',
+                  'relative rounded-lg px-3 py-1.5 transition-colors duration-150',
                   isActive
-                    ? 'text-[#0A0A0A] dark:text-white'
-                    : 'text-black/65 hover:text-black dark:text-white/65 dark:hover:text-white',
+                    ? 'text-[#18181B] dark:text-[#F4F4F5]'
+                    : 'text-[#57534E] hover:text-[#18181B] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]',
                 ].join(' ')}
               >
                 {isActive && (
                   <motion.span
                     layoutId="header-nav-pill"
-                    transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                    className="surface-fade-soft absolute inset-0 -z-10 rounded-xl"
+                    transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+                    className="surface-inset absolute inset-0 -z-10 rounded-lg"
                   />
                 )}
                 {item.label}
@@ -117,30 +125,33 @@ export function Header() {
           onClick={(e) => toggleTheme(e)}
           aria-label={isDark ? 'Светлая тема' : 'Тёмная тема'}
           title={isDark ? 'Светлая тема' : 'Тёмная тема'}
-          className="btn-ghost-fade flex h-9 w-9 items-center justify-center rounded-2xl touch-manipulation"
+          className="btn-secondary flex h-9 w-9 items-center justify-center rounded-xl touch-manipulation"
         >
           <motion.span
             key={isDark ? 'sun' : 'moon'}
-            initial={{ rotate: -25, opacity: 0, scale: 0.85 }}
+            initial={{ rotate: -20, opacity: 0, scale: 0.88 }}
             animate={{ rotate: 0, opacity: 1, scale: 1 }}
-            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
             className="flex items-center justify-center"
           >
             {isDark ? (
-              <Sun className="h-4 w-4 text-white" strokeWidth={1.75} />
+              <Sun className="h-4 w-4 text-[#C88A3B]" strokeWidth={1.8} />
             ) : (
-              <Moon className="h-4 w-4 text-black" strokeWidth={1.75} />
+              <Moon className="h-4 w-4 text-[#18181B]" strokeWidth={1.8} />
             )}
           </motion.span>
         </button>
-
-        {/* Тонкая 1px нить прогресса скролла */}
-        <motion.span
-          aria-hidden="true"
-          style={{ scaleX }}
-          className="pointer-events-none absolute inset-x-3 bottom-0 h-px origin-left bg-gradient-to-r from-black/25 via-black/75 to-black dark:from-white/25 dark:via-white/75 dark:to-white"
-        />
       </div>
+
+      {/* Плотная 2px нить прогресса скролла */}
+      <motion.span
+        aria-hidden="true"
+        style={{ scaleX }}
+        className={[
+          'pointer-events-none absolute inset-x-0 bottom-0 h-[2px] origin-left bg-[#B5792E] transition-opacity duration-150 dark:bg-[#C88A3B]',
+          hasScrolled ? 'opacity-100' : 'opacity-0',
+        ].join(' ')}
+      />
     </header>
   );
 }

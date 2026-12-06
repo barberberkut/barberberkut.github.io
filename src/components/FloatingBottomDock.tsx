@@ -1,4 +1,3 @@
-import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { BARBERSHOP_INFO, formatPrice } from '../data/barbershop';
 import { RollingNumber } from './ui/RollingNumber';
@@ -11,7 +10,7 @@ interface FloatingBottomDockProps {
   hidden?: boolean;
 }
 
-const EASE_LUX: [number, number, number, number] = [0.22, 1, 0.36, 1];
+const EASE_SNAPPY: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 export function FloatingBottomDock({
   selectedCount,
@@ -20,42 +19,36 @@ export function FloatingBottomDock({
   onOpenBooking,
   hidden = false,
 }: FloatingBottomDockProps) {
-  const prevCountRef = useRef<number>(selectedCount);
-  const [pulseKey, setPulseKey] = useState<number>(0);
-
-  useEffect(() => {
-    if (selectedCount > prevCountRef.current) {
-      setPulseKey((k) => k + 1);
-    }
-    prevCountRef.current = selectedCount;
-  }, [selectedCount]);
-
   if (hidden) return null;
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-30 pointer-events-none bg-gradient-to-t from-white via-white/80 to-transparent px-4 pt-10 pb-[max(0.85rem,env(safe-area-inset-bottom))] dark:from-[#060606] dark:via-[#060606]/80 dark:to-transparent sm:px-6 sm:pb-5">
-      <div className="mx-auto flex max-w-md flex-col gap-2 sm:max-w-lg">
-        <AnimatePresence>
+    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 sm:px-6 sm:pb-4">
+      <div className="bar-solid pointer-events-auto mx-auto w-full overflow-hidden border-t shadow-[0_-6px_24px_rgba(24,24,27,0.08)] dark:shadow-[0_-10px_28px_rgba(0,0,0,0.6)] sm:max-w-lg sm:rounded-2xl sm:border sm:shadow-[0_12px_32px_rgba(24,24,27,0.12)] dark:sm:shadow-[0_16px_40px_rgba(0,0,0,0.7)]">
+        <AnimatePresence initial={false}>
           {selectedCount > 0 && (
             <motion.button
               key="dock-summary"
               type="button"
-              initial={{ opacity: 0, y: 12, scale: 0.985 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 10, scale: 0.985 }}
-              transition={{ duration: 0.24, ease: EASE_LUX }}
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: 'auto', opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.18, ease: EASE_SNAPPY }}
               onClick={onOpenBooking}
-              className="bar-fade pointer-events-auto flex h-10 w-full items-center justify-between rounded-2xl px-4 text-xs text-[#0A0A0A] dark:text-white touch-manipulation"
+              className="flex w-full items-center justify-between overflow-hidden border-b border-[#E4E0D8] bg-[#FAF8F4] px-3.5 py-2 text-[11px] text-[#18181B] active:bg-[#F0ECE3] dark:border-[#222226] dark:bg-[#101012] dark:text-[#F4F4F5] dark:active:bg-[#18181C] touch-manipulation sm:px-4"
             >
               <span className="inline-flex items-baseline gap-1 font-mono tabular-nums">
                 <RollingNumber value={selectedCount} />
-                <span>усл. ·</span>
-                <RollingNumber value={totalPrice} format={formatPrice} className="font-semibold" />
-                <span>·</span>
+                <span className="text-[#78716C] dark:text-[#8A8A94]">усл. ·</span>
+                <RollingNumber
+                  value={totalPrice}
+                  format={formatPrice}
+                  className="font-semibold text-[#966120] dark:text-[#C88A3B]"
+                />
+                <span className="text-[#78716C] dark:text-[#8A8A94]">·</span>
                 <RollingNumber value={totalDuration} />
-                <span>мин</span>
+                <span className="text-[#78716C] dark:text-[#8A8A94]">мин</span>
               </span>
-              <span className="font-medium underline underline-offset-2">
+              <span className="font-medium text-[#18181B] underline underline-offset-2 dark:text-[#C88A3B]">
                 Выбрать время
               </span>
             </motion.button>
@@ -64,11 +57,11 @@ export function FloatingBottomDock({
 
         <nav
           aria-label="Быстрые действия"
-          className="bar-fade pointer-events-auto grid grid-cols-[1fr_1fr_1.45fr] gap-2 rounded-3xl p-2"
+          className="grid grid-cols-[1fr_1fr_1.45fr] gap-2 px-3 pt-2 pb-[max(0.6rem,env(safe-area-inset-bottom))] sm:p-2"
         >
           <a
             href={BARBERSHOP_INFO.phoneHref}
-            className="btn-ghost-fade inline-flex h-12 items-center justify-center rounded-2xl text-xs font-medium touch-manipulation"
+            className="btn-secondary inline-flex h-11 items-center justify-center rounded-xl text-xs touch-manipulation"
           >
             Позвонить
           </a>
@@ -76,16 +69,16 @@ export function FloatingBottomDock({
             href={BARBERSHOP_INFO.links.yandexRoute}
             target="_blank"
             rel="noopener noreferrer"
-            className="btn-ghost-fade inline-flex h-12 items-center justify-center rounded-2xl text-xs font-medium touch-manipulation"
+            className="btn-secondary inline-flex h-11 items-center justify-center rounded-xl text-xs touch-manipulation"
           >
             Маршрут
           </a>
           <button
             type="button"
             onClick={onOpenBooking}
-            className="btn-primary-fade relative inline-flex h-12 items-center justify-center overflow-hidden rounded-2xl px-4 text-xs font-semibold touch-manipulation"
+            className="btn-primary inline-flex h-11 items-center justify-center rounded-xl px-3.5 text-xs touch-manipulation"
           >
-            <span className="relative z-10 inline-flex items-baseline gap-1">
+            <span className="inline-flex items-baseline gap-1">
               <span>Записаться</span>
               {selectedCount > 0 && (
                 <span className="inline-flex items-baseline font-mono tabular-nums">
@@ -93,9 +86,6 @@ export function FloatingBottomDock({
                 </span>
               )}
             </span>
-            {pulseKey > 0 && (
-              <span key={pulseKey} aria-hidden="true" className="dock-cta-pulse" />
-            )}
           </button>
         </nav>
       </div>

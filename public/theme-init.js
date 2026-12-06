@@ -7,7 +7,7 @@
     html.classList.add(theme);
     var meta = document.getElementById('theme-color-meta');
     if (meta) {
-      meta.setAttribute('content', theme === 'dark' ? '#060606' : '#FFFFFF');
+      meta.setAttribute('content', theme === 'dark' ? '#0A0A0B' : '#F4F1EA');
     }
   } catch (e) {
     // ignore storage restriction
