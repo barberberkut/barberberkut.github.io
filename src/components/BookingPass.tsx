@@ -93,21 +93,15 @@ export function BookingPass({
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 border-t border-dashed border-[#D8D3C8] pt-3 dark:border-[#28282E]">
-            <div className="min-w-0">
-              <div className="text-[#78716C] dark:text-[#76767F]">Клиент</div>
-              <div className="mt-0.5 truncate font-medium text-[#18181B] dark:text-[#F4F4F5]">
+          <div className="border-t border-dashed border-[#D8D3C8] pt-3 dark:border-[#28282E]">
+            <div className="text-[#78716C] dark:text-[#76767F]">Клиент</div>
+            <div className="mt-0.5 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+              <span className="truncate font-medium text-[#18181B] dark:text-[#F4F4F5]">
                 {booking.client_name}
-              </div>
-              <div className="font-mono text-[11px] text-[#57534E] dark:text-[#A1A1AA]">
+              </span>
+              <span className="font-mono text-[11px] text-[#57534E] dark:text-[#A1A1AA]">
                 {displayPhone(booking.client_phone)}
-              </div>
-            </div>
-            <div className="min-w-0">
-              <div className="text-[#78716C] dark:text-[#76767F]">Мастер</div>
-              <div className="mt-0.5 truncate font-medium text-[#18181B] dark:text-[#F4F4F5]">
-                {booking.barber_name}
-              </div>
+              </span>
             </div>
           </div>
 
@@ -123,12 +117,6 @@ export function BookingPass({
               </div>
             ))}
           </div>
-
-          {booking.preferences.length > 0 && (
-            <div className="text-[#57534E] dark:text-[#A1A1AA]">
-              Пожелания: {booking.preferences.join(', ')}
-            </div>
-          )}
 
           {booking.comment && (
             <div className="text-[#57534E] dark:text-[#A1A1AA]">

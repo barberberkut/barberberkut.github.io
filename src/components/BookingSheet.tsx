@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowLeft, Check, Loader2, Plus, X } from 'lucide-react';
+import { ArrowLeft, Check, Loader2, X } from 'lucide-react';
 import {
-  ALL_BARBER_CHOICES,
-  PREFERENCE_OPTIONS,
+  ANY_BARBER,
   SERVICES,
   TIME_PERIOD_LABELS,
   TIME_SLOTS,
@@ -30,7 +29,7 @@ import type { BookedSlot, BookingRecord, ServiceItem } from '../types';
 import { BookingPass } from './BookingPass';
 import { CornerTicks } from './ui/CornerTicks';
 
-type SheetStep = 'barber' | 'datetime' | 'details' | 'pass';
+type SheetStep = 'services' | 'datetime' | 'details' | 'pass';
 
 const MIN_DETAILS_FILL_MS = 1_800;
 
@@ -45,7 +44,6 @@ interface BookingSheetProps {
   onClose: () => void;
   selectedServiceIds: string[];
   onToggleService: (serviceId: string) => void;
-  initialBarberId: string;
   onBookingCompleted: (booking: BookingRecord) => void;
 }
 
@@ -54,13 +52,11 @@ export function BookingSheet({
   onClose,
   selectedServiceIds,
   onToggleService,
-  initialBarberId,
   onBookingCompleted,
 }: BookingSheetProps) {
   const days = useMemo(() => getNextSevenDays(), [isOpen]);
 
-  const [step, setStep] = useState<SheetStep>('barber');
-  const [barberId, setBarberId] = useState<string>(initialBarberId || 'any');
+  const [step, setStep] = useState<SheetStep>('services');
   const [selectedDate, setSelectedDate] = useState<string>(() => days[0]?.iso ?? '');
   const [selectedTime, setSelectedTime] = useState<string>('');
 
@@ -70,7 +66,6 @@ export function BookingSheet({
 
   const [clientName, setClientName] = useState('');
   const [clientPhone, setClientPhone] = useState('');
-  const [selectedPrefs, setSelectedPrefs] = useState<string[]>([]);
   const [comment, setComment] = useState('');
   // Скрытое honeypot-поле от автоматических спам-ботов
   const [websiteTrap, setWebsiteTrap] = useState('');
@@ -104,15 +99,9 @@ export function BookingSheet({
     [selectedServices]
   );
 
-  const selectedBarber = useMemo(
-    () => ALL_BARBER_CHOICES.find((b) => b.id === barberId) ?? ALL_BARBER_CHOICES[0],
-    [barberId]
-  );
-
   useEffect(() => {
     if (!isOpen) return;
-    setBarberId(initialBarberId || 'any');
-    setStep('barber');
+    setStep('services');
     setSelectedDate((prev) =>
       days.some((d) => d.iso === prev) ? prev : days[0]?.iso ?? ''
     );
@@ -122,7 +111,7 @@ export function BookingSheet({
     setCompletedBooking(null);
     setShowAllQuickServices(false);
     detailsEnteredAtRef.current = 0;
-  }, [isOpen, initialBarberId, days]);
+  }, [isOpen, days]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -153,7 +142,7 @@ export function BookingSheet({
     setLoadingSlots(true);
     setSlotsError(null);
     try {
-      const data = await fetchBookedSlots(selectedDate, barberId);
+      const data = await fetchBookedSlots(selectedDate, ANY_BARBER.id);
       setBookedSlots(data);
     } catch (err) {
       setSlotsError(
@@ -165,7 +154,7 @@ export function BookingSheet({
     } finally {
       setLoadingSlots(false);
     }
-  }, [selectedDate, barberId]);
+  }, [selectedDate]);
 
   useEffect(() => {
     if (isOpen && step === 'datetime') {
@@ -177,11 +166,11 @@ export function BookingSheet({
     if (!selectedTime) return;
     const dur = totalDuration || 30;
     const unavailableReason = isSlotPastOrAfterClose(selectedDate, selectedTime, dur);
-    const booked = isSlotBooked(selectedTime, barberId, dur, bookedSlots);
+    const booked = isSlotBooked(selectedTime, ANY_BARBER.id, dur, bookedSlots);
     if (unavailableReason || booked) {
       setSelectedTime('');
     }
-  }, [bookedSlots, selectedDate, selectedTime, barberId, totalDuration]);
+  }, [bookedSlots, selectedDate, selectedTime, totalDuration]);
 
   const groupedSlots = useMemo(() => {
     const dur = totalDuration || 30;
@@ -200,7 +189,7 @@ export function BookingSheet({
 
     for (const slot of TIME_SLOTS) {
       const pastOrClose = isSlotPastOrAfterClose(selectedDate, slot.label, dur);
-      const booked = isSlotBooked(slot.label, barberId, dur, bookedSlots);
+      const booked = isSlotBooked(slot.label, ANY_BARBER.id, dur, bookedSlots);
       groups[slot.period].push({
         label: slot.label,
         booked,
@@ -208,7 +197,7 @@ export function BookingSheet({
       });
     }
     return groups;
-  }, [selectedDate, barberId, totalDuration, bookedSlots]);
+  }, [selectedDate, totalDuration, bookedSlots]);
 
   const freeSlotsCount = useMemo(() => {
     return (['morning', 'day', 'evening'] as const).reduce(
@@ -218,12 +207,6 @@ export function BookingSheet({
       0
     );
   }, [groupedSlots]);
-
-  const togglePreference = (label: string) => {
-    setSelectedPrefs((prev) =>
-      prev.includes(label) ? prev.filter((item) => item !== label) : [...prev, label]
-    );
-  };
 
   const handlePhoneChange = (value: string) => {
     const digits = value.replace(/\D/g, '');
@@ -289,8 +272,8 @@ export function BookingSheet({
       const { booking, storageMode: mode } = await createBooking({
         client_name: cleanName,
         client_phone: cleanPhone,
-        barber_id: selectedBarber.id,
-        barber_name: selectedBarber.name,
+        barber_id: ANY_BARBER.id,
+        barber_name: ANY_BARBER.name,
         booking_date: selectedDate,
         booking_time: selectedTime,
         services: selectedServices.map((s) => ({
@@ -301,7 +284,7 @@ export function BookingSheet({
         })),
         total_price: totalPrice,
         duration_minutes: totalDuration,
-        preferences: selectedPrefs,
+        preferences: [],
         comment: cleanComment,
       });
 
@@ -324,7 +307,7 @@ export function BookingSheet({
   };
 
   const stepIndex =
-    step === 'barber' ? 1 : step === 'datetime' ? 2 : step === 'details' ? 3 : 4;
+    step === 'services' ? 1 : step === 'datetime' ? 2 : step === 'details' ? 3 : 4;
 
   const stepDirection = stepIndex >= prevStepIndexRef.current ? 1 : -1;
 
@@ -374,11 +357,11 @@ export function BookingSheet({
             {/* Шапка */}
             <div className="flex items-center justify-between gap-3 border-b border-[#E4E0D8] px-4 pt-3 pb-3 dark:border-[#222226] sm:px-5 sm:pt-4">
               <div className="flex items-center gap-2.5">
-                {step !== 'barber' && step !== 'pass' && (
+                {step !== 'services' && step !== 'pass' && (
                   <button
                     type="button"
                     onClick={() =>
-                      setStep(step === 'details' ? 'datetime' : 'barber')
+                      setStep(step === 'details' ? 'datetime' : 'services')
                     }
                     aria-label="Назад"
                     className="btn-secondary flex h-9 w-9 items-center justify-center rounded-xl touch-manipulation"
@@ -388,13 +371,13 @@ export function BookingSheet({
                 )}
                 <div>
                   <p className="font-mono text-[10px] uppercase tracking-[0.2em] opacity-40">
-                    {step === 'barber' && '01 / 03 · ВЫБОР'}
+                    {step === 'services' && '01 / 03 · ВЫБОР'}
                     {step === 'datetime' && '02 / 03 · РАСПИСАНИЕ'}
                     {step === 'details' && '03 / 03 · ДАННЫЕ'}
                     {step === 'pass' && '04 / ТАЛОН'}
                   </p>
                   <h2 className="mt-0.5 text-base font-semibold leading-tight tracking-tight">
-                    {step === 'barber' && 'Услуги и мастер'}
+                    {step === 'services' && 'Услуги'}
                     {step === 'datetime' && 'Дата и время'}
                     {step === 'details' && 'Контакты'}
                     {step === 'pass' && 'Запись'}
@@ -449,152 +432,82 @@ export function BookingSheet({
                   transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
                 >
                   {/* ШАГ 1 */}
-                  {step === 'barber' && (
-                    <div className="space-y-5">
-                      <div>
-                        <div className="flex items-center justify-between gap-2 text-xs">
-                          <span className="flex items-center gap-2 font-semibold text-[#18181B] dark:text-[#F4F4F5]">
-                            <span className="font-mono text-[10px] font-normal uppercase tracking-[0.2em] opacity-40">
-                              01.1
-                            </span>
-                            <span>
-                              {selectedServices.length > 0
-                                ? `Услуги (${selectedServices.length})`
-                                : 'Выберите услуги'}
-                            </span>
-                          </span>
-                          {selectedServices.length > 0 && (
-                            <span className="font-mono font-semibold tabular-nums text-[#966120] dark:text-[#C88A3B]">
-                              {formatPrice(totalPrice)} · {totalDuration} мин
-                            </span>
-                          )}
-                        </div>
-
+                  {step === 'services' && (
+                    <div>
+                      <div className="flex items-center justify-between gap-2 text-xs">
+                        <span className="font-semibold text-[#18181B] dark:text-[#F4F4F5]">
+                          {selectedServices.length > 0
+                            ? `Выбрано (${selectedServices.length})`
+                            : 'Выберите услуги'}
+                        </span>
                         {selectedServices.length > 0 && (
-                          <div className="mt-2.5 flex flex-wrap gap-1.5">
-                            {selectedServices.map((s) => (
-                              <button
-                                key={s.id}
-                                type="button"
-                                onClick={() => onToggleService(s.id)}
-                                className="surface-selected inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium active:scale-[0.98] touch-manipulation"
-                              >
-                                <span>{s.name}</span>
-                                <X className="h-3 w-3 text-[#78716C] dark:text-[#C88A3B]" />
-                              </button>
-                            ))}
-                            <button
-                              type="button"
-                              onClick={() => setShowAllQuickServices((v) => !v)}
-                              className="btn-secondary inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs touch-manipulation"
-                            >
-                              <Plus className="h-3 w-3" />
-                              <span>{showAllQuickServices ? 'Скрыть' : 'Добавить'}</span>
-                            </button>
-                          </div>
-                        )}
-
-                        {(selectedServices.length === 0 || showAllQuickServices) && (
-                          <div className="mt-2.5 overflow-hidden rounded-xl border border-[#E4E0D8] divide-y divide-[#E4E0D8] dark:border-[#222226] dark:divide-[#222226]">
-                            {quickServices.map((service) => {
-                              const active = selectedServiceIds.includes(service.id);
-                              return (
-                                <button
-                                  key={service.id}
-                                  type="button"
-                                  onClick={() => onToggleService(service.id)}
-                                  className={[
-                                    'flex w-full items-center justify-between gap-2 px-3 py-2.5 text-left text-xs transition-colors active:scale-[0.99] touch-manipulation',
-                                    active
-                                      ? 'bg-[#F8F2E7] shadow-[inset_3px_0_0_#B5792E] dark:bg-[#1E1A14] dark:shadow-[inset_3px_0_0_#C88A3B]'
-                                      : 'bg-[#FAF8F4] hover:bg-[#F4F1EA] dark:bg-[#0E0E10] dark:hover:bg-[#18181C]',
-                                  ].join(' ')}
-                                >
-                                  <div className="flex min-w-0 items-center gap-2.5">
-                                    <span
-                                      className={[
-                                        'flex h-4 w-4 shrink-0 items-center justify-center rounded border',
-                                        active
-                                          ? 'border-[#B5792E] bg-[#B5792E] text-[#FFFFFF] dark:border-[#C88A3B] dark:bg-[#C88A3B] dark:text-[#0A0A0B]'
-                                          : 'border-[#CFC9BC] bg-[#FFFFFF] text-transparent dark:border-[#323238] dark:bg-[#141416]',
-                                      ].join(' ')}
-                                    >
-                                      <Check className="h-2.5 w-2.5" strokeWidth={3} />
-                                    </span>
-                                    <span className="truncate font-medium text-[#18181B] dark:text-[#F4F4F5]">
-                                      {service.name}
-                                    </span>
-                                  </div>
-                                  <span className="shrink-0 font-mono font-semibold tabular-nums text-[#57534E] dark:text-[#A1A1AA]">
-                                    {formatPrice(service.price)}
-                                  </span>
-                                </button>
-                              );
-                            })}
-                            <button
-                              type="button"
-                              onClick={() => setShowAllQuickServices((v) => !v)}
-                              className="w-full bg-[#F4F1EA] py-2 text-center text-[11px] font-medium text-[#57534E] hover:text-[#18181B] dark:bg-[#1B1B1F] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
-                            >
-                              {showAllQuickServices
-                                ? 'Свернуть'
-                                : `Показать все (${SERVICES.length})`}
-                            </button>
-                          </div>
+                          <span className="font-mono font-semibold tabular-nums text-[#966120] dark:text-[#C88A3B]">
+                            {formatPrice(totalPrice)} · {totalDuration} мин
+                          </span>
                         )}
                       </div>
 
-                      {/* Выбор мастера */}
-                      <div>
-                        <div className="flex items-center gap-2 text-xs font-semibold text-[#18181B] dark:text-[#F4F4F5]">
-                          <span className="font-mono text-[10px] font-normal uppercase tracking-[0.2em] opacity-40">
-                            01.2
-                          </span>
-                          <span>Мастер</span>
+                      {selectedServices.length > 0 && (
+                        <div className="mt-2.5 flex flex-wrap gap-1.5">
+                          {selectedServices.map((s) => (
+                            <button
+                              key={s.id}
+                              type="button"
+                              onClick={() => onToggleService(s.id)}
+                              className="surface-selected inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium active:scale-[0.98] touch-manipulation"
+                            >
+                              <span>{s.name}</span>
+                              <X className="h-3 w-3 text-[#78716C] dark:text-[#C88A3B]" />
+                            </button>
+                          ))}
                         </div>
-                        <div className="mt-2.5 grid grid-cols-2 gap-2">
-                          {ALL_BARBER_CHOICES.map((barber) => {
-                            const isSelected = barberId === barber.id;
-                            return (
-                              <button
-                                key={barber.id}
-                                type="button"
-                                onClick={() => setBarberId(barber.id)}
-                                className={[
-                                  'flex items-center gap-2.5 rounded-xl p-2.5 text-left transition-colors active:scale-[0.98] touch-manipulation',
-                                  isSelected ? 'surface-selected' : 'surface-inset hover:border-[#C8C1B4] dark:hover:border-[#3A3A42]',
-                                ].join(' ')}
-                              >
-                                {barber.photoUrl ? (
-                                  <img
-                                    src={barber.photoUrl}
-                                    alt={barber.name}
-                                    className="h-9 w-9 shrink-0 rounded-lg object-cover grayscale"
-                                  />
-                                ) : (
-                                  <span
-                                    className={[
-                                      'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg font-mono text-xs font-semibold',
-                                      isSelected
-                                        ? 'bg-[#B5792E] text-[#FFFFFF] dark:bg-[#C88A3B] dark:text-[#0A0A0B]'
-                                        : 'border border-[#DCD7CC] bg-[#FFFFFF] text-[#18181B] dark:border-[#2C2C32] dark:bg-[#141416] dark:text-[#F4F4F5]',
-                                    ].join(' ')}
-                                  >
-                                    {barber.initials}
-                                  </span>
-                                )}
-                                <div className="min-w-0">
-                                  <div className="truncate text-xs font-semibold text-[#18181B] dark:text-[#F4F4F5]">
-                                    {barber.name}
-                                  </div>
-                                  <div className="truncate text-[11px] text-[#78716C] dark:text-[#8A8A94]">
-                                    {barber.role}
-                                  </div>
-                                </div>
-                              </button>
-                            );
-                          })}
-                        </div>
+                      )}
+
+                      <div className="mt-2.5 overflow-hidden rounded-xl border border-[#E4E0D8] divide-y divide-[#E4E0D8] dark:border-[#222226] dark:divide-[#222226]">
+                        {quickServices.map((service) => {
+                          const active = selectedServiceIds.includes(service.id);
+                          return (
+                            <button
+                              key={service.id}
+                              type="button"
+                              onClick={() => onToggleService(service.id)}
+                              className={[
+                                'flex w-full items-center justify-between gap-2 px-3 py-2.5 text-left text-xs transition-colors active:scale-[0.99] touch-manipulation',
+                                active
+                                  ? 'bg-[#F8F2E7] shadow-[inset_3px_0_0_#B5792E] dark:bg-[#1E1A14] dark:shadow-[inset_3px_0_0_#C88A3B]'
+                                  : 'bg-[#FAF8F4] hover:bg-[#F4F1EA] dark:bg-[#0E0E10] dark:hover:bg-[#18181C]',
+                              ].join(' ')}
+                            >
+                              <div className="flex min-w-0 items-center gap-2.5">
+                                <span
+                                  className={[
+                                    'flex h-4 w-4 shrink-0 items-center justify-center rounded border',
+                                    active
+                                      ? 'border-[#B5792E] bg-[#B5792E] text-[#FFFFFF] dark:border-[#C88A3B] dark:bg-[#C88A3B] dark:text-[#0A0A0B]'
+                                      : 'border-[#CFC9BC] bg-[#FFFFFF] text-transparent dark:border-[#323238] dark:bg-[#141416]',
+                                  ].join(' ')}
+                                >
+                                  <Check className="h-2.5 w-2.5" strokeWidth={3} />
+                                </span>
+                                <span className="truncate font-medium text-[#18181B] dark:text-[#F4F4F5]">
+                                  {service.name}
+                                </span>
+                              </div>
+                              <span className="shrink-0 font-mono font-semibold tabular-nums text-[#57534E] dark:text-[#A1A1AA]">
+                                {formatPrice(service.price)}
+                              </span>
+                            </button>
+                          );
+                        })}
+                        <button
+                          type="button"
+                          onClick={() => setShowAllQuickServices((v) => !v)}
+                          className="w-full bg-[#F4F1EA] py-2 text-center text-[11px] font-medium text-[#57534E] hover:text-[#18181B] dark:bg-[#1B1B1F] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
+                        >
+                          {showAllQuickServices
+                            ? 'Свернуть'
+                            : `Показать все (${SERVICES.length})`}
+                        </button>
                       </div>
                     </div>
                   )}
@@ -602,14 +515,11 @@ export function BookingSheet({
                   {/* ШАГ 2 */}
                   {step === 'datetime' && (
                     <div className="space-y-4">
-                      <div className="surface-inset flex items-center justify-between rounded-xl px-3.5 py-2.5 text-xs text-[#57534E] dark:text-[#A1A1AA]">
-                        <span>
-                          Мастер:{' '}
-                          <strong className="font-semibold text-[#18181B] dark:text-[#F4F4F5]">
-                            {selectedBarber.name}
-                          </strong>
+                      <div className="surface-inset flex items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-xs text-[#57534E] dark:text-[#A1A1AA]">
+                        <span className="truncate font-medium text-[#18181B] dark:text-[#F4F4F5]">
+                          {selectedServices.map((s) => s.name).join(', ')}
                         </span>
-                        <span className="font-mono tabular-nums text-[#18181B] dark:text-[#F4F4F5]">
+                        <span className="shrink-0 font-mono tabular-nums text-[#18181B] dark:text-[#F4F4F5]">
                           {formatDurationRu(totalDuration || 30)}
                         </span>
                       </div>
@@ -752,7 +662,7 @@ export function BookingSheet({
 
                             {freeSlotsCount === 0 && (
                               <div className="surface-inset rounded-xl p-3 text-center text-xs text-[#57534E] dark:text-[#A1A1AA]">
-                                На эту дату нет свободного времени. Выберите другой день или мастера.
+                                На эту дату нет свободного времени. Выберите другой день.
                               </div>
                             )}
                           </div>
@@ -797,7 +707,6 @@ export function BookingSheet({
                           </span>
                         </div>
                         <div className="mt-1 text-[#57534E] dark:text-[#A1A1AA]">
-                          {selectedBarber.name} —{' '}
                           {selectedServices.map((s) => s.name).join(', ')}
                         </div>
                       </div>
@@ -872,31 +781,6 @@ export function BookingSheet({
                       </div>
 
                       <div>
-                        <div className="mb-1.5 text-xs font-medium text-[#18181B] dark:text-[#E4E4E7]">
-                          Пожелания
-                        </div>
-                        <div className="flex flex-wrap gap-1.5">
-                          {PREFERENCE_OPTIONS.map((pref) => {
-                            const active = selectedPrefs.includes(pref.label);
-                            return (
-                              <button
-                                key={pref.id}
-                                type="button"
-                                aria-pressed={active}
-                                onClick={() => togglePreference(pref.label)}
-                                className={[
-                                  'h-9 rounded-xl px-3 text-xs font-medium transition-colors active:scale-[0.98] touch-manipulation',
-                                  active ? 'btn-primary' : 'surface-inset hover:border-[#C8C1B4] dark:hover:border-[#3A3A42]',
-                                ].join(' ')}
-                              >
-                                {pref.label}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
-
-                      <div>
                         <div className="mb-1.5 flex items-center justify-between text-xs">
                           <label
                             htmlFor="client-comment"
@@ -945,7 +829,7 @@ export function BookingSheet({
             {/* Нижняя плотная кнопка */}
             {step !== 'pass' && (
               <div className="border-t border-[#E4E0D8] bg-[#FAF8F4] px-4 pt-3 pb-[max(0.85rem,env(safe-area-inset-bottom))] dark:border-[#222226] dark:bg-[#101012] sm:px-5">
-                {step === 'barber' && (
+                {step === 'services' && (
                   <button
                     type="button"
                     disabled={selectedServices.length === 0}

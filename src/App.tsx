@@ -27,7 +27,6 @@ function BarbershopAppContent() {
   );
   const [selectedServiceIds, setSelectedServiceIds] = useState<string[]>([]);
   const [bookingOpen, setBookingOpen] = useState(false);
-  const [bookingBarberId, setBookingBarberId] = useState<string>('any');
 
   useEffect(() => {
     const onPopState = () => {
@@ -58,8 +57,7 @@ function BarbershopAppContent() {
     setSelectedServiceIds([]);
   }, []);
 
-  const openBooking = useCallback((barberId = 'any') => {
-    setBookingBarberId(barberId);
+  const openBooking = useCallback(() => {
     setBookingOpen(true);
   }, []);
 
@@ -67,7 +65,6 @@ function BarbershopAppContent() {
     setSelectedServiceIds((prev) =>
       prev.includes(serviceId) ? prev : [...prev, serviceId]
     );
-    setBookingBarberId('any');
     setBookingOpen(true);
   }, []);
 
@@ -130,9 +127,7 @@ function BarbershopAppContent() {
 
               <WorksGallery onBookService={handleBookWorkService} />
 
-              <BarbersSection
-                onSelectBarberForBooking={(barberId) => openBooking(barberId)}
-              />
+              <BarbersSection />
 
               <ContactsSection />
             </main>
@@ -146,7 +141,7 @@ function BarbershopAppContent() {
               selectedCount={selectedServiceIds.length}
               totalPrice={totalPrice}
               totalDuration={totalDuration}
-              onOpenBooking={() => openBooking('any')}
+              onOpenBooking={openBooking}
               hidden={bookingOpen}
             />
 
@@ -155,7 +150,6 @@ function BarbershopAppContent() {
               onClose={() => setBookingOpen(false)}
               selectedServiceIds={selectedServiceIds}
               onToggleService={toggleService}
-              initialBarberId={bookingBarberId}
               onBookingCompleted={handleBookingCompleted}
             />
           </>

@@ -44,23 +44,23 @@ export function buildBookingIcs(booking: BookingRecord): string {
     .map((s) => `• ${s.name} (${formatPrice(s.price)}, ${s.duration} мин)`)
     .join('\n');
 
-  const prefsLine =
-    booking.preferences.length > 0
-      ? `\nПожелания: ${booking.preferences.join(', ')}`
-      : '';
-
   const commentLine = booking.comment ? `\nКомментарий: ${booking.comment}` : '';
+  const hasSpecificBarber = booking.barber_id !== 'any';
 
   const description = [
     `Пропуск: ${booking.booking_code}`,
     `Гость: ${booking.client_name}`,
-    `Мастер: ${booking.barber_name}`,
+    ...(hasSpecificBarber ? [`Мастер: ${booking.barber_name}`] : []),
     `Услуги:\n${servicesList}`,
-    `Итого: ${formatPrice(booking.total_price)} (${booking.duration_minutes} мин)${prefsLine}${commentLine}`,
+    `Итого: ${formatPrice(booking.total_price)} (${booking.duration_minutes} мин)${commentLine}`,
     `Адрес: ${BARBERSHOP_INFO.addressFull} (${BARBERSHOP_INFO.buildingNote})`,
     `Телефон: ${BARBERSHOP_INFO.phoneDisplay}`,
     `Маршрут: ${BARBERSHOP_INFO.links.yandexRoute}`,
   ].join('\n');
+
+  const summary = hasSpecificBarber
+    ? `Барбершоп БЕРКУТ — ${booking.barber_name}`
+    : 'Барбершоп БЕРКУТ — запись';
 
   const safeCode = sanitizeIcsToken(booking.booking_code, 'BRK');
   const lines = [
@@ -74,7 +74,7 @@ export function buildBookingIcs(booking: BookingRecord): string {
     `DTSTAMP:${toUtcIcsStamp(nowUtc)}`,
     `DTSTART:${toUtcIcsStamp(startUtc)}`,
     `DTEND:${toUtcIcsStamp(endUtc)}`,
-    `SUMMARY:${escapeIcsText(`Барбершоп БЕРКУТ — ${booking.barber_name}`)}`,
+    `SUMMARY:${escapeIcsText(summary)}`,
     `LOCATION:${escapeIcsText(`${BARBERSHOP_INFO.addressFull}, ${BARBERSHOP_INFO.buildingNote}`)}`,
     `GEO:${BARBERSHOP_INFO.coordinates.lat};${BARBERSHOP_INFO.coordinates.lng}`,
     `DESCRIPTION:${escapeIcsText(description)}`,

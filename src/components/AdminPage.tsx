@@ -42,12 +42,12 @@ interface AdminPageProps {
 const INACTIVITY_TIMEOUT_MS = 30 * 60 * 1000; // 30 мин без активности -> автовыход
 
 function buildClientMessage(booking: BookingRecord): string {
+  const barberPart =
+    booking.barber_id !== 'any' ? `, мастер ${booking.barber_name}` : '';
   return encodeURIComponent(
     `Здравствуйте, ${booking.client_name}! Барбершоп «БЕРКУТ» (Люблинская ул., 102А). Подтверждаем запись на ${formatIsoDateRu(
       booking.booking_date
-    )} в ${booking.booking_time}, мастер ${booking.barber_name}. Код: ${
-      booking.booking_code
-    }.`
+    )} в ${booking.booking_time}${barberPart}. Код: ${booking.booking_code}.`
   );
 }
 
@@ -412,6 +412,11 @@ export function AdminPage({ onNavigateHome }: AdminPageProps) {
     };
   }, [bookings, todayIso]);
 
+  const hasSpecificBarbers = useMemo(
+    () => bookings.some((b) => b.barber_id !== 'any'),
+    [bookings]
+  );
+
   const filteredBookings = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     const qDigits = q.replace(/\D/g, '');
@@ -419,7 +424,7 @@ export function AdminPage({ onNavigateHome }: AdminPageProps) {
       if (dateFilter === 'today' && row.booking_date !== todayIso) return false;
       if (dateFilter === 'tomorrow' && row.booking_date !== tomorrowIso) return false;
       if (dateFilter === 'upcoming' && row.booking_date < todayIso) return false;
-      if (barberFilter !== 'all' && row.barber_id !== barberFilter) return false;
+      if (hasSpecificBarbers && barberFilter !== 'all' && row.barber_id !== barberFilter) return false;
       if (statusFilter !== 'all' && row.status !== statusFilter) return false;
       if (!q) return true;
       return (
@@ -438,6 +443,7 @@ export function AdminPage({ onNavigateHome }: AdminPageProps) {
   }, [
     bookings,
     dateFilter,
+    hasSpecificBarbers,
     barberFilter,
     statusFilter,
     todayIso,
@@ -750,19 +756,21 @@ export function AdminPage({ onNavigateHome }: AdminPageProps) {
                 </div>
 
                 <div className="flex flex-wrap gap-1.5">
-                  <select
-                    aria-label="Фильтр по мастеру"
-                    value={barberFilter}
-                    onChange={(e) => setBarberFilter(e.target.value)}
-                    className="input-solid h-9 rounded-xl px-3 text-xs font-medium outline-none"
-                  >
-                    <option value="all">Все мастера</option>
-                    {ALL_BARBER_CHOICES.map((b) => (
-                      <option key={b.id} value={b.id}>
-                        {b.name}
-                      </option>
-                    ))}
-                  </select>
+                  {hasSpecificBarbers && (
+                    <select
+                      aria-label="Фильтр по мастеру"
+                      value={barberFilter}
+                      onChange={(e) => setBarberFilter(e.target.value)}
+                      className="input-solid h-9 rounded-xl px-3 text-xs font-medium outline-none"
+                    >
+                      <option value="all">Все мастера</option>
+                      {ALL_BARBER_CHOICES.map((b) => (
+                        <option key={b.id} value={b.id}>
+                          {b.name}
+                        </option>
+                      ))}
+                    </select>
+                  )}
 
                   <select
                     aria-label="Фильтр по статусу"
@@ -787,7 +795,7 @@ export function AdminPage({ onNavigateHome }: AdminPageProps) {
                 maxLength={80}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Поиск по имени, телефону, мастеру или коду BRK-..."
+                placeholder="Поиск по имени, телефону или коду BRK-..."
                 className="input-solid h-10 w-full rounded-xl px-3.5 text-sm outline-none transition-colors"
               />
             </div>
@@ -903,9 +911,11 @@ export function AdminPage({ onNavigateHome }: AdminPageProps) {
                       </div>
 
                       <div className="text-xs leading-relaxed text-[#57534E] dark:text-[#A1A1AA]">
-                        <span className="font-semibold text-[#18181B] dark:text-[#F4F4F5]">
-                          {row.barber_name}:
-                        </span>{' '}
+                        {row.barber_id !== 'any' && (
+                          <span className="font-semibold text-[#18181B] dark:text-[#F4F4F5]">
+                            {row.barber_name}:{' '}
+                          </span>
+                        )}
                         {row.services.map((s) => s.name).join(', ')}
                         {row.preferences.length > 0 && (
                           <span> ({row.preferences.join(', ')})</span>

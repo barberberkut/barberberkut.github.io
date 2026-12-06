@@ -1,13 +1,7 @@
 import { BARBERS } from '../data/barbershop';
 import { CornerTicks } from './ui/CornerTicks';
 
-interface BarbersSectionProps {
-  onSelectBarberForBooking: (barberId: string) => void;
-}
-
-export function BarbersSection({
-  onSelectBarberForBooking,
-}: BarbersSectionProps) {
+export function BarbersSection() {
   return (
     <section
       id="barbers"
@@ -27,7 +21,7 @@ export function BarbersSection({
           {BARBERS.map((barber, idx) => (
             <div
               key={barber.id}
-              className="card-solid relative flex min-w-0 items-center justify-between gap-3 rounded-2xl p-4 sm:flex-col sm:items-start sm:p-4"
+              className="card-solid relative flex min-w-0 items-center gap-3 rounded-2xl p-4 sm:flex-col sm:items-start sm:p-4"
             >
               <CornerTicks />
 
@@ -63,14 +57,6 @@ export function BarbersSection({
                   </p>
                 </div>
               </div>
-
-              <button
-                type="button"
-                onClick={() => onSelectBarberForBooking(barber.id)}
-                className="btn-secondary inline-flex h-9 shrink-0 items-center justify-center rounded-xl px-3.5 text-xs touch-manipulation sm:mt-1 sm:h-10 sm:w-full"
-              >
-                Выбрать
-              </button>
             </div>
           ))}
         </div>
