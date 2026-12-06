@@ -18,7 +18,7 @@ export function HeroSection() {
   }, []);
 
   return (
-    <section id="top" className="px-4 pt-4 pb-1 sm:px-6 sm:pt-8 sm:pb-2">
+    <section className="px-4 pt-2 pb-1 sm:px-6 sm:pt-4 sm:pb-2">
       <div className="mx-auto max-w-4xl">
         <motion.div
           initial={{ opacity: 0, y: 12 }}
@@ -32,14 +32,14 @@ export function HeroSection() {
 
             <div className="min-w-0 flex-1">
               <div className="overflow-hidden">
-                <motion.h1
+                <motion.h2
                   initial={{ y: '105%', opacity: 0 }}
                   animate={{ y: '0%', opacity: 1 }}
                   transition={{ duration: 0.52, delay: 0.06, ease: EASE_SNAPPY }}
                   className="font-sans text-lg font-semibold leading-snug tracking-tight text-[#18181B] dark:text-[#F4F4F5] sm:text-2xl"
                 >
                   {BARBERSHOP_INFO.heroHeadline}
-                </motion.h1>
+                </motion.h2>
               </div>
 
               <div className="mt-1.5 overflow-hidden">

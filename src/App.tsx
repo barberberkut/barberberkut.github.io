@@ -10,7 +10,8 @@ import { HeroSection } from './components/HeroSection';
 import { LiveBackgroundSlot } from './components/LiveBackgroundSlot';
 import { ServiceBuilder } from './components/ServiceBuilder';
 import { WorksGallery } from './components/WorksGallery';
-import { ThemeProvider } from './context/ThemeContext';
+import { Berkut3DHero } from './components/ui/berkut-3d-hero';
+import { ThemeProvider, useTheme } from './context/ThemeContext';
 import { SERVICES } from './data/barbershop';
 
 const AdminPage = lazy(() => import('./components/AdminPage'));
@@ -20,6 +21,7 @@ function isAdminRoute(pathname: string): boolean {
 }
 
 function BarbershopAppContent() {
+  const { isDark } = useTheme();
   const [routeIsAdmin, setRouteIsAdmin] = useState<boolean>(() =>
     typeof window !== 'undefined' ? isAdminRoute(window.location.pathname) : false
   );
@@ -69,6 +71,13 @@ function BarbershopAppContent() {
     setBookingOpen(true);
   }, []);
 
+  const scrollToServices = useCallback(() => {
+    const el = document.getElementById('services');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, []);
+
   const { totalPrice, totalDuration } = useMemo(() => {
     const idSet = new Set(selectedServiceIds);
     let price = 0;
@@ -106,6 +115,11 @@ function BarbershopAppContent() {
             <Header />
 
             <main>
+              <Berkut3DHero
+                isDark={isDark}
+                onScrollToPrice={scrollToServices}
+              />
+
               <HeroSection />
 
               <ServiceBuilder
