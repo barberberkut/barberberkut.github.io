@@ -39,6 +39,8 @@ jobs:
       - name: Prepare SPA fallback and .nojekyll
         run: |
           cp dist/index.html dist/404.html
+          mkdir -p dist/admin
+          cp dist/index.html dist/admin/index.html
           touch dist/.nojekyll
 
       - name: Setup Pages

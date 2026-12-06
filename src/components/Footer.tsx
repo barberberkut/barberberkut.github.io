@@ -8,6 +8,15 @@ interface FooterProps {
 export function Footer({ onOpenAdmin, hasBottomSummary }: FooterProps) {
   const year = new Date().getFullYear();
 
+  const handleAdminClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    // Разрешаем открытие в новой вкладке по Ctrl/Cmd/Shift/Alt/средней кнопке
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+      return;
+    }
+    e.preventDefault();
+    onOpenAdmin();
+  };
+
   return (
     <footer
       className={[
@@ -19,13 +28,13 @@ export function Footer({ onOpenAdmin, hasBottomSummary }: FooterProps) {
         <div>
           © {year} {BARBERSHOP_INFO.brandName} · {BARBERSHOP_INFO.addressShort}
         </div>
-        <button
-          type="button"
-          onClick={onOpenAdmin}
+        <a
+          href="/admin"
+          onClick={handleAdminClick}
           className="w-fit text-left text-xs text-black/55 hover:text-black dark:text-white/55 dark:hover:text-white transition-colors"
         >
           Вход для персонала
-        </button>
+        </a>
       </div>
     </footer>
   );

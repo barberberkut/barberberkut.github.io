@@ -1,5 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
-import { AdminSheet } from './components/AdminSheet';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
 import { BarbersSection } from './components/BarbersSection';
 import { BookingSheet } from './components/BookingSheet';
 import { ContactsSection } from './components/ContactsSection';
@@ -12,11 +11,36 @@ import { ServiceBuilder } from './components/ServiceBuilder';
 import { ThemeProvider } from './context/ThemeContext';
 import { SERVICES } from './data/barbershop';
 
+const AdminPage = lazy(() => import('./components/AdminPage'));
+
+function isAdminRoute(pathname: string): boolean {
+  return /^\/admin\/?$/i.test(pathname);
+}
+
 function BarbershopAppContent() {
+  const [routeIsAdmin, setRouteIsAdmin] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? isAdminRoute(window.location.pathname) : false
+  );
   const [selectedServiceIds, setSelectedServiceIds] = useState<string[]>([]);
   const [bookingOpen, setBookingOpen] = useState(false);
   const [bookingBarberId, setBookingBarberId] = useState<string>('any');
-  const [adminOpen, setAdminOpen] = useState(false);
+
+  useEffect(() => {
+    const onPopState = () => {
+      setRouteIsAdmin(isAdminRoute(window.location.pathname));
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  const navigateTo = useCallback((path: '/' | '/admin') => {
+    if (window.location.pathname !== path) {
+      window.history.pushState({}, '', path);
+    }
+    setBookingOpen(false);
+    setRouteIsAdmin(path === '/admin');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
 
   const toggleService = useCallback((serviceId: string) => {
     setSelectedServiceIds((prev) =>
@@ -63,47 +87,59 @@ function BarbershopAppContent() {
     <div className="relative min-h-[100dvh] text-[#0A0A0A] dark:text-white transition-colors duration-300">
       <LiveBackgroundSlot />
 
-      <Header />
+      {routeIsAdmin ? (
+        <Suspense
+          fallback={
+            <div className="flex min-h-[100dvh] items-center justify-center text-xs text-black/60 dark:text-white/60">
+              Загрузка…
+            </div>
+          }
+        >
+          <AdminPage onNavigateHome={() => navigateTo('/')} />
+        </Suspense>
+      ) : (
+        <>
+          <Header />
 
-      <main>
-        <HeroSection onScrollToServices={scrollToServices} />
+          <main>
+            <HeroSection onScrollToServices={scrollToServices} />
 
-        <ServiceBuilder
-          selectedIds={selectedServiceIds}
-          onToggleService={toggleService}
-          onClearSelection={clearSelection}
-        />
+            <ServiceBuilder
+              selectedIds={selectedServiceIds}
+              onToggleService={toggleService}
+              onClearSelection={clearSelection}
+            />
 
-        <BarbersSection
-          onSelectBarberForBooking={(barberId) => openBooking(barberId)}
-        />
+            <BarbersSection
+              onSelectBarberForBooking={(barberId) => openBooking(barberId)}
+            />
 
-        <ContactsSection />
-      </main>
+            <ContactsSection />
+          </main>
 
-      <Footer
-        onOpenAdmin={() => setAdminOpen(true)}
-        hasBottomSummary={selectedServiceIds.length > 0}
-      />
+          <Footer
+            onOpenAdmin={() => navigateTo('/admin')}
+            hasBottomSummary={selectedServiceIds.length > 0}
+          />
 
-      <FloatingBottomDock
-        selectedCount={selectedServiceIds.length}
-        totalPrice={totalPrice}
-        totalDuration={totalDuration}
-        onOpenBooking={() => openBooking('any')}
-        hidden={bookingOpen || adminOpen}
-      />
+          <FloatingBottomDock
+            selectedCount={selectedServiceIds.length}
+            totalPrice={totalPrice}
+            totalDuration={totalDuration}
+            onOpenBooking={() => openBooking('any')}
+            hidden={bookingOpen}
+          />
 
-      <BookingSheet
-        isOpen={bookingOpen}
-        onClose={() => setBookingOpen(false)}
-        selectedServiceIds={selectedServiceIds}
-        onToggleService={toggleService}
-        initialBarberId={bookingBarberId}
-        onBookingCompleted={handleBookingCompleted}
-      />
-
-      <AdminSheet isOpen={adminOpen} onClose={() => setAdminOpen(false)} />
+          <BookingSheet
+            isOpen={bookingOpen}
+            onClose={() => setBookingOpen(false)}
+            selectedServiceIds={selectedServiceIds}
+            onToggleService={toggleService}
+            initialBarberId={bookingBarberId}
+            onBookingCompleted={handleBookingCompleted}
+          />
+        </>
+      )}
     </div>
   );
 }
