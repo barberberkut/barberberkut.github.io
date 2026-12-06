@@ -39,7 +39,12 @@ export default defineConfig({
       output: {
         manualChunks: {
           'react-vendor': ['react', 'react-dom'],
-          three: ['three'],
+          three: [
+            'three',
+            'three/examples/jsm/environments/RoomEnvironment.js',
+            'three/examples/jsm/loaders/GLTFLoader.js',
+            'three/examples/jsm/loaders/DRACOLoader.js',
+          ],
           motion: ['framer-motion'],
           supabase: ['@supabase/supabase-js'],
           icons: ['lucide-react'],

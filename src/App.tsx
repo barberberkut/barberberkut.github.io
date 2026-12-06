@@ -6,7 +6,6 @@ import { ContactsSection } from './components/ContactsSection';
 import { FloatingBottomDock } from './components/FloatingBottomDock';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
-import { HeroSection } from './components/HeroSection';
 import { LiveBackgroundSlot } from './components/LiveBackgroundSlot';
 import { ServiceBuilder } from './components/ServiceBuilder';
 import { WorksGallery } from './components/WorksGallery';
@@ -116,8 +115,6 @@ function BarbershopAppContent() {
                 isDark={isDark}
                 onScrollToPrice={scrollToServices}
               />
-
-              <HeroSection />
 
               <ServiceBuilder
                 selectedIds={selectedServiceIds}

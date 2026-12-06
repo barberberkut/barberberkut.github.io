@@ -3,6 +3,7 @@ import { motion, useScroll, useSpring } from 'framer-motion';
 import { Moon, Sun } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { BARBERSHOP_INFO } from '../data/barbershop';
+import { BrandLogo } from './BrandLogo';
 
 const NAV_ITEMS = [
   { id: 'services', label: 'Услуги', href: '#services' },
@@ -83,6 +84,7 @@ export function Header() {
           onClick={() => setActiveId(null)}
           className="flex items-center gap-2.5 text-sm font-semibold uppercase tracking-[0.2em] text-[#18181B] focus:outline-none dark:text-[#F4F4F5]"
         >
+          <BrandLogo size="sm" />
           <span>{BARBERSHOP_INFO.brandName}</span>
           <span className="hidden text-[11px] font-normal normal-case tracking-normal text-[#78716C] dark:text-[#76767F] sm:inline">
             м. Марьино

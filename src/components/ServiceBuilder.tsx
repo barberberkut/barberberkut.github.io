@@ -1,11 +1,13 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Check } from 'lucide-react';
 import {
+  BARBERSHOP_INFO,
   SERVICE_CATEGORIES,
   SERVICES,
   formatPrice,
 } from '../data/barbershop';
+import { getOpenStatus } from '../lib/date';
 import type { ServiceCategory, ServiceItem } from '../types';
 import { CornerTicks } from './ui/CornerTicks';
 
@@ -37,6 +39,14 @@ export function ServiceBuilder({
   onClearSelection,
 }: ServiceBuilderProps) {
   const [activeCategory, setActiveCategory] = useState<ServiceCategory>('all');
+  const [openStatus, setOpenStatus] = useState(() => getOpenStatus());
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setOpenStatus(getOpenStatus());
+    }, 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   const selectedSet = useMemo(() => new Set(selectedIds), [selectedIds]);
 
@@ -122,7 +132,7 @@ export function ServiceBuilder({
       className="scroll-mt-16 px-4 py-5 sm:px-6 sm:py-9"
     >
       <div className="mx-auto max-w-4xl">
-        <div className="flex items-end justify-between gap-3">
+        <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
           <div>
             <div className="mb-1 font-mono text-[10px] uppercase tracking-[0.2em] opacity-40">
               01 / УСЛУГИ
@@ -135,15 +145,48 @@ export function ServiceBuilder({
             </p>
           </div>
 
-          {selectedIds.length > 0 && (
-            <button
-              type="button"
-              onClick={onClearSelection}
-              className="shrink-0 text-xs font-medium text-[#57534E] underline underline-offset-4 transition-colors hover:text-[#18181B] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
-            >
-              Сбросить ({selectedIds.length})
-            </button>
-          )}
+          <div className="flex flex-col items-start gap-1 text-xs sm:items-end">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[#57534E] dark:text-[#A1A1AA]">
+              <span className="inline-flex items-center gap-1.5 font-medium text-[#18181B] dark:text-[#F4F4F5]">
+                <span
+                  aria-hidden="true"
+                  className={[
+                    'inline-block h-1.5 w-1.5 rounded-full',
+                    openStatus.isOpen
+                      ? 'bg-[#B5792E] dark:bg-[#C88A3B]'
+                      : 'bg-[#A8A29E] dark:bg-[#52525B]',
+                  ].join(' ')}
+                />
+                <span>{openStatus.isOpen ? 'Открыто' : 'Закрыто'}</span>
+              </span>
+              <span aria-hidden="true" className="text-[#C8C1B4] dark:text-[#3A3A42]">
+                ·
+              </span>
+              <a
+                href={BARBERSHOP_INFO.links.yandexRoute}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="transition-colors hover:text-[#18181B] dark:hover:text-[#F4F4F5]"
+              >
+                {BARBERSHOP_INFO.addressShort}
+              </a>
+            </div>
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-[#78716C] dark:text-[#76767F]">
+              <span>ТЦ «Марьинский пассаж» · м. Марьино, 2 мин</span>
+              {selectedIds.length > 0 && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <button
+                    type="button"
+                    onClick={onClearSelection}
+                    className="font-medium text-[#57534E] underline underline-offset-4 transition-colors hover:text-[#18181B] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
+                  >
+                    Сбросить ({selectedIds.length})
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
         </div>
 
         {/* Плотный сегментный переключатель категорий */}
