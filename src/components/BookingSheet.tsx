@@ -1,24 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import {
-  AlertCircle,
-  ArrowLeft,
-  ArrowRight,
-  Calendar,
-  Camera,
-  Check,
-  Clock,
-  Coffee,
-  Loader2,
-  MessageSquare,
-  Plus,
-  RefreshCw,
-  Scissors,
-  Sparkles,
-  User,
-  VolumeX,
-  X,
-} from 'lucide-react';
+import { ArrowLeft, Check, Loader2, Plus, X } from 'lucide-react';
 import {
   ALL_BARBER_CHOICES,
   PREFERENCE_OPTIONS,
@@ -57,12 +39,6 @@ interface BookingSheetProps {
   initialBarberId: string;
   onBookingCompleted: (booking: BookingRecord) => void;
 }
-
-const PREF_ICONS: Record<string, typeof Coffee> = {
-  coffee: Coffee,
-  silence: VolumeX,
-  consultation: MessageSquare,
-};
 
 export function BookingSheet({
   isOpen,
@@ -120,7 +96,6 @@ export function BookingSheet({
     [barberId]
   );
 
-  // Сброс/инициализация при открытии шторки
   useEffect(() => {
     if (!isOpen) return;
     setBarberId(initialBarberId || 'any');
@@ -134,7 +109,6 @@ export function BookingSheet({
     setShowAllQuickServices(false);
   }, [isOpen, initialBarberId, days]);
 
-  // Блокируем скролл фона и слушаем Escape
   useEffect(() => {
     if (!isOpen) return;
     const prevOverflow = document.body.style.overflow;
@@ -152,12 +126,10 @@ export function BookingSheet({
     };
   }, [isOpen, onClose, submitting]);
 
-  // Прокрутка тела шторки вверх при смене шага
   useEffect(() => {
     scrollBodyRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
   }, [step]);
 
-  // Загрузка занятых слотов при переходе на шаг даты/времени или смене мастера/даты
   const loadSlots = useCallback(async () => {
     if (!selectedDate) return;
     setLoadingSlots(true);
@@ -183,7 +155,6 @@ export function BookingSheet({
     }
   }, [isOpen, step, loadSlots]);
 
-  // Если ранее выбранное время оказалось занято/недоступно — сбрасываем его
   useEffect(() => {
     if (!selectedTime) return;
     const dur = totalDuration || 30;
@@ -237,7 +208,6 @@ export function BookingSheet({
   };
 
   const handlePhoneChange = (value: string) => {
-    // Даём полностью очистить поле backspace'ом
     const digits = value.replace(/\D/g, '');
     if (digits.length === 0 || (value === '+' && digits.length === 0)) {
       setClientPhone('');
@@ -308,7 +278,6 @@ export function BookingSheet({
           ? err.message
           : 'Не удалось сохранить запись. Попробуйте снова.';
       setFormErrors({ submit: message });
-      // Если слот успели занять — обновим доступность
       if (message.toLowerCase().includes('занят')) {
         void loadSlots();
       }
@@ -331,41 +300,29 @@ export function BookingSheet({
           aria-label="Онлайн-запись в барбершоп БЕРКУТ"
           className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4"
         >
-          {/* Затемнённый фон */}
           <motion.div
             key="booking-backdrop"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.24 }}
+            transition={{ duration: 0.18 }}
             onClick={() => {
               if (!submitting) onClose();
             }}
-            className="absolute inset-0 bg-black/65 backdrop-blur-sm"
+            className="absolute inset-0 bg-black/60 backdrop-blur-sm"
           />
 
-          {/* Bottom Sheet / Modal */}
           <motion.div
             key="booking-panel"
-            initial={{ y: '100%', opacity: 0.92 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: '100%', opacity: 0.9 }}
-            transition={{ type: 'spring', damping: 32, stiffness: 320 }}
-            className={[
-              'relative z-10 flex max-h-[92dvh] w-full max-w-xl flex-col overflow-hidden rounded-t-[28px] border sm:rounded-[28px]',
-              'backdrop-blur-xl transition-colors duration-500',
-              'bg-[#F7F5EF]/95 border-stone-300/90 text-[#18181B] shadow-2xl',
-              'dark:bg-[#0E0E12]/95 dark:border-white/15 dark:text-[#FAFAFA] dark:shadow-black/80',
-            ].join(' ')}
+            initial={{ y: '100%' }}
+            animate={{ y: 0 }}
+            exit={{ y: '100%' }}
+            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+            className="relative z-10 flex max-h-[90dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-xl border border-black/15 bg-white text-zinc-950 shadow-2xl dark:border-white/15 dark:bg-[#09090B] dark:text-white sm:rounded-xl"
           >
-            {/* Ручка свайпа для мобильного вида */}
-            <div className="flex justify-center pt-2.5 pb-1 sm:hidden">
-              <div className="h-1.5 w-11 rounded-full bg-stone-400/50 dark:bg-white/20" />
-            </div>
-
-            {/* Шапка шторки */}
-            <div className="flex items-center justify-between gap-3 border-b border-stone-200/90 px-4 py-3 sm:px-6 sm:py-4 dark:border-white/10">
-              <div className="flex items-center gap-2.5">
+            {/* Шапка */}
+            <div className="flex items-center justify-between gap-3 border-b border-black/10 px-4 py-3 dark:border-white/10 sm:px-5">
+              <div className="flex items-center gap-2">
                 {step !== 'barber' && step !== 'pass' && (
                   <button
                     type="button"
@@ -373,21 +330,21 @@ export function BookingSheet({
                       setStep(step === 'details' ? 'datetime' : 'barber')
                     }
                     aria-label="Назад"
-                    className="flex h-10 w-10 items-center justify-center rounded-xl border border-stone-300/80 bg-white/80 text-zinc-700 hover:text-black dark:border-white/10 dark:bg-white/[0.06] dark:text-zinc-200"
+                    className="flex h-8 w-8 items-center justify-center rounded-md border border-black/15 text-zinc-700 hover:bg-black/5 dark:border-white/15 dark:text-zinc-200 dark:hover:bg-white/10"
                   >
                     <ArrowLeft className="h-4 w-4" />
                   </button>
                 )}
                 <div>
-                  <h2 className="font-display text-xl font-bold uppercase tracking-[0.06em]">
-                    {step === 'barber' && 'Выбор мастера'}
+                  <h2 className="font-display text-lg font-bold uppercase tracking-[0.06em] leading-none">
+                    {step === 'barber' && 'Услуги и мастер'}
                     {step === 'datetime' && 'Дата и время'}
-                    {step === 'details' && 'Ваши контакты'}
-                    {step === 'pass' && 'Ваш пропуск'}
+                    {step === 'details' && 'Контакты'}
+                    {step === 'pass' && 'Запись'}
                   </h2>
                   {step !== 'pass' && (
-                    <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                      Шаг {stepIndex} из 3 · БЕРКУТ, Люблинская 102А
+                    <p className="mt-1 text-[11px] text-zinc-500 dark:text-zinc-400">
+                      Шаг {stepIndex} из 3
                     </p>
                   )}
                 </div>
@@ -398,87 +355,78 @@ export function BookingSheet({
                 onClick={() => {
                   if (!submitting) onClose();
                 }}
-                aria-label="Закрыть окно записи"
-                className="flex h-10 w-10 items-center justify-center rounded-xl border border-stone-300/80 bg-white/80 text-zinc-600 hover:text-zinc-950 dark:border-white/10 dark:bg-white/[0.06] dark:text-zinc-300 dark:hover:text-white"
+                aria-label="Закрыть"
+                className="flex h-8 w-8 items-center justify-center rounded-md border border-black/15 text-zinc-600 hover:text-zinc-950 dark:border-white/15 dark:text-zinc-300 dark:hover:text-white"
               >
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4" />
               </button>
             </div>
 
-            {/* Прогресс-бар (3 шага) */}
+            {/* Тонкий прогресс */}
             {step !== 'pass' && (
-              <div className="grid grid-cols-3 gap-1.5 px-4 pt-3 sm:px-6">
+              <div className="grid grid-cols-3 bg-black/5 dark:bg-white/10">
                 {[1, 2, 3].map((idx) => (
                   <div
                     key={idx}
                     className={[
-                      'h-1.5 rounded-full transition-colors duration-300',
+                      'h-0.5 transition-colors',
                       idx <= stepIndex
-                        ? 'bg-[#A66E28] dark:bg-[#C88A3B]'
-                        : 'bg-stone-300/70 dark:bg-white/10',
+                        ? 'bg-zinc-950 dark:bg-white'
+                        : 'bg-transparent',
                     ].join(' ')}
                   />
                 ))}
               </div>
             )}
 
-            {/* Прокручиваемое содержимое */}
+            {/* Содержимое */}
             <div
               ref={scrollBodyRef}
-              className="subtle-scroll flex-1 overflow-y-auto px-4 py-4 sm:px-6 sm:py-5"
+              className="subtle-scroll flex-1 overflow-y-auto px-4 py-4 sm:px-5"
             >
-              {/* ШАГ 1: МАСТЕР (+ быстрый выбор услуг, если ничего не отмечено) */}
+              {/* ШАГ 1 */}
               {step === 'barber' && (
-                <div className="space-y-6">
-                  {/* Выбранные услуги / быстрый выбор */}
+                <div className="space-y-5">
                   <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <span className="font-semibold text-zinc-950 dark:text-white">
                         {selectedServices.length > 0
-                          ? `Выбранные услуги (${selectedServices.length})`
-                          : 'Выберите минимум одну услугу'}
+                          ? `Услуги (${selectedServices.length})`
+                          : 'Выберите услуги'}
                       </span>
                       {selectedServices.length > 0 && (
-                        <span className="font-mono text-xs font-bold text-[#A66E28] dark:text-[#C88A3B]">
-                          {formatPrice(totalPrice)} · {totalDuration} мин
+                        <span className="font-mono text-zinc-600 dark:text-zinc-300">
+                          {formatPrice(totalPrice)} / {totalDuration} мин
                         </span>
                       )}
                     </div>
 
-                    {selectedServices.length > 0 ? (
-                      <div className="mt-2.5 flex flex-wrap gap-2">
+                    {selectedServices.length > 0 && (
+                      <div className="mt-2 flex flex-wrap gap-1.5">
                         {selectedServices.map((s) => (
                           <button
                             key={s.id}
                             type="button"
                             onClick={() => onToggleService(s.id)}
-                            title="Убрать услугу"
-                            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#A66E28]/45 bg-[#A66E28]/10 px-3 py-1.5 text-xs font-semibold text-[#7D511B] dark:border-[#C88A3B]/45 dark:bg-[#C88A3B]/15 dark:text-[#E8B876]"
+                            className="inline-flex items-center gap-1.5 rounded border border-zinc-950 bg-zinc-950 px-2.5 py-1 text-xs font-medium text-white dark:border-white dark:bg-white dark:text-zinc-950"
                           >
                             <span>{s.name}</span>
-                            <span className="font-mono opacity-80">
-                              {formatPrice(s.price)}
-                            </span>
-                            <X className="h-3.5 w-3.5 opacity-70" />
+                            <X className="h-3 w-3 opacity-75" />
                           </button>
                         ))}
                         <button
                           type="button"
                           onClick={() => setShowAllQuickServices((v) => !v)}
-                          className="inline-flex min-h-[38px] items-center gap-1 rounded-xl border border-dashed border-stone-400/70 px-3 py-1.5 text-xs font-semibold text-zinc-600 hover:border-[#A66E28] hover:text-[#A66E28] dark:border-white/20 dark:text-zinc-300 dark:hover:border-[#C88A3B] dark:hover:text-[#C88A3B]"
+                          className="inline-flex items-center gap-1 rounded border border-dashed border-black/25 px-2.5 py-1 text-xs text-zinc-600 hover:text-zinc-950 dark:border-white/25 dark:text-zinc-300 dark:hover:text-white"
                         >
-                          <Plus className="h-3.5 w-3.5" />
+                          <Plus className="h-3 w-3" />
                           <span>{showAllQuickServices ? 'Скрыть' : 'Добавить'}</span>
                         </button>
                       </div>
-                    ) : (
-                      <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
-                        Отметьте нужную услугу прямо здесь, чтобы перейти к выбору времени:
-                      </p>
                     )}
 
                     {(selectedServices.length === 0 || showAllQuickServices) && (
-                      <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                      <div className="mt-2 divide-y divide-black/10 rounded-md border border-black/10 dark:divide-white/10 dark:border-white/10">
                         {quickServices.map((service) => {
                           const active = selectedServiceIds.includes(service.id);
                           return (
@@ -487,59 +435,56 @@ export function BookingSheet({
                               type="button"
                               onClick={() => onToggleService(service.id)}
                               className={[
-                                'flex min-h-[54px] items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-left text-xs transition-colors touch-manipulation',
+                                'flex w-full items-center justify-between gap-2 px-3 py-2.5 text-left text-xs transition-colors touch-manipulation',
                                 active
-                                  ? 'border-[#A66E28] bg-[#A66E28]/15 dark:border-[#C88A3B] dark:bg-[#C88A3B]/15'
-                                  : 'border-stone-200/90 bg-white/80 hover:border-[#A66E28]/50 dark:border-white/10 dark:bg-white/[0.04] dark:hover:border-[#C88A3B]/50',
+                                  ? 'bg-zinc-950/5 dark:bg-white/10'
+                                  : 'hover:bg-black/5 dark:hover:bg-white/5',
                               ].join(' ')}
                             >
-                              <div className="min-w-0">
-                                <div className="truncate font-semibold text-[#18181B] dark:text-[#FAFAFA]">
-                                  {service.name}
-                                </div>
-                                <div className="mt-0.5 font-mono text-[11px] text-[#A66E28] dark:text-[#C88A3B]">
-                                  {formatPrice(service.price)} · {service.duration} мин
-                                </div>
-                              </div>
-                              <span
-                                className={[
-                                  'flex h-7 w-7 shrink-0 items-center justify-center rounded-lg',
-                                  active
-                                    ? 'bg-[#A66E28] text-white dark:bg-[#C88A3B] dark:text-zinc-950'
-                                    : 'bg-stone-200/70 text-zinc-600 dark:bg-white/10 dark:text-zinc-300',
-                                ].join(' ')}
-                              >
-                                {active ? (
-                                  <Check className="h-4 w-4" />
-                                ) : (
-                                  <Plus className="h-4 w-4" />
-                                )}
+                              <span className="truncate font-medium">
+                                {service.name}
                               </span>
+                              <div className="flex shrink-0 items-center gap-2.5">
+                                <span className="font-mono text-zinc-600 dark:text-zinc-300">
+                                  {formatPrice(service.price)}
+                                </span>
+                                <span
+                                  className={[
+                                    'flex h-5 w-5 items-center justify-center rounded border',
+                                    active
+                                      ? 'border-zinc-950 bg-zinc-950 text-white dark:border-white dark:bg-white dark:text-zinc-950'
+                                      : 'border-black/20 text-zinc-400 dark:border-white/20',
+                                  ].join(' ')}
+                                >
+                                  {active ? (
+                                    <Check className="h-3 w-3" strokeWidth={2.5} />
+                                  ) : (
+                                    <Plus className="h-3 w-3" />
+                                  )}
+                                </span>
+                              </div>
                             </button>
                           );
                         })}
-                        {selectedServices.length === 0 && (
-                          <button
-                            type="button"
-                            onClick={() => setShowAllQuickServices((v) => !v)}
-                            className="sm:col-span-2 min-h-[40px] rounded-xl border border-dashed border-stone-300 text-xs font-semibold text-zinc-600 hover:text-[#A66E28] dark:border-white/15 dark:text-zinc-400 dark:hover:text-[#C88A3B]"
-                          >
-                            {showAllQuickServices
-                              ? 'Свернуть список услуг'
-                              : `Показать все услуги (${SERVICES.length})`}
-                          </button>
-                        )}
+                        <button
+                          type="button"
+                          onClick={() => setShowAllQuickServices((v) => !v)}
+                          className="w-full py-2 text-center text-[11px] font-medium text-zinc-500 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white"
+                        >
+                          {showAllQuickServices
+                            ? 'Свернуть'
+                            : `Показать все (${SERVICES.length})`}
+                        </button>
                       </div>
                     )}
                   </div>
 
-                  {/* Горизонтальный свайп карточек барберов */}
+                  {/* Выбор мастера */}
                   <div>
-                    <div className="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                      Кто вас пострижёт?
+                    <div className="text-xs font-semibold text-zinc-950 dark:text-white">
+                      Мастер
                     </div>
-
-                    <div className="no-scrollbar -mx-4 mt-3 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0">
+                    <div className="mt-2 grid grid-cols-2 gap-2">
                       {ALL_BARBER_CHOICES.map((barber) => {
                         const isSelected = barberId === barber.id;
                         return (
@@ -548,63 +493,44 @@ export function BookingSheet({
                             type="button"
                             onClick={() => setBarberId(barber.id)}
                             className={[
-                              'snap-start relative flex w-[156px] shrink-0 flex-col items-center rounded-2xl border p-3.5 text-center transition-all touch-manipulation active:scale-[0.98]',
+                              'flex items-center gap-2.5 rounded-md border p-2.5 text-left transition-colors touch-manipulation',
                               isSelected
-                                ? 'border-[#A66E28] bg-[#A66E28]/[0.12] ring-1 ring-[#A66E28]/40 dark:border-[#C88A3B] dark:bg-[#C88A3B]/[0.15] dark:ring-[#C88A3B]/40'
-                                : 'border-stone-200/90 bg-white/80 hover:border-[#A66E28]/50 dark:border-white/10 dark:bg-white/[0.04] dark:hover:border-[#C88A3B]/45',
+                                ? 'border-zinc-950 bg-zinc-950 text-white dark:border-white dark:bg-white dark:text-zinc-950'
+                                : 'border-black/15 hover:border-black/40 dark:border-white/15 dark:hover:border-white/40',
                             ].join(' ')}
                           >
-                            {isSelected && (
-                              <span className="absolute right-2.5 top-2.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#A66E28] text-white dark:bg-[#C88A3B] dark:text-zinc-950">
-                                <Check className="h-3 w-3" strokeWidth={3} />
-                              </span>
-                            )}
-
-                            {/* Монограмма / плейсхолдер «Фото мастера» */}
                             {barber.photoUrl ? (
                               <img
                                 src={barber.photoUrl}
                                 alt={barber.name}
-                                className="h-16 w-16 rounded-2xl object-cover ring-1 ring-white/15"
+                                className="h-9 w-9 shrink-0 rounded object-cover grayscale"
                               />
                             ) : (
-                              <div
+                              <span
                                 className={[
-                                  'flex h-16 w-16 items-center justify-center rounded-2xl border font-display text-xl font-bold tracking-wider',
-                                  barber.isAny
-                                    ? 'border-[#A66E28]/40 bg-[#A66E28]/15 text-[#A66E28] dark:border-[#C88A3B]/45 dark:bg-[#C88A3B]/20 dark:text-[#C88A3B]'
-                                    : 'border-dashed border-stone-300 bg-stone-100 text-[#A66E28] dark:border-white/20 dark:bg-white/[0.05] dark:text-[#C88A3B]',
+                                  'flex h-9 w-9 shrink-0 items-center justify-center rounded border font-display text-xs font-bold',
+                                  isSelected
+                                    ? 'border-white/30 bg-white/10 dark:border-black/20 dark:bg-black/10'
+                                    : 'border-black/10 bg-zinc-100 text-zinc-700 dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-200',
                                 ].join(' ')}
                               >
-                                {barber.isAny ? (
-                                  <Scissors className="h-6 w-6" />
-                                ) : (
-                                  barber.initials
-                                )}
+                                {barber.initials}
+                              </span>
+                            )}
+                            <div className="min-w-0">
+                              <div className="truncate text-xs font-semibold">
+                                {barber.name}
                               </div>
-                            )}
-
-                            {!barber.isAny && !barber.photoUrl && (
-                              <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-stone-200/80 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-zinc-600 dark:bg-white/10 dark:text-zinc-400">
-                                <Camera className="h-2.5 w-2.5" />
-                                Фото мастера
-                              </span>
-                            )}
-
-                            {barber.isAny && (
-                              <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-[#A66E28]/15 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#A66E28] dark:bg-[#C88A3B]/20 dark:text-[#E4B068]">
-                                Быстрее
-                              </span>
-                            )}
-
-                            <div className="mt-2 text-sm font-bold text-[#18181B] dark:text-[#FAFAFA]">
-                              {barber.name}
-                            </div>
-                            <div className="mt-0.5 text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
-                              {barber.role}
-                            </div>
-                            <div className="mt-1 line-clamp-2 text-[10px] leading-tight text-zinc-500 dark:text-zinc-400">
-                              {barber.focus}
+                              <div
+                                className={[
+                                  'truncate text-[11px]',
+                                  isSelected
+                                    ? 'text-white/75 dark:text-zinc-950/70'
+                                    : 'text-zinc-500 dark:text-zinc-400',
+                                ].join(' ')}
+                              >
+                                {barber.role}
+                              </div>
                             </div>
                           </button>
                         );
@@ -614,29 +540,27 @@ export function BookingSheet({
                 </div>
               )}
 
-              {/* ШАГ 2: ДАТА (7 ДНЕЙ) И ВРЕМЯ */}
+              {/* ШАГ 2 */}
               {step === 'datetime' && (
-                <div className="space-y-5">
-                  {/* Краткая сводка мастера и длительности */}
-                  <div className="flex items-center justify-between gap-2 rounded-2xl border border-stone-200/90 bg-white/75 px-3.5 py-2.5 text-xs dark:border-white/10 dark:bg-white/[0.04]">
-                    <div className="flex items-center gap-2 font-semibold">
-                      <Scissors className="h-4 w-4 text-[#A66E28] dark:text-[#C88A3B]" />
-                      <span>Мастер: {selectedBarber.name}</span>
-                    </div>
-                    <div className="flex items-center gap-1.5 font-mono text-zinc-600 dark:text-zinc-300">
-                      <Clock className="h-3.5 w-3.5 text-[#A66E28] dark:text-[#C88A3B]" />
-                      <span>{formatDurationRu(totalDuration || 30)}</span>
-                    </div>
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between border-b border-black/10 pb-2.5 text-xs text-zinc-600 dark:border-white/10 dark:text-zinc-400">
+                    <span>
+                      Мастер:{' '}
+                      <strong className="font-semibold text-zinc-950 dark:text-white">
+                        {selectedBarber.name}
+                      </strong>
+                    </span>
+                    <span className="font-mono">
+                      {formatDurationRu(totalDuration || 30)}
+                    </span>
                   </div>
 
-                  {/* Ближайшие 7 дней */}
+                  {/* Дата */}
                   <div>
-                    <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                      <Calendar className="h-3.5 w-3.5" />
-                      <span>Дата (ближайшие 7 дней)</span>
+                    <div className="text-xs font-semibold text-zinc-950 dark:text-white">
+                      Дата
                     </div>
-
-                    <div className="no-scrollbar -mx-4 mt-2.5 flex snap-x snap-mandatory gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
+                    <div className="no-scrollbar -mx-4 mt-2 flex gap-1.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
                       {days.map((day) => {
                         const active = selectedDate === day.iso;
                         return (
@@ -648,30 +572,30 @@ export function BookingSheet({
                               setSelectedTime('');
                             }}
                             className={[
-                              'snap-start flex min-h-[76px] min-w-[74px] shrink-0 flex-col items-center justify-center rounded-2xl border px-2.5 py-2 transition-all touch-manipulation active:scale-95',
+                              'flex h-16 min-w-[64px] shrink-0 flex-col items-center justify-center rounded-md border px-2 transition-colors touch-manipulation',
                               active
-                                ? 'border-[#A66E28] bg-[#A66E28] text-white shadow-bronze-light dark:border-[#C88A3B] dark:bg-[#C88A3B] dark:text-zinc-950 dark:shadow-bronze'
-                                : 'border-stone-200/90 bg-white/80 text-[#18181B] hover:border-[#A66E28]/50 dark:border-white/10 dark:bg-white/[0.04] dark:text-[#FAFAFA] dark:hover:border-[#C88A3B]/45',
+                                ? 'border-zinc-950 bg-zinc-950 text-white dark:border-white dark:bg-white dark:text-zinc-950'
+                                : 'border-black/15 hover:border-black/40 dark:border-white/15 dark:hover:border-white/40',
                             ].join(' ')}
                           >
                             <span
                               className={[
-                                'text-[10px] font-semibold uppercase tracking-wide',
+                                'text-[10px] uppercase',
                                 active
-                                  ? 'text-white/90 dark:text-zinc-950/80'
+                                  ? 'opacity-80'
                                   : 'text-zinc-500 dark:text-zinc-400',
                               ].join(' ')}
                             >
                               {day.relativeLabel ?? day.weekdayShort}
                             </span>
-                            <span className="mt-0.5 font-mono text-xl font-extrabold leading-none">
+                            <span className="font-mono text-base font-bold leading-tight">
                               {day.dayNum}
                             </span>
                             <span
                               className={[
-                                'mt-1 text-[10px] font-medium',
+                                'text-[10px]',
                                 active
-                                  ? 'text-white/90 dark:text-zinc-950/80'
+                                  ? 'opacity-80'
                                   : 'text-zinc-500 dark:text-zinc-400',
                               ].join(' ')}
                             >
@@ -683,93 +607,85 @@ export function BookingSheet({
                     </div>
                   </div>
 
-                  {/* Слоты времени */}
+                  {/* Время */}
                   <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                        Свободное время (МСК)
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-semibold text-zinc-950 dark:text-white">
+                        Время (МСК)
                       </span>
                       <button
                         type="button"
                         onClick={() => void loadSlots()}
                         disabled={loadingSlots}
-                        className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold text-[#A66E28] hover:bg-[#A66E28]/10 disabled:opacity-50 dark:text-[#C88A3B] dark:hover:bg-[#C88A3B]/10"
+                        className="text-[11px] text-zinc-500 underline underline-offset-2 hover:text-zinc-950 disabled:opacity-40 dark:text-zinc-400 dark:hover:text-white"
                       >
-                        <RefreshCw
-                          className={`h-3 w-3 ${loadingSlots ? 'animate-spin' : ''}`}
-                        />
-                        <span>Обновить</span>
+                        Обновить
                       </button>
                     </div>
 
                     {slotsError && (
-                      <div className="mt-2.5 flex items-center gap-2 rounded-xl border border-rose-500/35 bg-rose-500/10 px-3 py-2.5 text-xs text-rose-700 dark:text-rose-300">
-                        <AlertCircle className="h-4 w-4 shrink-0" />
-                        <span>{slotsError}</span>
+                      <div className="mt-2 rounded-md border border-black/30 bg-zinc-100 px-3 py-2 text-xs text-zinc-900 dark:border-white/30 dark:bg-zinc-900 dark:text-zinc-100">
+                        {slotsError}
                       </div>
                     )}
 
                     {loadingSlots ? (
-                      <div className="mt-4 flex min-h-[140px] flex-col items-center justify-center gap-2 rounded-2xl border border-stone-200/80 bg-white/60 text-xs text-zinc-500 dark:border-white/10 dark:bg-white/[0.02] dark:text-zinc-400">
-                        <Loader2 className="h-5 w-5 animate-spin text-[#A66E28] dark:text-[#C88A3B]" />
-                        <span>Проверяем свободные окна…</span>
+                      <div className="mt-3 flex h-28 items-center justify-center gap-2 text-xs text-zinc-500">
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                        <span>Загрузка…</span>
                       </div>
                     ) : (
-                      <div className="mt-3 space-y-4">
-                        {(['morning', 'day', 'evening'] as const).map((period) => {
-                          const slots = groupedSlots[period];
-                          return (
-                            <div key={period}>
-                              <div className="mb-2 text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">
-                                {TIME_PERIOD_LABELS[period]}
-                              </div>
-                              <div className="grid grid-cols-4 gap-2 sm:grid-cols-5">
-                                {slots.map((slot) => {
-                                  const isDisabled =
-                                    slot.booked || slot.pastOrClose !== null;
-                                  const isActive = selectedTime === slot.label;
-
-                                  return (
-                                    <button
-                                      key={slot.label}
-                                      type="button"
-                                      disabled={isDisabled}
-                                      onClick={() => setSelectedTime(slot.label)}
-                                      className={[
-                                        'flex min-h-[48px] flex-col items-center justify-center rounded-xl border px-1 py-1.5 font-mono text-sm font-bold transition-all touch-manipulation',
-                                        isActive
-                                          ? 'border-[#A66E28] bg-[#A66E28] text-white shadow-bronze-light dark:border-[#C88A3B] dark:bg-[#C88A3B] dark:text-zinc-950 dark:shadow-bronze'
-                                          : slot.booked
-                                            ? 'cursor-not-allowed border-rose-500/25 bg-rose-500/[0.06] text-zinc-400 dark:border-rose-400/20 dark:bg-rose-500/[0.08] dark:text-zinc-500'
-                                            : slot.pastOrClose
-                                              ? 'cursor-not-allowed border-stone-200/60 bg-stone-200/40 text-zinc-400 opacity-55 dark:border-white/5 dark:bg-white/[0.02] dark:text-zinc-600'
-                                              : 'border-stone-200/90 bg-white/85 text-[#18181B] hover:border-[#A66E28] active:scale-95 dark:border-white/10 dark:bg-white/[0.05] dark:text-[#FAFAFA] dark:hover:border-[#C88A3B]',
-                                      ].join(' ')}
-                                    >
-                                      <span
-                                        className={[
-                                          'leading-none',
-                                          slot.booked ? 'line-through' : '',
-                                        ].join(' ')}
-                                      >
-                                        {slot.label}
-                                      </span>
-                                      {slot.booked && (
-                                        <span className="mt-1 font-sans text-[9px] font-semibold uppercase tracking-wider text-rose-600 dark:text-rose-400">
-                                          Занято
-                                        </span>
-                                      )}
-                                    </button>
-                                  );
-                                })}
-                              </div>
+                      <div className="mt-2.5 space-y-3">
+                        {(['morning', 'day', 'evening'] as const).map((period) => (
+                          <div key={period}>
+                            <div className="mb-1.5 text-[11px] text-zinc-500 dark:text-zinc-400">
+                              {TIME_PERIOD_LABELS[period]}
                             </div>
-                          );
-                        })}
+                            <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-5">
+                              {groupedSlots[period].map((slot) => {
+                                const isDisabled =
+                                  slot.booked || slot.pastOrClose !== null;
+                                const isActive = selectedTime === slot.label;
+
+                                return (
+                                  <button
+                                    key={slot.label}
+                                    type="button"
+                                    disabled={isDisabled}
+                                    onClick={() => setSelectedTime(slot.label)}
+                                    className={[
+                                      'flex h-11 flex-col items-center justify-center rounded-md border font-mono text-xs font-semibold transition-colors touch-manipulation',
+                                      isActive
+                                        ? 'border-zinc-950 bg-zinc-950 text-white dark:border-white dark:bg-white dark:text-zinc-950'
+                                        : slot.booked
+                                          ? 'cursor-not-allowed border-black/10 bg-zinc-100 text-zinc-400 dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-600'
+                                          : slot.pastOrClose
+                                            ? 'cursor-not-allowed border-black/5 text-zinc-300 dark:border-white/5 dark:text-zinc-700'
+                                            : 'border-black/15 text-zinc-900 hover:border-zinc-950 dark:border-white/15 dark:text-zinc-100 dark:hover:border-white',
+                                    ].join(' ')}
+                                  >
+                                    <span
+                                      className={
+                                        slot.booked ? 'line-through leading-none' : 'leading-none'
+                                      }
+                                    >
+                                      {slot.label}
+                                    </span>
+                                    {slot.booked && (
+                                      <span className="mt-0.5 font-sans text-[8px] font-medium uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+                                        Занято
+                                      </span>
+                                    )}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        ))}
 
                         {freeSlotsCount === 0 && (
-                          <div className="rounded-xl border border-stone-300/80 bg-white/70 p-3.5 text-center text-xs text-zinc-600 dark:border-white/10 dark:bg-white/[0.04] dark:text-zinc-300">
-                            На выбранную дату свободных окон не осталось. Попробуйте выбрать завтрашний день или другого мастера.
+                          <div className="rounded-md border border-black/10 p-3 text-center text-xs text-zinc-500 dark:border-white/10 dark:text-zinc-400">
+                            На эту дату нет свободного времени. Выберите другой день или мастера.
                           </div>
                         )}
                       </div>
@@ -778,7 +694,7 @@ export function BookingSheet({
                 </div>
               )}
 
-              {/* ШАГ 3: КОНТАКТЫ И ПОЖЕЛАНИЯ */}
+              {/* ШАГ 3 */}
               {step === 'details' && (
                 <form
                   id="berkut-booking-form"
@@ -786,40 +702,35 @@ export function BookingSheet({
                   noValidate
                   className="space-y-4"
                 >
-                  {/* Карточка-резюме */}
-                  <div className="rounded-2xl border border-[#A66E28]/35 bg-[#A66E28]/[0.07] p-3.5 text-xs dark:border-[#C88A3B]/35 dark:bg-[#C88A3B]/[0.09]">
-                    <div className="flex flex-wrap items-center justify-between gap-2 font-semibold text-[#18181B] dark:text-[#FAFAFA]">
+                  <div className="rounded-md border border-black/15 bg-zinc-50 p-3 text-xs dark:border-white/15 dark:bg-zinc-900/80">
+                    <div className="flex items-center justify-between gap-2 font-semibold">
                       <span>
-                        {formatIsoDateRu(selectedDate)} в{' '}
-                        <span className="font-mono text-[#A66E28] dark:text-[#C88A3B]">
-                          {selectedTime}
-                        </span>
+                        {formatIsoDateRu(selectedDate)},{' '}
+                        <span className="font-mono">{selectedTime}</span>
                       </span>
-                      <span className="font-mono font-bold text-[#A66E28] dark:text-[#C88A3B]">
-                        {formatPrice(totalPrice)} · {totalDuration} мин
+                      <span className="font-mono">
+                        {formatPrice(totalPrice)} / {totalDuration} мин
                       </span>
                     </div>
-                    <div className="mt-1 text-zinc-600 dark:text-zinc-300">
-                      Мастер: <strong className="font-semibold">{selectedBarber.name}</strong> ·{' '}
+                    <div className="mt-1 text-zinc-600 dark:text-zinc-400">
+                      {selectedBarber.name} —{' '}
                       {selectedServices.map((s) => s.name).join(', ')}
                     </div>
                   </div>
 
-                  {/* Имя */}
                   <div>
                     <label
                       htmlFor="client-name"
-                      className="mb-1.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-300"
+                      className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300"
                     >
-                      <User className="h-3.5 w-3.5 text-[#A66E28] dark:text-[#C88A3B]" />
-                      <span>Ваше имя *</span>
+                      Имя *
                     </label>
                     <input
                       id="client-name"
                       type="text"
                       autoComplete="given-name"
                       maxLength={60}
-                      placeholder="Например, Александр"
+                      placeholder="Александр"
                       value={clientName}
                       onChange={(e) => {
                         setClientName(filterNameInput(e.target.value));
@@ -828,26 +739,23 @@ export function BookingSheet({
                         }
                       }}
                       className={[
-                        'h-[52px] w-full rounded-xl border px-4 text-base outline-none transition-colors',
-                        'bg-white text-[#18181B] placeholder:text-zinc-400',
-                        'dark:bg-zinc-950/90 dark:text-[#FAFAFA] dark:placeholder:text-zinc-500',
+                        'h-11 w-full rounded-md border bg-transparent px-3 text-sm outline-none transition-colors placeholder:text-zinc-400 dark:placeholder:text-zinc-600',
                         formErrors.name
-                          ? 'border-rose-500 focus:border-rose-500'
-                          : 'border-stone-300 focus:border-[#A66E28] dark:border-white/15 dark:focus:border-[#C88A3B]',
+                          ? 'border-zinc-950 ring-1 ring-zinc-950 dark:border-white dark:ring-white'
+                          : 'border-black/20 focus:border-zinc-950 dark:border-white/20 dark:focus:border-white',
                       ].join(' ')}
                     />
                     {formErrors.name && (
-                      <p className="mt-1 text-xs font-medium text-rose-600 dark:text-rose-400">
+                      <p className="mt-1 text-xs font-medium text-zinc-950 underline underline-offset-2 dark:text-white">
                         {formErrors.name}
                       </p>
                     )}
                   </div>
 
-                  {/* Телефон с маской +7 */}
                   <div>
                     <label
                       htmlFor="client-phone"
-                      className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-300"
+                      className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300"
                     >
                       Телефон *
                     </label>
@@ -866,35 +774,26 @@ export function BookingSheet({
                       }}
                       onChange={(e) => handlePhoneChange(e.target.value)}
                       className={[
-                        'h-[52px] w-full rounded-xl border px-4 font-mono text-base outline-none transition-colors',
-                        'bg-white text-[#18181B] placeholder:text-zinc-400',
-                        'dark:bg-zinc-950/90 dark:text-[#FAFAFA] dark:placeholder:text-zinc-500',
+                        'h-11 w-full rounded-md border bg-transparent px-3 font-mono text-sm outline-none transition-colors placeholder:text-zinc-400 dark:placeholder:text-zinc-600',
                         formErrors.phone
-                          ? 'border-rose-500 focus:border-rose-500'
-                          : 'border-stone-300 focus:border-[#A66E28] dark:border-white/15 dark:focus:border-[#C88A3B]',
+                          ? 'border-zinc-950 ring-1 ring-zinc-950 dark:border-white dark:ring-white'
+                          : 'border-black/20 focus:border-zinc-950 dark:border-white/20 dark:focus:border-white',
                       ].join(' ')}
                     />
-                    {formErrors.phone ? (
-                      <p className="mt-1 text-xs font-medium text-rose-600 dark:text-rose-400">
+                    {formErrors.phone && (
+                      <p className="mt-1 text-xs font-medium text-zinc-950 underline underline-offset-2 dark:text-white">
                         {formErrors.phone}
-                      </p>
-                    ) : (
-                      <p className="mt-1 text-[11px] text-zinc-500 dark:text-zinc-400">
-                        Только для связи по вашей записи. Без спама и рассылок.
                       </p>
                     )}
                   </div>
 
-                  {/* Теги пожеланий */}
                   <div>
-                    <div className="mb-2 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-300">
-                      <Sparkles className="h-3.5 w-3.5 text-[#A66E28] dark:text-[#C88A3B]" />
-                      <span>Пожелания к визиту</span>
+                    <div className="mb-1.5 text-xs font-medium text-zinc-700 dark:text-zinc-300">
+                      Пожелания
                     </div>
-                    <div className="flex flex-wrap gap-2">
+                    <div className="flex flex-wrap gap-1.5">
                       {PREFERENCE_OPTIONS.map((pref) => {
                         const active = selectedPrefs.includes(pref.label);
-                        const Icon = PREF_ICONS[pref.id] ?? Sparkles;
                         return (
                           <button
                             key={pref.id}
@@ -902,28 +801,26 @@ export function BookingSheet({
                             aria-pressed={active}
                             onClick={() => togglePreference(pref.label)}
                             className={[
-                              'inline-flex min-h-[44px] items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-all touch-manipulation active:scale-95',
+                              'h-9 rounded-md border px-3 text-xs font-medium transition-colors touch-manipulation',
                               active
-                                ? 'border-[#A66E28] bg-[#A66E28] text-white dark:border-[#C88A3B] dark:bg-[#C88A3B] dark:text-zinc-950'
-                                : 'border-stone-300/90 bg-white/80 text-zinc-700 hover:border-[#A66E28]/60 dark:border-white/15 dark:bg-white/[0.04] dark:text-zinc-200 dark:hover:border-[#C88A3B]/60',
+                                ? 'border-zinc-950 bg-zinc-950 text-white dark:border-white dark:bg-white dark:text-zinc-950'
+                                : 'border-black/15 text-zinc-700 hover:border-black/40 dark:border-white/15 dark:text-zinc-300 dark:hover:border-white/40',
                             ].join(' ')}
                           >
-                            <Icon className="h-3.5 w-3.5" />
-                            <span>{pref.label}</span>
+                            {pref.label}
                           </button>
                         );
                       })}
                     </div>
                   </div>
 
-                  {/* Необязательный комментарий */}
                   <div>
-                    <div className="mb-1.5 flex items-center justify-between text-xs">
+                    <div className="mb-1 flex items-center justify-between text-xs">
                       <label
                         htmlFor="client-comment"
-                        className="font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-300"
+                        className="font-medium text-zinc-700 dark:text-zinc-300"
                       >
-                        Комментарий (необязательно)
+                        Комментарий
                       </label>
                       <span className="font-mono text-[11px] text-zinc-400">
                         {comment.length}/200
@@ -933,23 +830,22 @@ export function BookingSheet({
                       id="client-comment"
                       rows={2}
                       maxLength={200}
-                      placeholder="Например: фейд пониже, оставить длину сверху"
+                      placeholder="Необязательно"
                       value={comment}
                       onChange={(e) => setComment(e.target.value.slice(0, 200))}
-                      className="w-full resize-none rounded-xl border border-stone-300 bg-white px-4 py-3 text-sm text-[#18181B] placeholder:text-zinc-400 outline-none focus:border-[#A66E28] dark:border-white/15 dark:bg-zinc-950/90 dark:text-[#FAFAFA] dark:placeholder:text-zinc-500 dark:focus:border-[#C88A3B]"
+                      className="w-full resize-none rounded-md border border-black/20 bg-transparent px-3 py-2 text-sm outline-none placeholder:text-zinc-400 focus:border-zinc-950 dark:border-white/20 dark:placeholder:text-zinc-600 dark:focus:border-white"
                     />
                   </div>
 
                   {formErrors.submit && (
-                    <div className="flex items-start gap-2 rounded-xl border border-rose-500/35 bg-rose-500/10 p-3 text-xs font-medium text-rose-700 dark:text-rose-300">
-                      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-                      <span>{formErrors.submit}</span>
+                    <div className="rounded-md border border-zinc-950 bg-zinc-100 p-2.5 text-xs font-medium text-zinc-950 dark:border-white dark:bg-zinc-900 dark:text-white">
+                      {formErrors.submit}
                     </div>
                   )}
                 </form>
               )}
 
-              {/* ШАГ 4: ЦИФРОВОЙ ПРОПУСК */}
+              {/* ШАГ 4 */}
               {step === 'pass' && completedBooking && (
                 <BookingPass
                   booking={completedBooking}
@@ -959,29 +855,24 @@ export function BookingSheet({
               )}
             </div>
 
-            {/* Нижняя закреплённая кнопка продолжения (для шагов 1–3) */}
+            {/* Нижняя кнопка */}
             {step !== 'pass' && (
-              <div className="border-t border-stone-200/90 bg-[#F7F5EF]/95 px-4 py-3 pb-[max(0.85rem,env(safe-area-inset-bottom))] sm:px-6 sm:py-4 dark:border-white/10 dark:bg-[#0E0E12]/95">
+              <div className="border-t border-black/10 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] dark:border-white/10 sm:px-5">
                 {step === 'barber' && (
                   <button
                     type="button"
                     disabled={selectedServices.length === 0}
                     onClick={() => setStep('datetime')}
                     className={[
-                      'inline-flex min-h-[54px] w-full items-center justify-center gap-2 rounded-2xl px-5 text-sm font-bold transition-all touch-manipulation active:scale-[0.98]',
+                      'inline-flex h-11 w-full items-center justify-center rounded-md px-4 text-xs font-semibold transition-colors touch-manipulation',
                       selectedServices.length > 0
-                        ? 'bg-[#A66E28] text-white hover:bg-[#8E5D20] shadow-bronze-light dark:bg-[#C88A3B] dark:text-zinc-950 dark:hover:bg-[#D89D4E] dark:shadow-bronze'
-                        : 'cursor-not-allowed bg-stone-300 text-zinc-500 dark:bg-white/10 dark:text-zinc-500',
+                        ? 'bg-zinc-950 text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200'
+                        : 'cursor-not-allowed bg-zinc-200 text-zinc-400 dark:bg-zinc-900 dark:text-zinc-600',
                     ].join(' ')}
                   >
-                    <span>
-                      {selectedServices.length > 0
-                        ? `Выбрать дату и время · ${formatPrice(totalPrice)}`
-                        : 'Выберите услугу для продолжения'}
-                    </span>
-                    {selectedServices.length > 0 && (
-                      <ArrowRight className="h-4 w-4" strokeWidth={2.5} />
-                    )}
+                    {selectedServices.length > 0
+                      ? `Выбрать время — ${formatPrice(totalPrice)}`
+                      : 'Выберите хотя бы одну услугу'}
                   </button>
                 )}
 
@@ -991,20 +882,15 @@ export function BookingSheet({
                     disabled={!selectedTime}
                     onClick={() => setStep('details')}
                     className={[
-                      'inline-flex min-h-[54px] w-full items-center justify-center gap-2 rounded-2xl px-5 text-sm font-bold transition-all touch-manipulation active:scale-[0.98]',
+                      'inline-flex h-11 w-full items-center justify-center rounded-md px-4 text-xs font-semibold transition-colors touch-manipulation',
                       selectedTime
-                        ? 'bg-[#A66E28] text-white hover:bg-[#8E5D20] shadow-bronze-light dark:bg-[#C88A3B] dark:text-zinc-950 dark:hover:bg-[#D89D4E] dark:shadow-bronze'
-                        : 'cursor-not-allowed bg-stone-300 text-zinc-500 dark:bg-white/10 dark:text-zinc-500',
+                        ? 'bg-zinc-950 text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200'
+                        : 'cursor-not-allowed bg-zinc-200 text-zinc-400 dark:bg-zinc-900 dark:text-zinc-600',
                     ].join(' ')}
                   >
-                    <span>
-                      {selectedTime
-                        ? `Далее · ${formatIsoDateRu(selectedDate)}, ${selectedTime}`
-                        : 'Выберите свободное время'}
-                    </span>
-                    {selectedTime && (
-                      <ArrowRight className="h-4 w-4" strokeWidth={2.5} />
-                    )}
+                    {selectedTime
+                      ? `Далее — ${formatIsoDateRu(selectedDate)}, ${selectedTime}`
+                      : 'Выберите время'}
                   </button>
                 )}
 
@@ -1013,22 +899,15 @@ export function BookingSheet({
                     type="submit"
                     form="berkut-booking-form"
                     disabled={submitting}
-                    className={[
-                      'inline-flex min-h-[54px] w-full items-center justify-center gap-2 rounded-2xl px-5 text-sm font-bold transition-all touch-manipulation active:scale-[0.98]',
-                      'bg-[#A66E28] text-white hover:bg-[#8E5D20] shadow-bronze-light disabled:opacity-65',
-                      'dark:bg-[#C88A3B] dark:text-zinc-950 dark:hover:bg-[#D89D4E] dark:shadow-bronze',
-                    ].join(' ')}
+                    className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-md bg-zinc-950 px-4 text-xs font-semibold text-white hover:bg-zinc-800 disabled:opacity-60 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200 transition-colors touch-manipulation"
                   >
                     {submitting ? (
                       <>
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                        <span>Оформляем запись…</span>
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        <span>Сохранение…</span>
                       </>
                     ) : (
-                      <>
-                        <Check className="h-4 w-4" strokeWidth={2.8} />
-                        <span>Подтвердить запись · {formatPrice(totalPrice)}</span>
-                      </>
+                      <span>Подтвердить запись — {formatPrice(totalPrice)}</span>
                     )}
                   </button>
                 )}

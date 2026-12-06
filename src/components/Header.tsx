@@ -1,4 +1,3 @@
-import { AnimatePresence, motion } from 'framer-motion';
 import { Moon, Sun } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { BARBERSHOP_INFO } from '../data/barbershop';
@@ -13,62 +12,52 @@ export function Header({ onOpenBooking, selectedCount }: HeaderProps) {
   const { isDark, toggleTheme } = useTheme();
 
   return (
-    <header className="sticky top-0 z-30 w-full px-3 pt-3 sm:px-6 sm:pt-4">
-      <div
-        className={[
-          'mx-auto flex max-w-5xl items-center justify-between gap-3 rounded-2xl border px-3 py-2 sm:px-4',
-          'backdrop-blur-md transition-colors duration-500',
-          'bg-white/80 border-stone-200/80 text-[#18181B] shadow-sm shadow-stone-900/5',
-          'dark:bg-zinc-950/75 dark:border-white/10 dark:text-[#FAFAFA] dark:shadow-black/30',
-        ].join(' ')}
-      >
-        {/* Логотип + название */}
+    <header className="sticky top-0 z-30 w-full border-b border-black/10 bg-white/85 backdrop-blur-md transition-colors duration-300 dark:border-white/10 dark:bg-[#09090B]/85">
+      <div className="mx-auto flex h-14 max-w-4xl items-center justify-between gap-4 px-4 sm:px-6">
         <a
           href="#top"
-          className="flex min-h-[44px] items-center gap-2.5 rounded-xl pr-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C88A3B]"
+          className="flex items-center gap-2.5 focus:outline-none focus-visible:underline"
         >
           <BrandLogo size="sm" />
-          <div className="leading-tight">
-            <div className="font-display text-lg font-bold tracking-[0.14em] uppercase">
-              {BARBERSHOP_INFO.brandName}
-            </div>
-            <div className="text-[11px] font-medium tracking-wide text-zinc-500 dark:text-zinc-400">
-              Люблинская, 102А
-            </div>
-          </div>
+          <span className="font-display text-base font-bold uppercase tracking-[0.16em] text-zinc-950 dark:text-white">
+            {BARBERSHOP_INFO.brandName}
+          </span>
         </a>
 
-        {/* Десктоп-навигация */}
         <nav
-          aria-label="Навигация по сайту"
-          className="hidden md:flex items-center gap-1 text-sm font-medium"
+          aria-label="Навигация"
+          className="hidden md:flex items-center gap-6 text-[13px] font-medium text-zinc-600 dark:text-zinc-400"
         >
-          {[
-            { href: '#services', label: 'Услуги' },
-            { href: '#barbers', label: 'Мастера' },
-            { href: '#contacts', label: 'Контакты' },
-          ].map((item) => (
-            <a
-              key={item.href}
-              href={item.href}
-              className="rounded-xl px-3.5 py-2 text-zinc-600 hover:text-[#18181B] hover:bg-stone-200/50 dark:text-zinc-300 dark:hover:text-[#FAFAFA] dark:hover:bg-white/5 transition-colors duration-200"
-            >
-              {item.label}
-            </a>
-          ))}
+          <a
+            href="#services"
+            className="hover:text-zinc-950 dark:hover:text-white transition-colors"
+          >
+            Услуги
+          </a>
+          <a
+            href="#barbers"
+            className="hover:text-zinc-950 dark:hover:text-white transition-colors"
+          >
+            Мастера
+          </a>
+          <a
+            href="#contacts"
+            className="hover:text-zinc-950 dark:hover:text-white transition-colors"
+          >
+            Контакты
+          </a>
         </nav>
 
-        {/* Правая часть: кнопка записи на десктопе + переключатель темы */}
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={onOpenBooking}
-            className="hidden md:inline-flex h-11 items-center gap-2 rounded-xl px-4 text-sm font-semibold text-white bg-[#A66E28] hover:bg-[#8E5D20] dark:bg-[#C88A3B] dark:hover:bg-[#D69B4D] dark:text-zinc-950 transition-colors duration-200 shadow-bronze-light dark:shadow-bronze"
+            className="hidden md:inline-flex h-9 items-center gap-1.5 rounded-md bg-zinc-950 px-3.5 text-[13px] font-semibold text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200 transition-colors"
           >
             <span>Записаться</span>
             {selectedCount > 0 && (
-              <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-black/20 dark:bg-black/25 px-1.5 font-mono text-[11px] font-bold">
-                {selectedCount}
+              <span className="font-mono text-[11px] opacity-75">
+                ({selectedCount})
               </span>
             )}
           </button>
@@ -76,40 +65,15 @@ export function Header({ onOpenBooking, selectedCount }: HeaderProps) {
           <button
             type="button"
             onClick={toggleTheme}
-            aria-label={isDark ? 'Включить светлую тему' : 'Включить тёмную тему'}
+            aria-label={isDark ? 'Светлая тема' : 'Тёмная тема'}
             title={isDark ? 'Светлая тема' : 'Тёмная тема'}
-            className={[
-              'relative flex h-12 w-12 items-center justify-center rounded-xl border',
-              'transition-colors duration-500 touch-manipulation active:scale-95',
-              'bg-stone-100/80 border-stone-300/70 text-[#A66E28] hover:bg-stone-200/70',
-              'dark:bg-white/[0.06] dark:border-white/10 dark:text-[#C88A3B] dark:hover:bg-white/[0.12]',
-            ].join(' ')}
+            className="flex h-9 w-9 items-center justify-center rounded-md border border-black/15 text-zinc-800 hover:bg-black/5 dark:border-white/15 dark:text-zinc-200 dark:hover:bg-white/10 transition-colors touch-manipulation"
           >
-            <AnimatePresence mode="wait" initial={false}>
-              {isDark ? (
-                <motion.span
-                  key="sun"
-                  initial={{ rotate: -65, scale: 0.6, opacity: 0 }}
-                  animate={{ rotate: 0, scale: 1, opacity: 1 }}
-                  exit={{ rotate: 65, scale: 0.6, opacity: 0 }}
-                  transition={{ duration: 0.22 }}
-                  className="flex items-center justify-center"
-                >
-                  <Sun className="h-5 w-5" strokeWidth={2} />
-                </motion.span>
-              ) : (
-                <motion.span
-                  key="moon"
-                  initial={{ rotate: 65, scale: 0.6, opacity: 0 }}
-                  animate={{ rotate: 0, scale: 1, opacity: 1 }}
-                  exit={{ rotate: -65, scale: 0.6, opacity: 0 }}
-                  transition={{ duration: 0.22 }}
-                  className="flex items-center justify-center"
-                >
-                  <Moon className="h-5 w-5" strokeWidth={2} />
-                </motion.span>
-              )}
-            </AnimatePresence>
+            {isDark ? (
+              <Sun className="h-4 w-4" strokeWidth={1.75} />
+            ) : (
+              <Moon className="h-4 w-4" strokeWidth={1.75} />
+            )}
           </button>
         </div>
       </div>

@@ -1,28 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import type { Session } from '@supabase/supabase-js';
-import {
-  AlertCircle,
-  ArrowDownUp,
-  Check,
-  Clock,
-  Eye,
-  EyeOff,
-  Loader2,
-  Lock,
-  LogOut,
-  MessageCircle,
-  Phone,
-  Radio,
-  RefreshCw,
-  Scissors,
-  Search,
-  Send,
-  ShieldAlert,
-  Sparkles,
-  Trash2,
-  X,
-} from 'lucide-react';
+import { Eye, EyeOff, Loader2, X } from 'lucide-react';
 import { BOOKING_STATUS_META, formatPrice } from '../data/barbershop';
 import {
   deleteBookingAdmin,
@@ -74,9 +53,9 @@ function saveLockoutState(state: LockoutState): void {
 
 function buildClientMessage(booking: BookingRecord): string {
   return encodeURIComponent(
-    `Здравствуйте, ${booking.client_name}! Барбершоп «БЕРКУТ» (Люблинская ул., 102А). Подтверждаем вашу запись на ${formatIsoDateRu(
+    `Здравствуйте, ${booking.client_name}! Барбершоп «БЕРКУТ» (Люблинская ул., 102А). Подтверждаем запись на ${formatIsoDateRu(
       booking.booking_date
-    )} в ${booking.booking_time} к мастеру ${booking.barber_name}. Код пропуска: ${
+    )} в ${booking.booking_time}, мастер ${booking.barber_name}. Код: ${
       booking.booking_code
     }.`
   );
@@ -94,18 +73,15 @@ export function AdminSheet({ isOpen, onClose }: AdminSheetProps) {
   const [authChecking, setAuthChecking] = useState(isSupabaseConfigured);
   const [localPreviewUnlocked, setLocalPreviewUnlocked] = useState(false);
 
-  // Поля формы входа (только через Supabase Auth — без хардкод-паролей!)
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loginLoading, setLoginLoading] = useState(false);
   const [loginError, setLoginError] = useState<string | null>(null);
 
-  // Защита от перебора (brute-force cooldown)
   const [lockout, setLockout] = useState<LockoutState>(() => readLockoutState());
   const [cooldownLeft, setCooldownLeft] = useState(0);
 
-  // Данные админ-панели
   const [bookings, setBookings] = useState<BookingRecord[]>([]);
   const [loadingList, setLoadingList] = useState(false);
   const [listError, setListError] = useState<string | null>(null);
@@ -119,7 +95,6 @@ export function AdminSheet({ isOpen, onClose }: AdminSheetProps) {
     ? Boolean(session)
     : localPreviewUnlocked;
 
-  // Синхронизация сессии Supabase Auth
   useEffect(() => {
     if (!isSupabaseConfigured || !supabase) {
       setAuthChecking(false);
@@ -143,7 +118,6 @@ export function AdminSheet({ isOpen, onClose }: AdminSheetProps) {
     };
   }, []);
 
-  // Таймер обратного отсчёта блокировки после неудачных попыток входа
   useEffect(() => {
     const updateRemaining = () => {
       const diff = Math.ceil((lockout.lockedUntil - Date.now()) / 1000);
@@ -155,7 +129,6 @@ export function AdminSheet({ isOpen, onClose }: AdminSheetProps) {
     return () => window.clearInterval(interval);
   }, [lockout]);
 
-  // Блокировка скролла body + Escape
   useEffect(() => {
     if (!isOpen) return;
     const prev = document.body.style.overflow;
@@ -185,7 +158,6 @@ export function AdminSheet({ isOpen, onClose }: AdminSheetProps) {
     }
   }, []);
 
-  // Загрузка записей + подписка на Realtime при открытой авторизованной панели
   useEffect(() => {
     if (!isOpen || !isAuthorized) return;
     void loadBookings();
@@ -197,7 +169,6 @@ export function AdminSheet({ isOpen, onClose }: AdminSheetProps) {
 
   const registerFailedAttempt = () => {
     const nextAttempts = lockout.attempts + 1;
-    // После 2+ неудачных попыток включаем нарастающую паузу 5 -> 10 -> 20 -> 30 сек
     let lockedUntil = 0;
     if (nextAttempts >= 2) {
       const stepIdx = Math.min(
@@ -224,7 +195,7 @@ export function AdminSheet({ isOpen, onClose }: AdminSheetProps) {
 
     const trimmedEmail = email.trim();
     if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
-      setLoginError('Введите корректный адрес электронной почты.');
+      setLoginError('Введите корректный email.');
       return;
     }
     if (password.length < 6) {
@@ -244,9 +215,9 @@ export function AdminSheet({ isOpen, onClose }: AdminSheetProps) {
       if (error) {
         registerFailedAttempt();
         if (error.message.toLowerCase().includes('rate limit')) {
-          setLoginError('Слишком много попыток входа. Подождите немного и повторите.');
+          setLoginError('Слишком много попыток. Подождите немного.');
         } else if (error.message.toLowerCase().includes('email not confirmed')) {
-          setLoginError('Email администратора не подтверждён в Supabase Auth.');
+          setLoginError('Email не подтверждён в Supabase Auth.');
         } else {
           setLoginError('Неверный email или пароль.');
         }
@@ -257,7 +228,7 @@ export function AdminSheet({ isOpen, onClose }: AdminSheetProps) {
       setPassword('');
     } catch {
       registerFailedAttempt();
-      setLoginError('Ошибка сети при обращении к Supabase Auth.');
+      setLoginError('Ошибка сети.');
     } finally {
       setLoginLoading(false);
     }
@@ -348,7 +319,7 @@ export function AdminSheet({ isOpen, onClose }: AdminSheetProps) {
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="Вход для персонала и панель управления записями БЕРКУТ"
+          aria-label="Вход для персонала"
           className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4"
         >
           <motion.div
@@ -356,55 +327,33 @@ export function AdminSheet({ isOpen, onClose }: AdminSheetProps) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
             onClick={onClose}
-            className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+            className="absolute inset-0 bg-black/65 backdrop-blur-sm"
           />
 
           <motion.div
             key="admin-panel"
-            initial={{ y: '100%', opacity: 0.92 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: '100%', opacity: 0.9 }}
-            transition={{ type: 'spring', damping: 32, stiffness: 320 }}
+            initial={{ y: '100%' }}
+            animate={{ y: 0 }}
+            exit={{ y: '100%' }}
+            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
             className={[
-              'relative z-10 flex max-h-[94dvh] w-full flex-col overflow-hidden rounded-t-[28px] border sm:rounded-[28px]',
-              isAuthorized ? 'max-w-3xl' : 'max-w-md',
-              'backdrop-blur-xl transition-colors duration-500',
-              'bg-[#F7F5EF]/95 border-stone-300/90 text-[#18181B] shadow-2xl',
-              'dark:bg-[#0D0D11]/95 dark:border-white/15 dark:text-[#FAFAFA] dark:shadow-black/85',
+              'relative z-10 flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-xl border border-black/15 bg-white text-zinc-950 shadow-2xl dark:border-white/15 dark:bg-[#09090B] dark:text-white sm:rounded-xl',
+              isAuthorized ? 'max-w-3xl' : 'max-w-sm',
             ].join(' ')}
           >
-            {/* Ручка свайпа */}
-            <div className="flex justify-center pt-2.5 pb-1 sm:hidden">
-              <div className="h-1.5 w-11 rounded-full bg-stone-400/50 dark:bg-white/20" />
-            </div>
-
             {/* Шапка */}
-            <div className="flex items-center justify-between gap-3 border-b border-stone-200/90 px-4 py-3.5 sm:px-6 dark:border-white/10">
+            <div className="flex items-center justify-between gap-3 border-b border-black/10 px-4 py-3 dark:border-white/10 sm:px-5">
               <div className="min-w-0">
-                <div className="flex items-start gap-2">
-                  <Lock className="mt-1 h-4 w-4 shrink-0 text-[#A66E28] dark:text-[#C88A3B]" />
-                  <h2 className="font-display text-base font-bold uppercase leading-tight tracking-[0.04em] sm:text-xl">
-                    {isAuthorized
-                      ? 'Панель управления записями БЕРКУТ'
-                      : 'Вход для персонала'}
-                  </h2>
-                </div>
+                <h2 className="font-display text-lg font-bold uppercase leading-tight tracking-[0.06em]">
+                  {isAuthorized ? 'Записи БЕРКУТ' : 'Вход для персонала'}
+                </h2>
                 {isAuthorized && (
-                  <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[11px] text-zinc-500 dark:text-zinc-400">
-                    {isSupabaseConfigured ? (
-                      <>
-                        <span className="inline-flex items-center gap-1 font-semibold text-emerald-600 dark:text-emerald-400">
-                          <Radio className="h-3 w-3 animate-pulse" />
-                          Realtime live
-                        </span>
-                        <span>· {session?.user.email}</span>
-                      </>
-                    ) : (
-                      <span className="font-semibold text-[#A66E28] dark:text-[#C88A3B]">
-                        Локальный предпросмотр (localStorage) · подключите .env для Supabase Auth
-                      </span>
-                    )}
+                  <div className="mt-0.5 text-[11px] text-zinc-500 dark:text-zinc-400">
+                    {isSupabaseConfigured
+                      ? `Realtime / ${session?.user.email ?? ''}`
+                      : 'Демо-режим (localStorage)'}
                   </div>
                 )}
               </div>
@@ -414,88 +363,65 @@ export function AdminSheet({ isOpen, onClose }: AdminSheetProps) {
                   <button
                     type="button"
                     onClick={() => void handleSignOut()}
-                    title="Выйти из панели"
-                    className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-stone-300/80 bg-white/80 px-3 text-xs font-semibold text-zinc-700 hover:border-rose-500/60 hover:text-rose-600 dark:border-white/10 dark:bg-white/[0.06] dark:text-zinc-200 dark:hover:text-rose-400"
+                    className="inline-flex h-8 items-center rounded-md border border-black/15 px-2.5 text-xs font-medium text-zinc-700 hover:bg-black/5 dark:border-white/15 dark:text-zinc-200 dark:hover:bg-white/10"
                   >
-                    <LogOut className="h-4 w-4" />
-                    <span className="hidden sm:inline">Выйти</span>
+                    Выйти
                   </button>
                 )}
                 <button
                   type="button"
                   onClick={onClose}
-                  aria-label="Закрыть панель"
-                  className="flex h-10 w-10 items-center justify-center rounded-xl border border-stone-300/80 bg-white/80 text-zinc-600 hover:text-black dark:border-white/10 dark:bg-white/[0.06] dark:text-zinc-300 dark:hover:text-white"
+                  aria-label="Закрыть"
+                  className="flex h-8 w-8 items-center justify-center rounded-md border border-black/15 text-zinc-600 hover:text-zinc-950 dark:border-white/15 dark:text-zinc-300 dark:hover:text-white"
                 >
-                  <X className="h-5 w-5" />
+                  <X className="h-4 w-4" />
                 </button>
               </div>
             </div>
 
-            {/* Контент */}
-            <div className="subtle-scroll flex-1 overflow-y-auto px-4 py-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-6">
+            {/* Тело */}
+            <div className="subtle-scroll flex-1 overflow-y-auto px-4 py-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-5">
               {authChecking ? (
-                <div className="flex min-h-[180px] items-center justify-center gap-2 text-sm text-zinc-500">
-                  <Loader2 className="h-5 w-5 animate-spin text-[#A66E28] dark:text-[#C88A3B]" />
+                <div className="flex h-36 items-center justify-center gap-2 text-xs text-zinc-500">
+                  <Loader2 className="h-4 w-4 animate-spin" />
                   <span>Проверка сессии…</span>
                 </div>
               ) : !isAuthorized ? (
-                /* ФОРМА АВТОРИЗАЦИИ (только Supabase Auth) */
                 <div className="space-y-4">
                   {!isSupabaseConfigured ? (
-                    <div className="space-y-4">
-                      <div className="rounded-2xl border border-[#A66E28]/40 bg-[#A66E28]/10 p-4 text-xs leading-relaxed text-[#6E4514] dark:border-[#C88A3B]/40 dark:bg-[#C88A3B]/10 dark:text-[#E8BA7A]">
-                        <div className="flex items-center gap-2 font-bold text-sm">
-                          <ShieldAlert className="h-4 w-4 shrink-0" />
-                          <span>Supabase ещё не подключён</span>
+                    <div className="space-y-3">
+                      <div className="rounded-md border border-black/15 bg-zinc-50 p-3.5 text-xs leading-relaxed text-zinc-700 dark:border-white/15 dark:bg-zinc-900 dark:text-zinc-300">
+                        <div className="font-semibold text-zinc-950 dark:text-white">
+                          Supabase не подключён
                         </div>
-                        <p className="mt-2">
-                          Для реального входа по Email и паролю создайте файл{' '}
-                          <code className="rounded bg-black/10 px-1 py-0.5 font-mono dark:bg-white/10">
-                            .env
-                          </code>{' '}
-                          на основе{' '}
-                          <code className="rounded bg-black/10 px-1 py-0.5 font-mono dark:bg-white/10">
-                            .env.example
-                          </code>
-                          , примените{' '}
-                          <code className="rounded bg-black/10 px-1 py-0.5 font-mono dark:bg-white/10">
-                            supabase/schema.sql
-                          </code>{' '}
-                          и заведите администратора в{' '}
-                          <strong>Supabase Authentication → Users</strong>.
-                        </p>
-                        <p className="mt-2 opacity-90">
-                          Зашитых паролей в коде нет — когда ключи Supabase заданы,
-                          доступ открывается строго через{' '}
-                          <code className="font-mono">signInWithPassword</code>.
+                        <p className="mt-1.5">
+                          Добавьте <code className="font-mono">VITE_SUPABASE_URL</code> и{' '}
+                          <code className="font-mono">VITE_SUPABASE_ANON_KEY</code>, примените{' '}
+                          <code className="font-mono">supabase/schema.sql</code> и создайте
+                          аккаунт администратора в Supabase Auth.
                         </p>
                       </div>
 
                       <button
                         type="button"
                         onClick={() => setLocalPreviewUnlocked(true)}
-                        className="inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-[#A66E28] px-4 text-sm font-bold text-white shadow-bronze-light hover:bg-[#8E5D20] dark:bg-[#C88A3B] dark:text-zinc-950 dark:shadow-bronze dark:hover:bg-[#D89D4E]"
+                        className="inline-flex h-11 w-full items-center justify-center rounded-md bg-zinc-950 px-4 text-xs font-semibold text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200 transition-colors"
                       >
-                        <span>Открыть локальный предпросмотр записей</span>
+                        Открыть локальные записи
                       </button>
                     </div>
                   ) : (
                     <form
                       onSubmit={(e) => void handleSignIn(e)}
                       noValidate
-                      className="space-y-4"
+                      className="space-y-3.5"
                     >
-                      <p className="text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
-                        Авторизация выполняется через защищённый аккаунт Supabase Auth.
-                      </p>
-
                       <div>
                         <label
                           htmlFor="admin-email"
-                          className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-300"
+                          className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300"
                         >
-                          Email администратора
+                          Email
                         </label>
                         <input
                           id="admin-email"
@@ -507,14 +433,14 @@ export function AdminSheet({ isOpen, onClose }: AdminSheetProps) {
                             setLoginError(null);
                           }}
                           placeholder="admin@berkut.ru"
-                          className="h-[52px] w-full rounded-xl border border-stone-300 bg-white px-4 text-base text-[#18181B] outline-none focus:border-[#A66E28] dark:border-white/15 dark:bg-zinc-950 dark:text-[#FAFAFA] dark:focus:border-[#C88A3B]"
+                          className="h-11 w-full rounded-md border border-black/20 bg-transparent px-3 text-sm outline-none focus:border-zinc-950 dark:border-white/20 dark:focus:border-white"
                         />
                       </div>
 
                       <div>
                         <label
                           htmlFor="admin-password"
-                          className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-300"
+                          className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300"
                         >
                           Пароль
                         </label>
@@ -529,15 +455,13 @@ export function AdminSheet({ isOpen, onClose }: AdminSheetProps) {
                               setLoginError(null);
                             }}
                             placeholder="••••••••"
-                            className="h-[52px] w-full rounded-xl border border-stone-300 bg-white pl-4 pr-12 text-base text-[#18181B] outline-none focus:border-[#A66E28] dark:border-white/15 dark:bg-zinc-950 dark:text-[#FAFAFA] dark:focus:border-[#C88A3B]"
+                            className="h-11 w-full rounded-md border border-black/20 bg-transparent pl-3 pr-10 text-sm outline-none focus:border-zinc-950 dark:border-white/20 dark:focus:border-white"
                           />
                           <button
                             type="button"
                             onClick={() => setShowPassword((v) => !v)}
-                            aria-label={
-                              showPassword ? 'Скрыть пароль' : 'Показать пароль'
-                            }
-                            className="absolute right-2 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200"
+                            aria-label={showPassword ? 'Скрыть' : 'Показать'}
+                            className="absolute right-1.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center text-zinc-500 hover:text-zinc-950 dark:hover:text-white"
                           >
                             {showPassword ? (
                               <EyeOff className="h-4 w-4" />
@@ -549,78 +473,67 @@ export function AdminSheet({ isOpen, onClose }: AdminSheetProps) {
                       </div>
 
                       {loginError && (
-                        <div className="flex items-start gap-2 rounded-xl border border-rose-500/35 bg-rose-500/10 p-3 text-xs font-medium text-rose-700 dark:text-rose-300">
-                          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-                          <span>{loginError}</span>
+                        <div className="rounded-md border border-zinc-950 bg-zinc-100 px-3 py-2 text-xs font-medium dark:border-white dark:bg-zinc-900">
+                          {loginError}
                         </div>
                       )}
 
                       {cooldownLeft > 0 && (
-                        <div className="flex items-center gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-xs font-medium text-amber-800 dark:text-amber-300">
-                          <Clock className="h-4 w-4 shrink-0" />
-                          <span>
-                            Защита от перебора: повторная попытка через{' '}
-                            <strong className="font-mono">{cooldownLeft} сек</strong>
-                          </span>
+                        <div className="text-xs text-zinc-500 dark:text-zinc-400">
+                          Повторная попытка через{' '}
+                          <span className="font-mono font-semibold">{cooldownLeft} сек</span>
                         </div>
                       )}
 
                       <button
                         type="submit"
                         disabled={loginLoading || cooldownLeft > 0}
-                        className="inline-flex min-h-[54px] w-full items-center justify-center gap-2 rounded-2xl bg-[#A66E28] px-5 text-sm font-bold text-white shadow-bronze-light hover:bg-[#8E5D20] disabled:cursor-not-allowed disabled:opacity-55 dark:bg-[#C88A3B] dark:text-zinc-950 dark:shadow-bronze dark:hover:bg-[#D89D4E]"
+                        className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-md bg-zinc-950 px-4 text-xs font-semibold text-white hover:bg-zinc-800 disabled:opacity-50 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200 transition-colors"
                       >
                         {loginLoading ? (
-                          <>
-                            <Loader2 className="h-4 w-4 animate-spin" />
-                            <span>Входим…</span>
-                          </>
+                          <Loader2 className="h-4 w-4 animate-spin" />
                         ) : cooldownLeft > 0 ? (
-                          <span>Подождите {cooldownLeft} сек</span>
+                          `Подождите ${cooldownLeft} сек`
                         ) : (
-                          <>
-                            <Lock className="h-4 w-4" />
-                            <span>Войти в панель</span>
-                          </>
+                          'Войти'
                         )}
                       </button>
                     </form>
                   )}
                 </div>
               ) : (
-                /* АВТОРИЗОВАННАЯ ПАНЕЛЬ УПРАВЛЕНИЯ ЗАПИСЯМИ */
                 <div className="space-y-4">
-                  {/* Быстрые показатели */}
-                  <div className="grid grid-cols-3 gap-2.5">
-                    <div className="rounded-2xl border border-stone-200/90 bg-white/80 p-3 dark:border-white/10 dark:bg-white/[0.04]">
-                      <div className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
+                  {/* Показатели */}
+                  <div className="grid grid-cols-3 divide-x divide-black/10 rounded-md border border-black/10 dark:divide-white/10 dark:border-white/10">
+                    <div className="p-3">
+                      <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
                         Сегодня
                       </div>
-                      <div className="mt-1 font-mono text-xl font-extrabold">
+                      <div className="mt-0.5 font-mono text-lg font-bold">
                         {stats.todayCount}
                       </div>
                     </div>
-                    <div className="rounded-2xl border border-stone-200/90 bg-white/80 p-3 dark:border-white/10 dark:bg-white/[0.04]">
-                      <div className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
+                    <div className="p-3">
+                      <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
                         Новых
                       </div>
-                      <div className="mt-1 font-mono text-xl font-extrabold text-[#A66E28] dark:text-[#C88A3B]">
+                      <div className="mt-0.5 font-mono text-lg font-bold">
                         {stats.newCount}
                       </div>
                     </div>
-                    <div className="rounded-2xl border border-stone-200/90 bg-white/80 p-3 dark:border-white/10 dark:bg-white/[0.04]">
-                      <div className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
+                    <div className="p-3">
+                      <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
                         План дня
                       </div>
-                      <div className="mt-1 truncate font-mono text-lg font-extrabold sm:text-xl">
+                      <div className="mt-0.5 truncate font-mono text-base font-bold sm:text-lg">
                         {formatPrice(stats.todayRevenue)}
                       </div>
                     </div>
                   </div>
 
-                  {/* Фильтры, сортировка, обновление */}
+                  {/* Фильтры */}
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex gap-1.5 rounded-xl border border-stone-200/90 bg-white/75 p-1 dark:border-white/10 dark:bg-white/[0.04]">
+                    <div className="flex gap-1 rounded-md border border-black/15 p-0.5 dark:border-white/15">
                       {(
                         [
                           { id: 'today', label: 'Сегодня' },
@@ -633,10 +546,10 @@ export function AdminSheet({ isOpen, onClose }: AdminSheetProps) {
                           type="button"
                           onClick={() => setFilter(tab.id)}
                           className={[
-                            'min-h-[38px] rounded-lg px-3 text-xs font-semibold transition-colors',
+                            'h-8 rounded px-2.5 text-xs font-medium transition-colors',
                             filter === tab.id
-                              ? 'bg-[#A66E28] text-white dark:bg-[#C88A3B] dark:text-zinc-950'
-                              : 'text-zinc-600 hover:text-black dark:text-zinc-300 dark:hover:text-white',
+                              ? 'bg-zinc-950 text-white dark:bg-white dark:text-zinc-950'
+                              : 'text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white',
                           ].join(' ')}
                         >
                           {tab.label}
@@ -648,60 +561,50 @@ export function AdminSheet({ isOpen, onClose }: AdminSheetProps) {
                       <button
                         type="button"
                         onClick={() => setSortAsc((v) => !v)}
-                        title="Изменить порядок сортировки по времени"
-                        className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-stone-200/90 bg-white/80 px-3 text-xs font-semibold text-zinc-700 dark:border-white/10 dark:bg-white/[0.04] dark:text-zinc-200"
+                        className="h-9 rounded-md border border-black/15 px-2.5 text-xs font-medium text-zinc-700 hover:bg-black/5 dark:border-white/15 dark:text-zinc-300 dark:hover:bg-white/10"
                       >
-                        <ArrowDownUp className="h-3.5 w-3.5 text-[#A66E28] dark:text-[#C88A3B]" />
-                        <span>{sortAsc ? 'Сначала ранние' : 'Сначала поздние'}</span>
+                        {sortAsc ? 'Сначала ранние' : 'Сначала поздние'}
                       </button>
-
                       <button
                         type="button"
                         onClick={() => void loadBookings()}
                         disabled={loadingList}
-                        aria-label="Обновить записи"
-                        className="flex h-10 w-10 items-center justify-center rounded-xl border border-stone-200/90 bg-white/80 text-zinc-700 disabled:opacity-50 dark:border-white/10 dark:bg-white/[0.04] dark:text-zinc-200"
+                        className="h-9 rounded-md border border-black/15 px-2.5 text-xs font-medium text-zinc-700 hover:bg-black/5 disabled:opacity-40 dark:border-white/15 dark:text-zinc-300 dark:hover:bg-white/10"
                       >
-                        <RefreshCw
-                          className={`h-4 w-4 ${loadingList ? 'animate-spin' : ''}`}
-                        />
+                        Обновить
                       </button>
                     </div>
                   </div>
 
                   {/* Поиск */}
-                  <div className="relative">
-                    <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
-                    <input
-                      type="search"
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder="Поиск по имени, телефону, мастеру или коду BRK…"
-                      className="h-11 w-full rounded-xl border border-stone-200/90 bg-white/90 pl-10 pr-4 text-sm text-[#18181B] placeholder:text-zinc-400 outline-none focus:border-[#A66E28] dark:border-white/10 dark:bg-zinc-950/80 dark:text-[#FAFAFA] dark:placeholder:text-zinc-500 dark:focus:border-[#C88A3B]"
-                    />
-                  </div>
+                  <input
+                    type="search"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Поиск по имени, телефону, мастеру или коду"
+                    className="h-10 w-full rounded-md border border-black/15 bg-transparent px-3 text-sm outline-none placeholder:text-zinc-400 focus:border-zinc-950 dark:border-white/15 dark:placeholder:text-zinc-600 dark:focus:border-white"
+                  />
 
                   {listError && (
-                    <div className="flex items-center gap-2 rounded-xl border border-rose-500/35 bg-rose-500/10 p-3 text-xs text-rose-700 dark:text-rose-300">
-                      <AlertCircle className="h-4 w-4 shrink-0" />
-                      <span>{listError}</span>
+                    <div className="rounded-md border border-zinc-950 bg-zinc-100 p-2.5 text-xs dark:border-white dark:bg-zinc-900">
+                      {listError}
                     </div>
                   )}
 
-                  {/* Список карточек записей */}
+                  {/* Список */}
                   {loadingList && bookings.length === 0 ? (
-                    <div className="flex min-h-[160px] flex-col items-center justify-center gap-2 text-xs text-zinc-500">
-                      <Loader2 className="h-5 w-5 animate-spin text-[#A66E28] dark:text-[#C88A3B]" />
-                      <span>Загружаем записи…</span>
+                    <div className="flex h-28 items-center justify-center gap-2 text-xs text-zinc-500">
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      <span>Загрузка…</span>
                     </div>
                   ) : filteredBookings.length === 0 ? (
-                    <div className="rounded-2xl border border-dashed border-stone-300 bg-white/50 p-8 text-center text-sm text-zinc-500 dark:border-white/15 dark:bg-white/[0.02] dark:text-zinc-400">
+                    <div className="rounded-md border border-dashed border-black/15 p-6 text-center text-xs text-zinc-500 dark:border-white/15 dark:text-zinc-400">
                       {bookings.length === 0
-                        ? 'Записей пока нет. Как только клиент оформит бронь на сайте, она сразу появится здесь.'
+                        ? 'Записей пока нет.'
                         : 'По выбранному фильтру записей нет.'}
                     </div>
                   ) : (
-                    <div className="space-y-3">
+                    <div className="divide-y divide-black/10 rounded-md border border-black/15 dark:divide-white/10 dark:border-white/15">
                       {filteredBookings.map((row) => {
                         const statusMeta = BOOKING_STATUS_META[row.status];
                         const phoneDigits = row.client_phone.replace(/\D/g, '');
@@ -710,120 +613,80 @@ export function AdminSheet({ isOpen, onClose }: AdminSheetProps) {
                         const isConfirmingDelete = confirmDeleteId === row.id;
 
                         return (
-                          <article
-                            key={row.id}
-                            className="rounded-2xl border border-stone-200/90 bg-white/85 p-4 transition-colors dark:border-white/10 dark:bg-zinc-950/75"
-                          >
-                            {/* Верхняя строка: дата/время + статус */}
+                          <article key={row.id} className="space-y-2.5 p-3.5 text-xs">
                             <div className="flex flex-wrap items-center justify-between gap-2">
-                              <div className="flex flex-wrap items-center gap-2">
-                                <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#A66E28]/15 px-2.5 py-1 font-mono text-xs font-extrabold text-[#A66E28] dark:bg-[#C88A3B]/20 dark:text-[#E6B26D]">
-                                  <Clock className="h-3.5 w-3.5" />
-                                  {formatIsoDateRu(row.booking_date)} · {row.booking_time}
+                              <div className="flex items-center gap-2 font-mono">
+                                <span className="font-semibold text-zinc-950 dark:text-white">
+                                  {formatIsoDateRu(row.booking_date)}, {row.booking_time}
                                 </span>
-                                <span className="font-mono text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">
+                                <span className="text-[11px] text-zinc-400">
                                   {row.booking_code}
                                 </span>
                               </div>
-
                               <span
                                 className={[
-                                  'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-bold',
+                                  'rounded border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider',
                                   statusMeta.badgeClass,
                                 ].join(' ')}
                               >
-                                <span
-                                  className={`h-1.5 w-1.5 rounded-full ${statusMeta.dot}`}
-                                />
                                 {statusMeta.label}
                               </span>
                             </div>
 
-                            {/* Клиент + сумма */}
-                            <div className="mt-3 flex flex-wrap items-start justify-between gap-3">
+                            <div className="flex flex-wrap items-baseline justify-between gap-2">
                               <div>
-                                <h3 className="text-base font-bold text-[#18181B] dark:text-[#FAFAFA]">
+                                <div className="text-sm font-semibold text-zinc-950 dark:text-white">
                                   {row.client_name}
-                                </h3>
-                                <div className="mt-1 flex flex-wrap items-center gap-2">
+                                </div>
+                                <div className="mt-1 flex flex-wrap gap-2 text-[11px]">
                                   <a
                                     href={`tel:${row.client_phone}`}
-                                    className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-stone-200/90 bg-stone-100/80 px-2.5 font-mono text-xs font-semibold text-[#18181B] hover:border-[#A66E28] dark:border-white/10 dark:bg-white/[0.06] dark:text-[#FAFAFA] dark:hover:border-[#C88A3B]"
+                                    className="font-mono font-medium underline underline-offset-2"
                                   >
-                                    <Phone className="h-3.5 w-3.5 text-[#A66E28] dark:text-[#C88A3B]" />
                                     {displayPhone(row.client_phone)}
                                   </a>
-
                                   <a
                                     href={`https://wa.me/${phoneDigits}?text=${encodedMsg}`}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-500/20 dark:text-emerald-300"
+                                    className="text-zinc-600 hover:underline dark:text-zinc-400"
                                   >
-                                    <MessageCircle className="h-3.5 w-3.5" />
                                     WhatsApp
                                   </a>
-
                                   <a
                                     href={`https://t.me/+${phoneDigits}`}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-sky-500/30 bg-sky-500/10 px-2.5 text-xs font-semibold text-sky-700 hover:bg-sky-500/20 dark:text-sky-300"
+                                    className="text-zinc-600 hover:underline dark:text-zinc-400"
                                   >
-                                    <Send className="h-3.5 w-3.5" />
                                     Telegram
                                   </a>
                                 </div>
                               </div>
 
-                              <div className="flex w-full items-baseline justify-between border-t border-stone-200/70 pt-2 sm:block sm:w-auto sm:border-0 sm:pt-0 sm:text-right dark:border-white/10">
-                                <div className="font-mono text-lg font-extrabold text-[#A66E28] dark:text-[#C88A3B]">
+                              <div className="text-right font-mono">
+                                <div className="text-sm font-bold">
                                   {formatPrice(row.total_price)}
                                 </div>
-                                <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                                <div className="font-sans text-[11px] text-zinc-500 dark:text-zinc-400">
                                   {formatDurationRu(row.duration_minutes)}
                                 </div>
                               </div>
                             </div>
 
-                            {/* Мастер и услуги */}
-                            <div className="mt-3 rounded-xl border border-stone-200/70 bg-stone-100/50 p-3 text-xs dark:border-white/10 dark:bg-white/[0.03]">
-                              <div className="flex items-center gap-1.5 font-semibold text-zinc-800 dark:text-zinc-100">
-                                <Scissors className="h-3.5 w-3.5 text-[#A66E28] dark:text-[#C88A3B]" />
-                                <span>Мастер: {row.barber_name}</span>
-                              </div>
-                              <div className="mt-1.5 flex flex-wrap gap-1.5">
-                                {row.services.map((s) => (
-                                  <span
-                                    key={s.id}
-                                    className="rounded-md bg-white px-2 py-0.5 text-[11px] font-medium text-zinc-700 ring-1 ring-stone-200 dark:bg-white/[0.06] dark:text-zinc-200 dark:ring-white/10"
-                                  >
-                                    {s.name} · {formatPrice(s.price)}
-                                  </span>
-                                ))}
-                              </div>
-
+                            <div className="text-zinc-600 dark:text-zinc-400">
+                              <span className="font-medium text-zinc-900 dark:text-zinc-200">
+                                {row.barber_name}:
+                              </span>{' '}
+                              {row.services.map((s) => s.name).join(', ')}
                               {row.preferences.length > 0 && (
-                                <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px] text-zinc-600 dark:text-zinc-300">
-                                  <Sparkles className="h-3 w-3 text-[#A66E28] dark:text-[#C88A3B]" />
-                                  {row.preferences.map((p) => (
-                                    <span key={p} className="font-medium">
-                                      • {p}
-                                    </span>
-                                  ))}
-                                </div>
+                                <span> ({row.preferences.join(', ')})</span>
                               )}
-
-                              {row.comment && (
-                                <div className="mt-1.5 text-[11px] italic text-zinc-600 dark:text-zinc-400">
-                                  «{row.comment}»
-                                </div>
-                              )}
+                              {row.comment && <span> — «{row.comment}»</span>}
                             </div>
 
-                            {/* Управление статусами + удаление с подтверждением */}
-                            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 pt-1">
-                              <div className="flex flex-wrap gap-1.5">
+                            <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                              <div className="flex flex-wrap gap-1">
                                 {ALL_STATUSES.map((st) => {
                                   const active = row.status === st;
                                   return (
@@ -835,13 +698,12 @@ export function AdminSheet({ isOpen, onClose }: AdminSheetProps) {
                                         void handleStatusChange(row.id, st)
                                       }
                                       className={[
-                                        'inline-flex min-h-[38px] items-center gap-1 rounded-lg border px-2.5 text-[11px] font-semibold transition-colors disabled:cursor-default',
+                                        'h-7 rounded border px-2 text-[11px] font-medium transition-colors',
                                         active
-                                          ? 'border-[#A66E28] bg-[#A66E28] text-white dark:border-[#C88A3B] dark:bg-[#C88A3B] dark:text-zinc-950'
-                                          : 'border-stone-300/80 bg-white text-zinc-700 hover:border-[#A66E28] dark:border-white/15 dark:bg-white/[0.04] dark:text-zinc-200 dark:hover:border-[#C88A3B]',
+                                          ? 'border-zinc-950 bg-zinc-950 text-white dark:border-white dark:bg-white dark:text-zinc-950'
+                                          : 'border-black/15 text-zinc-600 hover:border-zinc-950 hover:text-zinc-950 dark:border-white/15 dark:text-zinc-400 dark:hover:border-white dark:hover:text-white',
                                       ].join(' ')}
                                     >
-                                      {active && <Check className="h-3 w-3" />}
                                       {BOOKING_STATUS_META[st].label}
                                     </button>
                                   );
@@ -854,18 +716,14 @@ export function AdminSheet({ isOpen, onClose }: AdminSheetProps) {
                                     type="button"
                                     disabled={isBusy}
                                     onClick={() => void handleDelete(row.id)}
-                                    className="inline-flex min-h-[38px] items-center gap-1 rounded-lg bg-rose-600 px-3 text-[11px] font-bold text-white hover:bg-rose-700"
+                                    className="h-7 rounded bg-zinc-950 px-2.5 text-[11px] font-semibold text-white dark:bg-white dark:text-zinc-950"
                                   >
-                                    {isBusy ? (
-                                      <Loader2 className="h-3 w-3 animate-spin" />
-                                    ) : (
-                                      'Удалить точно'
-                                    )}
+                                    {isBusy ? '…' : 'Подтвердить'}
                                   </button>
                                   <button
                                     type="button"
                                     onClick={() => setConfirmDeleteId(null)}
-                                    className="inline-flex min-h-[38px] items-center rounded-lg border border-stone-300 px-2.5 text-[11px] font-semibold text-zinc-600 dark:border-white/15 dark:text-zinc-300"
+                                    className="h-7 rounded border border-black/15 px-2 text-[11px] text-zinc-600 dark:border-white/15 dark:text-zinc-400"
                                   >
                                     Отмена
                                   </button>
@@ -875,11 +733,9 @@ export function AdminSheet({ isOpen, onClose }: AdminSheetProps) {
                                   type="button"
                                   disabled={isBusy}
                                   onClick={() => setConfirmDeleteId(row.id)}
-                                  aria-label="Удалить запись"
-                                  className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-rose-500/25 px-2.5 text-[11px] font-semibold text-rose-600 hover:bg-rose-500/10 dark:text-rose-400"
+                                  className="text-[11px] text-zinc-400 hover:text-zinc-950 hover:underline dark:hover:text-white"
                                 >
-                                  <Trash2 className="h-3.5 w-3.5" />
-                                  <span>Удалить</span>
+                                  Удалить
                                 </button>
                               )}
                             </div>

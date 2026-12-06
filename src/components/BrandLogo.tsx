@@ -4,26 +4,16 @@ import { BARBERSHOP_INFO } from '../data/barbershop';
 interface BrandLogoProps {
   size?: 'sm' | 'md' | 'lg' | 'xl';
   className?: string;
-  showRing?: boolean;
 }
 
 const SIZE_CLASSES: Record<NonNullable<BrandLogoProps['size']>, string> = {
-  sm: 'h-9 w-9 rounded-xl',
-  md: 'h-11 w-11 rounded-2xl',
-  lg: 'h-24 w-24 rounded-3xl',
-  xl: 'h-28 w-28 sm:h-32 sm:w-32 rounded-[26px]',
+  sm: 'h-8 w-8 rounded-md',
+  md: 'h-10 w-10 rounded-lg',
+  lg: 'h-16 w-16 rounded-lg',
+  xl: 'h-44 w-44 rounded-lg',
 };
 
-/**
- * Официальный логотип барбершопа «БЕРКУТ» (Люблинская ул., 102А)
- * в контрастном тёмном медальоне с бронзовым кантом, одинаково выразительном
- * и в тёмной (#09090B), и в светлой (#F0EEE6) теме.
- */
-export function BrandLogo({
-  size = 'md',
-  className = '',
-  showRing = true,
-}: BrandLogoProps) {
+export function BrandLogo({ size = 'md', className = '' }: BrandLogoProps) {
   const [src, setSrc] = useState<string>(BARBERSHOP_INFO.logoWebp);
   const [failed, setFailed] = useState(false);
 
@@ -38,10 +28,7 @@ export function BrandLogo({
   return (
     <div
       className={[
-        'relative shrink-0 overflow-hidden bg-[#060608] select-none flex items-center justify-center transition-all duration-500',
-        showRing
-          ? 'ring-1 ring-[#A66E28]/45 dark:ring-[#C88A3B]/45 shadow-md shadow-black/20 dark:shadow-black/60'
-          : '',
+        'relative shrink-0 overflow-hidden bg-black border border-black/15 dark:border-white/15 select-none flex items-center justify-center',
         SIZE_CLASSES[size],
         className,
       ].join(' ')}
@@ -49,13 +36,13 @@ export function BrandLogo({
       {!failed ? (
         <img
           src={src}
-          alt="Логотип барбершопа БЕРКУТ"
+          alt="Логотип БЕРКУТ"
           onError={handleError}
           draggable={false}
-          className="h-full w-full object-cover scale-[1.03]"
+          className="h-full w-full object-cover scale-[1.03] grayscale contrast-110"
         />
       ) : (
-        <span className="font-display font-bold tracking-wider text-[#C88A3B] text-lg">
+        <span className="font-display font-bold tracking-wider text-white text-base">
           Б
         </span>
       )}

@@ -61,8 +61,7 @@ function BarbershopAppContent() {
   }, []);
 
   return (
-    <div className="relative min-h-[100dvh] text-[#18181B] dark:text-[#FAFAFA] transition-colors duration-500">
-      {/* Зарезервированный слой fixed inset-0 -z-10 под ваш будущий живой фон */}
+    <div className="relative min-h-[100dvh] text-zinc-950 dark:text-white transition-colors duration-300">
       <LiveBackgroundSlot />
 
       <Header

@@ -58,13 +58,13 @@ const noise = (x: number, y: number, t: number): number => {
 
 export const VerticalBarsNoise = ({
   backgroundColor = '#09090B',
-  lineColor = '#1C1917',
-  barColor = '#C88A3B',
+  lineColor = '#FFFFFF',
+  barColor = '#FFFFFF',
   lineWidth = 1,
   animationSpeed = 0.0003,
-  minBarAlpha = 0.25,
-  maxBarAlpha = 0.35,
-  lineAlpha = 0.55,
+  minBarAlpha = 0.14,
+  maxBarAlpha = 0.28,
+  lineAlpha = 0.07,
 }: VerticalBarsNoiseProps) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const timeRef = useRef<number>(0);
