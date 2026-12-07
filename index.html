@@ -26,17 +26,78 @@
     <link rel="canonical" href="https://barberberkut.github.io/" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/favicon.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
+    <link rel="preload" href="/berkut-logo.webp" as="image" type="image/webp" />
+    <style>
+      /* Статичная заставка: видна сразу, пока грузится JS-бандл.
+         React заменит её на реальное приложение после монтирования. */
+      .boot {
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        background: #0a0a0b;
+        color: #f4f4f5;
+      }
+      html.light .boot {
+        background: #f4f1ea;
+        color: #18181b;
+      }
+      .boot__logo {
+        width: 56px;
+        height: 56px;
+        border-radius: 12px;
+        object-fit: cover;
+        opacity: 0.92;
+      }
+      .boot__title {
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-size: 18px;
+        font-weight: 600;
+        letter-spacing: 0.22em;
+        text-indent: 0.22em;
+      }
+      .boot__line {
+        width: 52px;
+        height: 1px;
+        background: #c88a3b;
+      }
+      html.light .boot__line {
+        background: #b5792e;
+      }
+      .boot__caption {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 10px;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        opacity: 0.45;
+      }
+      .boot--noscript {
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-size: 14px;
+        text-align: center;
+        padding: 0 24px;
+      }
+    </style>
     <title>БЕРКУТ — Барбершоп в Марьино</title>
     <script src="/theme-init.js"></script>
   </head>
   <body class="antialiased selection:bg-[#C88A3B] selection:text-[#0A0A0B]">
-    <div id="root"></div>
+    <div id="root">
+      <div class="boot" role="status" aria-live="polite">
+        <img class="boot__logo" src="/berkut-logo.webp" width="56" height="56" alt="" />
+        <div class="boot__title">БЕРКУТ</div>
+        <div class="boot__line"></div>
+        <div class="boot__caption">Загрузка…</div>
+      </div>
+    </div>
+    <noscript>
+      <div class="boot boot--noscript">
+        Для работы сайта и онлайн-записи нужен JavaScript. Включите его или запишитесь по
+        телефону +7 (996) 678-66-82.
+      </div>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

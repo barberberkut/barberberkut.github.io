@@ -1,7 +1,6 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
 import { MotionConfig } from 'framer-motion';
 import { BarbersSection } from './components/BarbersSection';
-import { BookingSheet } from './components/BookingSheet';
 import { ContactsSection } from './components/ContactsSection';
 import { FloatingBottomDock } from './components/FloatingBottomDock';
 import { Footer } from './components/Footer';
@@ -14,6 +13,9 @@ import { ThemeProvider, useTheme } from './context/ThemeContext';
 import { SERVICES } from './data/barbershop';
 
 const AdminPage = lazy(() => import('./components/AdminPage'));
+const BookingSheet = lazy(() =>
+  import('./components/BookingSheet').then((m) => ({ default: m.BookingSheet }))
+);
 
 function isAdminRoute(pathname: string): boolean {
   return /^\/admin\/?$/i.test(pathname);
@@ -26,6 +28,25 @@ function BarbershopAppContent() {
   );
   const [selectedServiceIds, setSelectedServiceIds] = useState<string[]>([]);
   const [bookingOpen, setBookingOpen] = useState(false);
+  const [sheetMounted, setSheetMounted] = useState(false);
+
+  // Подтягиваем шторку записи (и Supabase) в фоне уже после первого кадра,
+  // чтобы тяжёлый чанк не тормозил первую отрисовку сайта.
+  useEffect(() => {
+    const prefetch = () => {
+      void import('./components/BookingSheet');
+    };
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (w.requestIdleCallback) {
+      const id = w.requestIdleCallback(prefetch, { timeout: 2500 });
+      return () => w.cancelIdleCallback?.(id);
+    }
+    const id = window.setTimeout(prefetch, 1200);
+    return () => window.clearTimeout(id);
+  }, []);
 
   useEffect(() => {
     const onPopState = () => {
@@ -57,6 +78,7 @@ function BarbershopAppContent() {
   }, []);
 
   const openBooking = useCallback(() => {
+    setSheetMounted(true);
     setBookingOpen(true);
   }, []);
 
@@ -64,6 +86,7 @@ function BarbershopAppContent() {
     setSelectedServiceIds((prev) =>
       prev.includes(serviceId) ? prev : [...prev, serviceId]
     );
+    setSheetMounted(true);
     setBookingOpen(true);
   }, []);
 
@@ -142,13 +165,17 @@ function BarbershopAppContent() {
               hidden={bookingOpen}
             />
 
-            <BookingSheet
-              isOpen={bookingOpen}
-              onClose={() => setBookingOpen(false)}
-              selectedServiceIds={selectedServiceIds}
-              onToggleService={toggleService}
-              onBookingCompleted={handleBookingCompleted}
-            />
+            {sheetMounted && (
+              <Suspense fallback={null}>
+                <BookingSheet
+                  isOpen={bookingOpen}
+                  onClose={() => setBookingOpen(false)}
+                  selectedServiceIds={selectedServiceIds}
+                  onToggleService={toggleService}
+                  onBookingCompleted={handleBookingCompleted}
+                />
+              </Suspense>
+            )}
           </>
         )}
       </div>
