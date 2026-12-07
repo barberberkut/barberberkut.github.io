@@ -7,6 +7,34 @@ const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 export interface SavedBookingPass {
   booking: BookingRecord;
   storageMode: 'supabase' | 'local';
+  waConfirmOpened?: boolean;
+}
+
+export function markLastBookingWaConfirmed(bookingCode: string): void {
+  try {
+    const raw = window.localStorage.getItem(LAST_BOOKING_PASS_KEY);
+    if (!raw) return;
+    const parsed = JSON.parse(raw) as Partial<SavedBookingPass> | null;
+    if (!parsed?.booking || parsed.booking.booking_code !== bookingCode) return;
+    parsed.waConfirmOpened = true;
+    window.localStorage.setItem(LAST_BOOKING_PASS_KEY, JSON.stringify(parsed));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export function isLastBookingWaConfirmed(bookingCode: string): boolean {
+  try {
+    const raw = window.localStorage.getItem(LAST_BOOKING_PASS_KEY);
+    if (!raw) return false;
+    const parsed = JSON.parse(raw) as Partial<SavedBookingPass> | null;
+    return (
+      parsed?.booking?.booking_code === bookingCode &&
+      parsed.waConfirmOpened === true
+    );
+  } catch {
+    return false;
+  }
 }
 
 export function saveLastBookingPass(
@@ -50,6 +78,7 @@ export function readLastBookingPass(): SavedBookingPass | null {
     return {
       booking: b as BookingRecord,
       storageMode: parsed?.storageMode === 'local' ? 'local' : 'supabase',
+      waConfirmOpened: parsed?.waConfirmOpened === true,
     };
   } catch {
     return null;

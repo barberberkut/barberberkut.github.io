@@ -1,7 +1,13 @@
+import { useState } from 'react';
 import { motion } from 'framer-motion';
+import { ArrowUpRight } from 'lucide-react';
 import { BARBERSHOP_INFO, formatPrice } from '../data/barbershop';
 import { downloadBookingIcs } from '../lib/calendar';
 import { formatDurationRu, formatIsoDateRu } from '../lib/date';
+import {
+  isLastBookingWaConfirmed,
+  markLastBookingWaConfirmed,
+} from '../lib/lastPass';
 import { displayPhone } from '../lib/validation';
 import type { BookingRecord } from '../types';
 import { CornerGlow } from './ui/CornerGlow';
@@ -25,15 +31,30 @@ export function BookingPass({
   onForgetPass,
   onClose,
 }: BookingPassProps) {
-  const manageMessage = `Здравствуйте! Запись ${booking.booking_code} (${formatIsoDateRu(
-    booking.booking_date
-  )}, ${booking.booking_time}, ${booking.client_name}). Хочу перенести или отменить визит.`;
+  const [confirmOpened, setConfirmOpened] = useState<boolean>(() =>
+    isLastBookingWaConfirmed(booking.booking_code)
+  );
+
+  const dateRu = formatIsoDateRu(booking.booking_date);
+  const servicesLabel = booking.services.map((s) => s.name).join(', ');
+
+  const confirmMessage = `Здравствуйте! Подтверждаю запись ${booking.booking_code} на ${dateRu} в ${booking.booking_time} (${servicesLabel}). Имя: ${booking.client_name}.`;
+  const whatsappConfirmHref = `${BARBERSHOP_INFO.links.whatsapp}?text=${encodeURIComponent(
+    confirmMessage
+  )}`;
+
+  const manageMessage = `Здравствуйте! Запись ${booking.booking_code} (${dateRu}, ${booking.booking_time}, ${booking.client_name}). Хочу перенести или отменить визит.`;
   const telegramManageHref = `${BARBERSHOP_INFO.links.telegram}?text=${encodeURIComponent(
     manageMessage
   )}`;
   const whatsappManageHref = `${BARBERSHOP_INFO.links.whatsapp}?text=${encodeURIComponent(
     manageMessage
   )}`;
+
+  const handleConfirmClick = () => {
+    markLastBookingWaConfirmed(booking.booking_code);
+    setConfirmOpened(true);
+  };
 
   return (
     <div className="space-y-3.5">
@@ -59,10 +80,16 @@ export function BookingPass({
         </span>
         <div>
           <div className="font-semibold text-[#18181B] dark:text-[#F4F4F5]">
-            {isSavedView ? 'Ваш сохранённый талон' : 'Запись оформлена'}
+            {confirmOpened
+              ? isSavedView
+                ? 'Ваш сохранённый талон'
+                : 'Запись оформлена'
+              : 'Заявка создана — подтвердите номер'}
           </div>
           <div className="mt-0.5 text-[#57534E] dark:text-[#A1A1AA]">
-            Назовите имя или код на входе.
+            {confirmOpened
+              ? 'Назовите имя или код на входе.'
+              : 'Отправьте готовое сообщение в WhatsApp, чтобы закрепить время.'}
           </div>
         </div>
       </div>
@@ -157,10 +184,32 @@ export function BookingPass({
         </div>
       </motion.div>
 
+      {/* Подтверждение номера в 1 клик через WhatsApp */}
+      {!confirmOpened && (
+        <div className="space-y-1.5">
+          <a
+            href={whatsappConfirmHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={handleConfirmClick}
+            className="btn-primary inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-xl px-4 text-xs touch-manipulation"
+          >
+            <span>Подтвердить запись в WhatsApp</span>
+            <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={2.2} />
+          </a>
+          <p className="text-center text-[11px] leading-snug text-[#78716C] dark:text-[#76767F]">
+            Нет WhatsApp — позвоните нам, или мы перезвоним.
+          </p>
+        </div>
+      )}
+
       <button
         type="button"
         onClick={() => downloadBookingIcs(booking)}
-        className="btn-primary inline-flex h-11 w-full items-center justify-center rounded-xl px-4 text-xs touch-manipulation"
+        className={[
+          'inline-flex h-11 w-full items-center justify-center rounded-xl px-4 text-xs touch-manipulation',
+          confirmOpened ? 'btn-primary' : 'btn-secondary',
+        ].join(' ')}
       >
         Добавить в календарь (.ics)
       </button>
