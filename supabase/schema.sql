@@ -111,7 +111,7 @@ create table if not exists public.bookings (
     check (client_phone ~ '^\+7[3489][0-9]{9}$'),
 
   barber_id text not null
-    check (barber_id in ('any', 'kemran', 'khusen', 'shukhrat')),
+    check (barber_id in ('any', 'kemran')),
   barber_name text not null
     check (char_length(trim(barber_name)) between 2 and 60),
 
@@ -219,8 +219,6 @@ begin
   new.barber_name := case new.barber_id
     when 'any' then 'Любой мастер'
     when 'kemran' then 'Кемран'
-    when 'khusen' then 'Хусен'
-    when 'shukhrat' then 'Шухрат'
     else null
   end;
   if new.barber_name is null then
@@ -333,7 +331,7 @@ declare
   new_end   integer;
   conflict_exists boolean;
   peak_load integer;
-  salon_capacity constant integer := 3;
+  salon_capacity constant integer := 1;
 begin
   if new.status not in ('new', 'confirmed') then
     return new;
@@ -435,7 +433,7 @@ create policy "anon_insert_booking"
   to anon
   with check (
     status = 'new'
-    and barber_id in ('any', 'kemran', 'khusen', 'shukhrat')
+    and barber_id in ('any', 'kemran')
     and char_length(trim(client_name)) between 2 and 60
     and client_phone ~ '^\+7[3489][0-9]{9}$'
     and total_price between 100 and 100000

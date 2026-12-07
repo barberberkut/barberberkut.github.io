@@ -7,7 +7,7 @@ import { BrandLogo } from './BrandLogo';
 const NAV_ITEMS = [
   { id: 'services', label: 'Услуги', href: '#services' },
   { id: 'works', label: 'Работы', href: '#works' },
-  { id: 'barbers', label: 'Мастера', href: '#barbers' },
+  { id: 'barbers', label: 'Мастер', href: '#barbers' },
   { id: 'contacts', label: 'Контакты', href: '#contacts' },
 ] as const;
 

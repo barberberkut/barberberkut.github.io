@@ -209,20 +209,6 @@ export const BARBERS: Barber[] = [
     role: 'Барбер',
     focus: 'Стрижки, фейд, борода',
   },
-  {
-    id: 'khusen',
-    name: 'Хусен',
-    initials: 'ХВ',
-    role: 'Про-барбер',
-    focus: 'Стрижки, борода, опасная бритва',
-  },
-  {
-    id: 'shukhrat',
-    name: 'Шухрат',
-    initials: 'ШР',
-    role: 'Барбер',
-    focus: 'Классика, комплексы, камуфляж',
-  },
 ];
 
 export const ALL_BARBER_CHOICES: Barber[] = [ANY_BARBER, ...BARBERS];
