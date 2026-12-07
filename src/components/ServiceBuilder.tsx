@@ -76,7 +76,7 @@ export function ServiceBuilder({
         onClick={() => onToggleService(service.id)}
         aria-pressed={isSelected}
         className={[
-          'group flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors duration-150 touch-manipulation active:scale-[0.99] sm:px-5 sm:py-3.5',
+          'group flex w-full items-center justify-between gap-3 px-4 py-4 text-left transition-colors duration-150 touch-manipulation active:scale-[0.99] sm:gap-4 sm:px-5 sm:py-5',
           isSelected
             ? 'bg-[#F8F2E7] shadow-[inset_3px_0_0_#B5792E] dark:bg-[#1E1A14] dark:shadow-[inset_3px_0_0_#C88A3B]'
             : 'bg-[#FFFFFF] hover:bg-[#FAF8F4] dark:bg-[#141416] dark:hover:bg-[#19191D]',
@@ -100,14 +100,14 @@ export function ServiceBuilder({
               {service.name}
             </div>
             {service.description && (
-              <div className="mt-0.5 truncate text-xs text-[#78716C] dark:text-[#8A8A94]">
+              <div className="mt-1 truncate text-xs text-[#78716C] dark:text-[#8A8A94]">
                 {service.description}
               </div>
             )}
           </div>
         </div>
 
-        <div className="flex shrink-0 items-baseline gap-2.5 sm:gap-4">
+        <div className="flex shrink-0 items-baseline gap-3 sm:gap-5">
           <span className="font-mono text-[11px] tabular-nums text-[#78716C] dark:text-[#76767F]">
             {service.duration} мин
           </span>
@@ -193,7 +193,7 @@ export function ServiceBuilder({
         <div
           role="tablist"
           aria-label="Категории услуг"
-          className="no-scrollbar mt-3.5 inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-xl border border-[#DDD8CE] bg-[#EAE5DB] p-1 dark:border-[#222226] dark:bg-[#141416]"
+          className="no-scrollbar mt-5 inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-xl border border-[#DDD8CE] bg-[#EAE5DB] p-1 dark:border-[#222226] dark:bg-[#141416]"
         >
           {SERVICE_CATEGORIES.map((cat) => {
             const isActive = activeCategory === cat.id;
@@ -230,7 +230,7 @@ export function ServiceBuilder({
           initial={{ opacity: 0.6, y: 4 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.18, ease: EASE_SNAPPY }}
-          className="card-solid relative mt-3 overflow-hidden rounded-2xl"
+          className="card-solid relative mt-4 overflow-hidden rounded-2xl"
         >
           <CornerTicks />
           {sections.map((group, groupIdx) => (
@@ -243,21 +243,21 @@ export function ServiceBuilder({
               }
             >
               {group.label && (
-                <div className="flex items-center justify-between border-b border-[#E4E0D8] bg-[#FAF8F4] px-5 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#78716C] dark:border-[#222226] dark:bg-[#101012] dark:text-[#76767F]">
+                <div className="flex items-center justify-between border-b border-[#E4E0D8] bg-[#FAF8F4] px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#78716C] dark:border-[#222226] dark:bg-[#101012] dark:text-[#76767F]">
                   <span>{group.label}</span>
                   <span className="font-mono text-[10px] font-normal tracking-[0.2em] tabular-nums opacity-40">
                     {String(groupIdx + 1).padStart(2, '0')} · {String(group.items.length).padStart(2, '0')}
                   </span>
                 </div>
               )}
-              <div className="divide-y divide-[#E4E0D8] dark:divide-[#222226]">
+              <div className="divide-y divide-[#ECE8E0] dark:divide-[#1F1F23]">
                 {group.items.map(renderRow)}
               </div>
             </div>
           ))}
         </motion.div>
 
-        <p className="mt-3 text-[11px] text-[#78716C] dark:text-[#76767F]">
+        <p className="mt-4 text-[11px] text-[#78716C] dark:text-[#76767F]">
           Оплата после визита: карта, наличные или перевод.
         </p>
       </div>
