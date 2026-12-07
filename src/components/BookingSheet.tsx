@@ -8,7 +8,12 @@ import {
   TIME_SLOTS,
   formatPrice,
 } from '../data/barbershop';
-import { createBooking, fetchBookedSlots } from '../lib/bookings';
+import {
+  type SavedBookingPass,
+  createBooking,
+  fetchBookedSlots,
+  saveLastBookingPass,
+} from '../lib/bookings';
 import {
   formatDurationRu,
   formatIsoDateRu,
@@ -44,7 +49,9 @@ interface BookingSheetProps {
   onClose: () => void;
   selectedServiceIds: string[];
   onToggleService: (serviceId: string) => void;
-  onBookingCompleted: (booking: BookingRecord) => void;
+  onBookingCompleted: (booking: BookingRecord, storageMode: 'supabase' | 'local') => void;
+  initialSavedPass?: SavedBookingPass | null;
+  onForgetSavedPass?: () => void;
 }
 
 export function BookingSheet({
@@ -53,8 +60,10 @@ export function BookingSheet({
   selectedServiceIds,
   onToggleService,
   onBookingCompleted,
+  initialSavedPass = null,
+  onForgetSavedPass,
 }: BookingSheetProps) {
-  const days = useMemo(() => getNextSevenDays(), [isOpen]);
+  const days = useMemo(() => getNextSevenDays(14), [isOpen]);
 
   const [step, setStep] = useState<SheetStep>('services');
   const [selectedDate, setSelectedDate] = useState<string>(() => days[0]?.iso ?? '');
@@ -79,6 +88,7 @@ export function BookingSheet({
   const [showAllQuickServices, setShowAllQuickServices] = useState(false);
   const [completedBooking, setCompletedBooking] = useState<BookingRecord | null>(null);
   const [storageMode, setStorageMode] = useState<'supabase' | 'local'>('supabase');
+  const [viewingSavedPass, setViewingSavedPass] = useState(false);
 
   const scrollBodyRef = useRef<HTMLDivElement | null>(null);
   const detailsEnteredAtRef = useRef<number>(0);
@@ -101,6 +111,14 @@ export function BookingSheet({
 
   useEffect(() => {
     if (!isOpen) return;
+    if (initialSavedPass) {
+      setCompletedBooking(initialSavedPass.booking);
+      setStorageMode(initialSavedPass.storageMode);
+      setViewingSavedPass(true);
+      setStep('pass');
+      setFormErrors({});
+      return;
+    }
     setStep('services');
     setSelectedDate((prev) =>
       days.some((d) => d.iso === prev) ? prev : days[0]?.iso ?? ''
@@ -109,9 +127,10 @@ export function BookingSheet({
     setWebsiteTrap('');
     setFormErrors({});
     setCompletedBooking(null);
+    setViewingSavedPass(false);
     setShowAllQuickServices(false);
     detailsEnteredAtRef.current = 0;
-  }, [isOpen, days]);
+  }, [isOpen, days, initialSavedPass]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -288,10 +307,12 @@ export function BookingSheet({
         comment: cleanComment,
       });
 
+      saveLastBookingPass(booking, mode);
       setCompletedBooking(booking);
       setStorageMode(mode);
+      setViewingSavedPass(false);
       setStep('pass');
-      onBookingCompleted(booking);
+      onBookingCompleted(booking, mode);
     } catch (err) {
       const message =
         err instanceof Error
@@ -376,11 +397,11 @@ export function BookingSheet({
                     {step === 'details' && '03 / 03 · ДАННЫЕ'}
                     {step === 'pass' && '04 / ТАЛОН'}
                   </p>
-                  <h2 className="mt-0.5 text-base font-semibold leading-tight tracking-tight">
+                  <h2 className="font-display mt-0.5 text-base font-semibold leading-tight tracking-tight">
                     {step === 'services' && 'Услуги'}
                     {step === 'datetime' && 'Дата и время'}
                     {step === 'details' && 'Контакты'}
-                    {step === 'pass' && 'Запись'}
+                    {step === 'pass' && (viewingSavedPass ? 'Мой талон' : 'Запись')}
                   </h2>
                 </div>
               </div>
@@ -526,11 +547,16 @@ export function BookingSheet({
 
                       {/* Дата */}
                       <div>
-                        <div className="flex items-center gap-2 text-xs font-semibold text-[#18181B] dark:text-[#F4F4F5]">
-                          <span className="font-mono text-[10px] font-normal uppercase tracking-[0.2em] opacity-40">
-                            02.1
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="flex items-center gap-2 font-semibold text-[#18181B] dark:text-[#F4F4F5]">
+                            <span className="font-mono text-[10px] font-normal uppercase tracking-[0.2em] opacity-40">
+                              02.1
+                            </span>
+                            <span>Дата</span>
                           </span>
-                          <span>Дата</span>
+                          <span className="font-mono text-[10px] uppercase tracking-wider text-[#78716C] dark:text-[#76767F]">
+                            14 дней
+                          </span>
                         </div>
                         <div className="no-scrollbar -mx-4 mt-2 flex gap-1.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-7 sm:overflow-visible sm:px-0">
                           {days.map((day) => {
@@ -819,6 +845,22 @@ export function BookingSheet({
                     <BookingPass
                       booking={completedBooking}
                       storageMode={storageMode}
+                      isSavedView={viewingSavedPass}
+                      onStartNewBooking={() => {
+                        setCompletedBooking(null);
+                        setViewingSavedPass(false);
+                        setSelectedDate(days[0]?.iso ?? '');
+                        setSelectedTime('');
+                        setStep('services');
+                      }}
+                      onForgetPass={
+                        onForgetSavedPass
+                          ? () => {
+                              onForgetSavedPass();
+                              onClose();
+                            }
+                          : undefined
+                      }
                       onClose={onClose}
                     />
                   )}

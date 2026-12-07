@@ -9,6 +9,9 @@ import { CornerGlow } from './ui/CornerGlow';
 interface BookingPassProps {
   booking: BookingRecord;
   storageMode: 'supabase' | 'local';
+  isSavedView?: boolean;
+  onStartNewBooking?: () => void;
+  onForgetPass?: () => void;
   onClose: () => void;
 }
 
@@ -17,8 +20,21 @@ const EASE_SNAPPY: [number, number, number, number] = [0.16, 1, 0.3, 1];
 export function BookingPass({
   booking,
   storageMode,
+  isSavedView = false,
+  onStartNewBooking,
+  onForgetPass,
   onClose,
 }: BookingPassProps) {
+  const manageMessage = `Здравствуйте! Запись ${booking.booking_code} (${formatIsoDateRu(
+    booking.booking_date
+  )}, ${booking.booking_time}, ${booking.client_name}). Хочу перенести или отменить визит.`;
+  const telegramManageHref = `${BARBERSHOP_INFO.links.telegram}?text=${encodeURIComponent(
+    manageMessage
+  )}`;
+  const whatsappManageHref = `${BARBERSHOP_INFO.links.whatsapp}?text=${encodeURIComponent(
+    manageMessage
+  )}`;
+
   return (
     <div className="space-y-3.5">
       <div className="surface-selected flex items-center gap-3 rounded-xl px-3.5 py-3 text-xs">
@@ -35,7 +51,7 @@ export function BookingPass({
               strokeWidth="2.3"
               strokeLinecap="round"
               strokeLinejoin="round"
-              initial={{ pathLength: 0, opacity: 0.4 }}
+              initial={{ pathLength: isSavedView ? 1 : 0, opacity: isSavedView ? 1 : 0.4 }}
               animate={{ pathLength: 1, opacity: 1 }}
               transition={{ duration: 0.42, delay: 0.1, ease: EASE_SNAPPY }}
             />
@@ -43,7 +59,7 @@ export function BookingPass({
         </span>
         <div>
           <div className="font-semibold text-[#18181B] dark:text-[#F4F4F5]">
-            Запись оформлена
+            {isSavedView ? 'Ваш сохранённый талон' : 'Запись оформлена'}
           </div>
           <div className="mt-0.5 text-[#57534E] dark:text-[#A1A1AA]">
             Назовите имя или код на входе.
@@ -166,13 +182,59 @@ export function BookingPass({
         </a>
       </div>
 
-      <button
-        type="button"
-        onClick={onClose}
-        className="inline-flex h-9 w-full items-center justify-center text-xs font-medium text-[#78716C] transition-colors hover:text-[#18181B] dark:text-[#8A8A94] dark:hover:text-[#F4F4F5]"
-      >
-        Закрыть
-      </button>
+      {/* Быстрый перенос или отмена с предзаполненным кодом BRK-… */}
+      <div className="surface-inset space-y-2 rounded-xl p-3">
+        <div className="text-[11px] font-medium text-[#57534E] dark:text-[#A1A1AA]">
+          Перенести или отменить запись
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+          <a
+            href={telegramManageHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-secondary inline-flex h-9 items-center justify-center rounded-lg px-3 text-[11px] touch-manipulation"
+          >
+            Telegram
+          </a>
+          <a
+            href={whatsappManageHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-secondary inline-flex h-9 items-center justify-center rounded-lg px-3 text-[11px] touch-manipulation"
+          >
+            WhatsApp
+          </a>
+        </div>
+      </div>
+
+      {isSavedView && onStartNewBooking && (
+        <button
+          type="button"
+          onClick={onStartNewBooking}
+          className="btn-secondary inline-flex h-10 w-full items-center justify-center rounded-xl px-4 text-xs touch-manipulation"
+        >
+          Оформить новую запись
+        </button>
+      )}
+
+      <div className="flex items-center justify-center gap-4">
+        <button
+          type="button"
+          onClick={onClose}
+          className="inline-flex h-9 items-center justify-center px-2 text-xs font-medium text-[#78716C] transition-colors hover:text-[#18181B] dark:text-[#8A8A94] dark:hover:text-[#F4F4F5]"
+        >
+          Закрыть
+        </button>
+        {isSavedView && onForgetPass && (
+          <button
+            type="button"
+            onClick={onForgetPass}
+            className="inline-flex h-9 items-center justify-center px-2 text-[11px] text-[#78716C] underline underline-offset-4 transition-colors hover:text-[#18181B] dark:text-[#76767F] dark:hover:text-[#F4F4F5]"
+          >
+            Скрыть талон
+          </button>
+        )}
+      </div>
     </div>
   );
 }

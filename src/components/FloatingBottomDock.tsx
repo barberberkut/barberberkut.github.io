@@ -1,5 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { BARBERSHOP_INFO, formatPrice } from '../data/barbershop';
+import { formatIsoDateRu } from '../lib/date';
+import type { BookingRecord } from '../types';
 import { CornerGlow } from './ui/CornerGlow';
 import { RollingNumber } from './ui/RollingNumber';
 
@@ -7,6 +9,8 @@ interface FloatingBottomDockProps {
   selectedCount: number;
   totalPrice: number;
   totalDuration: number;
+  savedBooking?: BookingRecord | null;
+  onOpenSavedPass?: () => void;
   onOpenBooking: () => void;
   hidden?: boolean;
 }
@@ -17,10 +21,14 @@ export function FloatingBottomDock({
   selectedCount,
   totalPrice,
   totalDuration,
+  savedBooking = null,
+  onOpenSavedPass,
   onOpenBooking,
   hidden = false,
 }: FloatingBottomDockProps) {
   if (hidden) return null;
+
+  const showSavedPassBar = selectedCount === 0 && Boolean(savedBooking && onOpenSavedPass);
 
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 sm:px-6 sm:pb-4">
@@ -52,6 +60,30 @@ export function FloatingBottomDock({
               </span>
               <span className="font-medium text-[#18181B] underline underline-offset-2 dark:text-[#C88A3B]">
                 Выбрать время
+              </span>
+            </motion.button>
+          )}
+          {showSavedPassBar && savedBooking && onOpenSavedPass && (
+            <motion.button
+              key="dock-saved-pass"
+              type="button"
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: 'auto', opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.18, ease: EASE_SNAPPY }}
+              onClick={onOpenSavedPass}
+              className="flex w-full items-center justify-between gap-2 overflow-hidden border-b border-[#E4E0D8] bg-[#FAF8F4] px-3.5 py-2 text-[11px] text-[#18181B] active:bg-[#F0ECE3] dark:border-[#222226] dark:bg-[#101012] dark:text-[#F4F4F5] dark:active:bg-[#18181C] touch-manipulation sm:px-4"
+            >
+              <span className="inline-flex min-w-0 items-baseline gap-1.5 truncate">
+                <span className="shrink-0 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#966120] dark:text-[#C88A3B]">
+                  {savedBooking.booking_code}
+                </span>
+                <span className="truncate text-[#57534E] dark:text-[#A1A1AA]">
+                  {formatIsoDateRu(savedBooking.booking_date)}, {savedBooking.booking_time}
+                </span>
+              </span>
+              <span className="shrink-0 font-medium text-[#18181B] underline underline-offset-2 dark:text-[#C88A3B]">
+                Мой талон
               </span>
             </motion.button>
           )}

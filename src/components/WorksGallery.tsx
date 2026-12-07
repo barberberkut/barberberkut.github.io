@@ -98,7 +98,7 @@ export function WorksGallery({ onBookService }: WorksGalleryProps) {
             <div className="mb-1 font-mono text-[10px] uppercase tracking-[0.2em] opacity-40">
               02 / РАБОТЫ
             </div>
-            <h2 className="font-sans text-lg font-semibold tracking-tight text-[#18181B] dark:text-[#F4F4F5] sm:text-xl">
+            <h2 className="font-display text-lg font-semibold tracking-tight text-[#18181B] dark:text-[#F4F4F5] sm:text-xl">
               Работы
             </h2>
             <p className="mt-0.5 text-xs text-[#78716C] dark:text-[#8A8A94]">
@@ -144,7 +144,7 @@ export function WorksGallery({ onBookService }: WorksGalleryProps) {
                   loading="lazy"
                   decoding="async"
                   draggable={false}
-                  className="h-full w-full object-cover object-top grayscale contrast-[1.04] transition-transform duration-500 ease-out will-change-transform group-hover:scale-[1.03]"
+                  className="h-full w-full object-cover object-top transition-transform duration-500 ease-out will-change-transform group-hover:scale-[1.03]"
                 />
               </div>
 
@@ -230,7 +230,7 @@ export function WorksGallery({ onBookService }: WorksGalleryProps) {
                       width={activePhoto.width}
                       height={activePhoto.height}
                       draggable={false}
-                      className="h-full w-full select-none object-cover object-top grayscale contrast-[1.06]"
+                      className="h-full w-full select-none object-cover object-top"
                     />
                   </motion.div>
                 </AnimatePresence>

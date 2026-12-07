@@ -41,7 +41,7 @@ export function BrandLogo({ size = 'md', className = '' }: BrandLogoProps) {
           alt="Логотип барбершопа БЕРКУТ"
           onError={handleError}
           draggable={false}
-          className="h-full w-full scale-[1.04] object-cover grayscale contrast-110"
+          className="h-full w-full scale-[1.04] object-cover"
         />
       ) : (
         <span

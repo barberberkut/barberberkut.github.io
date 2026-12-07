@@ -12,6 +12,12 @@ import { WorksGallery } from './components/WorksGallery';
 import { Berkut3DHero } from './components/ui/berkut-3d-hero';
 import { ThemeProvider, useTheme } from './context/ThemeContext';
 import { SERVICES } from './data/barbershop';
+import {
+  type SavedBookingPass,
+  clearLastBookingPass,
+  readLastBookingPass,
+} from './lib/lastPass';
+import type { BookingRecord } from './types';
 
 const AdminPage = lazy(() => import('./components/AdminPage'));
 const BookingSheet = lazy(() =>
@@ -30,6 +36,10 @@ function BarbershopAppContent() {
   const [selectedServiceIds, setSelectedServiceIds] = useState<string[]>([]);
   const [bookingOpen, setBookingOpen] = useState(false);
   const [sheetMounted, setSheetMounted] = useState(false);
+  const [savedPass, setSavedPass] = useState<SavedBookingPass | null>(() =>
+    typeof window !== 'undefined' ? readLastBookingPass() : null
+  );
+  const [sheetInitialPass, setSheetInitialPass] = useState<SavedBookingPass | null>(null);
 
   // Подтягиваем шторку записи (и Supabase) в фоне уже после первого кадра,
   // чтобы тяжёлый чанк не тормозил первую отрисовку сайта.
@@ -79,6 +89,16 @@ function BarbershopAppContent() {
   }, []);
 
   const openBooking = useCallback(() => {
+    setSheetInitialPass(null);
+    setSheetMounted(true);
+    setBookingOpen(true);
+  }, []);
+
+  const openSavedPass = useCallback(() => {
+    const latest = readLastBookingPass();
+    setSavedPass(latest);
+    if (!latest) return;
+    setSheetInitialPass(latest);
     setSheetMounted(true);
     setBookingOpen(true);
   }, []);
@@ -87,6 +107,7 @@ function BarbershopAppContent() {
     setSelectedServiceIds((prev) =>
       prev.includes(serviceId) ? prev : [...prev, serviceId]
     );
+    setSheetInitialPass(null);
     setSheetMounted(true);
     setBookingOpen(true);
   }, []);
@@ -111,8 +132,18 @@ function BarbershopAppContent() {
     return { totalPrice: price, totalDuration: duration };
   }, [selectedServiceIds]);
 
-  const handleBookingCompleted = useCallback(() => {
-    setSelectedServiceIds([]);
+  const handleBookingCompleted = useCallback(
+    (booking: BookingRecord, storageMode: 'supabase' | 'local') => {
+      setSelectedServiceIds([]);
+      setSavedPass({ booking, storageMode });
+    },
+    []
+  );
+
+  const handleForgetSavedPass = useCallback(() => {
+    clearLastBookingPass();
+    setSavedPass(null);
+    setSheetInitialPass(null);
   }, []);
 
   return (
@@ -156,13 +187,15 @@ function BarbershopAppContent() {
 
             <Footer
               onOpenAdmin={() => navigateTo('/admin')}
-              hasBottomSummary={selectedServiceIds.length > 0}
+              hasBottomSummary={selectedServiceIds.length > 0 || savedPass !== null}
             />
 
             <FloatingBottomDock
               selectedCount={selectedServiceIds.length}
               totalPrice={totalPrice}
               totalDuration={totalDuration}
+              savedBooking={savedPass?.booking ?? null}
+              onOpenSavedPass={openSavedPass}
               onOpenBooking={openBooking}
               hidden={bookingOpen}
             />
@@ -171,10 +204,15 @@ function BarbershopAppContent() {
               <Suspense fallback={null}>
                 <BookingSheet
                   isOpen={bookingOpen}
-                  onClose={() => setBookingOpen(false)}
+                  onClose={() => {
+                    setBookingOpen(false);
+                    setSheetInitialPass(null);
+                  }}
                   selectedServiceIds={selectedServiceIds}
                   onToggleService={toggleService}
                   onBookingCompleted={handleBookingCompleted}
+                  initialSavedPass={sheetInitialPass}
+                  onForgetSavedPass={handleForgetSavedPass}
                 />
               </Suspense>
             )}

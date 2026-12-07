@@ -7,6 +7,12 @@ import type {
   CreateBookingInput,
 } from '../types';
 import { isSlotBooked, isSlotPastOrAfterClose } from './date';
+export {
+  type SavedBookingPass,
+  clearLastBookingPass,
+  readLastBookingPass,
+  saveLastBookingPass,
+} from './lastPass';
 import {
   checkBookingRateLimit,
   isAllowedBarberId,
@@ -26,6 +32,14 @@ import {
 } from './validation';
 
 const LOCAL_STORAGE_KEY = 'berkut_local_bookings_v1';
+export const SLOT_BLOCK_SERVICE_ID = 'slot-block';
+
+export function isSlotBlockRecord(record: Pick<BookingRecord, 'services'>): boolean {
+  return (
+    record.services.length === 1 &&
+    record.services[0]?.id === SLOT_BLOCK_SERVICE_ID
+  );
+}
 const ALLOWED_PREFERENCES = new Set([
   'Кофе',
   'Без разговоров',
@@ -235,6 +249,159 @@ export async function createBooking(
     },
     storageMode: 'supabase',
   };
+}
+
+export interface AdminCreateBookingInput {
+  mode: 'client' | 'block';
+  client_name: string;
+  client_phone: string;
+  barber_id: string;
+  booking_date: string;
+  booking_time: string;
+  service_ids: string[];
+  block_duration?: number;
+  comment: string;
+}
+
+/**
+ * Создание ручной записи клиента или закрытие слота администратором (без клиентского rate-limit).
+ * Сразу вставляет запись в статусе `confirmed`.
+ */
+export async function adminCreateBooking(
+  input: AdminCreateBookingInput
+): Promise<BookingRecord> {
+  if (!isValidIsoDate(input.booking_date)) {
+    throw new Error('Некорректная дата.');
+  }
+  if (!isAllowedTimeSlot(input.booking_time)) {
+    throw new Error('Выберите время с 10:00 до 21:00.');
+  }
+  if (!isAllowedBarberId(input.barber_id)) {
+    throw new Error('Некорректный мастер.');
+  }
+
+  const barber = ALL_BARBER_CHOICES.find((b) => b.id === input.barber_id);
+  if (!barber) {
+    throw new Error('Мастер не найден.');
+  }
+
+  const isBlock = input.mode === 'block';
+  const cleanComment = sanitizeComment(input.comment);
+
+  let cleanName = 'Бронь — зал';
+  let cleanPhone = '+79966786682';
+  let services: BookingRecord['services'];
+  let totalPrice: number;
+  let durationMinutes: number;
+
+  if (isBlock) {
+    const rawDur = Math.round(input.block_duration ?? 60);
+    durationMinutes = Math.min(240, Math.max(30, rawDur));
+    services = [
+      {
+        id: SLOT_BLOCK_SERVICE_ID,
+        name: 'Слот закрыт',
+        price: 0,
+        duration: durationMinutes,
+      },
+    ];
+    // Соответствует check-ограничению total_price between 100 and 100000 в БД;
+    // в статистике выручки «План дня» записи с id === 'slot-block' не учитываются.
+    totalPrice = 100;
+    cleanName = input.client_name.trim()
+      ? sanitizeClientName(input.client_name) || 'Бронь — зал'
+      : 'Бронь — зал';
+  } else {
+    cleanName = sanitizeClientName(input.client_name);
+    if (cleanName.length < 2) {
+      throw new Error('Укажите имя клиента (минимум 2 символа).');
+    }
+    cleanPhone = normalizePhoneForDb(input.client_phone);
+    if (!/^\+7[3489]\d{9}$/.test(cleanPhone)) {
+      throw new Error('Введите корректный российский номер (+7...).');
+    }
+    const canonical = resolveCanonicalServices(input.service_ids);
+    if (!canonical) {
+      throw new Error('Выберите хотя бы одну услугу.');
+    }
+    services = canonical.services;
+    totalPrice = canonical.totalPrice;
+    durationMinutes = canonical.totalDuration;
+  }
+
+  const id = generateLocalUuid();
+  const bookingCode = generateBookingCode();
+  const createdAt = new Date().toISOString();
+
+  const record: BookingRecord = {
+    id,
+    booking_code: bookingCode,
+    client_name: cleanName,
+    client_phone: cleanPhone,
+    barber_id: barber.id,
+    barber_name: barber.name,
+    booking_date: input.booking_date,
+    booking_time: input.booking_time,
+    services,
+    total_price: totalPrice,
+    duration_minutes: durationMinutes,
+    preferences: [],
+    comment: cleanComment,
+    status: 'confirmed',
+    created_at: createdAt,
+    updated_at: createdAt,
+  };
+
+  if (!isSupabaseConfigured || !supabase) {
+    const existing = readLocalBookings();
+    const activeOnDate: BookedSlot[] = existing
+      .filter(
+        (b) =>
+          b.booking_date === input.booking_date &&
+          (b.status === 'new' || b.status === 'confirmed')
+      )
+      .map((b) => ({
+        barber_id: b.barber_id,
+        booking_time: b.booking_time,
+        duration_minutes: b.duration_minutes,
+      }));
+
+    if (isSlotBooked(input.booking_time, barber.id, durationMinutes, activeOnDate)) {
+      throw new Error('Это время уже занято. Выберите другой слот или мастера.');
+    }
+
+    writeLocalBookings([record, ...existing]);
+    return record;
+  }
+
+  const { error } = await supabase.from('bookings').insert({
+    id: record.id,
+    booking_code: record.booking_code,
+    client_name: record.client_name,
+    client_phone: record.client_phone,
+    barber_id: record.barber_id,
+    barber_name: record.barber_name,
+    booking_date: record.booking_date,
+    booking_time: record.booking_time,
+    services: record.services,
+    total_price: record.total_price,
+    duration_minutes: record.duration_minutes,
+    preferences: record.preferences,
+    comment: record.comment,
+    status: record.status,
+  });
+
+  if (error) {
+    if (error.code === '23505') {
+      throw new Error('Это время уже занято. Выберите другой слот или мастера.');
+    }
+    if (error.code === 'P0001' && error.message) {
+      throw new Error(error.message);
+    }
+    throw new Error('Не удалось сохранить запись. Проверьте поля и права администратора.');
+  }
+
+  return record;
 }
 
 export async function fetchAllBookingsAdmin(): Promise<BookingRecord[]> {

@@ -24,9 +24,59 @@
     <meta property="og:image" content="https://barberberkut.github.io/berkut-logo.jpg" />
     <meta name="twitter:card" content="summary" />
     <link rel="canonical" href="https://barberberkut.github.io/" />
+    <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/favicon.png" />
     <link rel="preload" href="/berkut-logo.webp" as="image" type="image/webp" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "BarberShop",
+        "name": "БЕРКУТ",
+        "alternateName": "Барбершоп БЕРКУТ",
+        "url": "https://barberberkut.github.io/",
+        "image": "https://barberberkut.github.io/berkut-logo.jpg",
+        "logo": "https://barberberkut.github.io/berkut-logo.jpg",
+        "telephone": "+7-996-678-66-82",
+        "priceRange": "100–2300 ₽",
+        "currenciesAccepted": "RUB",
+        "paymentAccepted": "Cash, Credit Card, Bank Transfer",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "Люблинская ул., 102А, этаж 1",
+          "addressLocality": "Москва",
+          "addressRegion": "Москва",
+          "postalCode": "109369",
+          "addressCountry": "RU"
+        },
+        "geo": {
+          "@type": "GeoCoordinates",
+          "latitude": 55.652437,
+          "longitude": 37.741853
+        },
+        "openingHoursSpecification": [
+          {
+            "@type": "OpeningHoursSpecification",
+            "dayOfWeek": [
+              "Monday",
+              "Tuesday",
+              "Wednesday",
+              "Thursday",
+              "Friday",
+              "Saturday",
+              "Sunday"
+            ],
+            "opens": "10:00",
+            "closes": "22:00"
+          }
+        ],
+        "sameAs": [
+          "https://yandex.ru/maps/org/22175258080",
+          "https://2gis.ru/moscow/firm/70000001062281063",
+          "https://t.me/barbershop_berkut"
+        ]
+      }
+    </script>
     <style>
       /* Статичная заставка: видна сразу, пока грузится JS-бандл.
          React заменит её на реальное приложение после монтирования. */

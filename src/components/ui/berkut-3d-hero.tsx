@@ -81,7 +81,7 @@ export function Berkut3DHero({ isDark = true, onScrollToPrice }: Berkut3DHeroPro
         className="space-y-4"
       >
         <div>
-          <h1 className="max-w-2xl text-2xl font-semibold leading-[1.15] tracking-tight sm:text-4xl">
+          <h1 className="font-display max-w-2xl text-2xl font-semibold leading-[1.15] tracking-tight sm:text-4xl">
             Место, где мужская стрижка возведена в искусство
           </h1>
           <p className="mt-2 max-w-md text-sm text-black/60 dark:text-white/60">
@@ -93,13 +93,13 @@ export function Berkut3DHero({ isDark = true, onScrollToPrice }: Berkut3DHeroPro
           <button
             type="button"
             onClick={onScrollToPrice}
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#B5792E] px-5 text-sm font-medium text-white transition-transform active:scale-[0.97] dark:bg-[#C88A3B] dark:text-[#0A0A0B] touch-manipulation"
+            className="btn-secondary inline-flex h-11 items-center justify-center gap-2 rounded-xl px-5 text-sm font-medium touch-manipulation"
           >
             <span>Смотреть прайс</span>
-            <ArrowDown className="h-4 w-4" />
+            <ArrowDown className="h-4 w-4 text-[#966120] dark:text-[#C88A3B]" />
           </button>
           <span className="font-mono text-[11px] text-black/45 dark:text-white/45">
-            или листай вниз
+            или листайте вниз
           </span>
         </div>
       </motion.div>

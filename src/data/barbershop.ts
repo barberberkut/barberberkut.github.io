@@ -65,6 +65,7 @@ export const SERVICES: ServiceItem[] = [
     price: 1100,
     duration: 30,
     description: 'Машинкой и ножницами',
+    badge: 'Часто',
   },
   {
     id: 'scissors-haircut',
@@ -99,6 +100,7 @@ export const SERVICES: ServiceItem[] = [
     price: 900,
     duration: 30,
     description: 'Форма, окантовка и уход',
+    badge: 'Часто',
   },
   {
     id: 'straight-razor-shave',
@@ -124,6 +126,7 @@ export const SERVICES: ServiceItem[] = [
     category: 'combos',
     price: 1900,
     duration: 60,
+    badge: 'Хит',
   },
   {
     id: 'combo-haircut-beard-wax',
@@ -298,10 +301,10 @@ export const WORK_PHOTOS: WorkPhoto[] = [
     id: 'work-07',
     indexLabel: '07',
     src: '/works/work-07.webp',
-    title: 'Кроп и борода',
-    subtitle: 'Комплексный уход',
-    alt: 'Пример работы БЕРКУТ: короткий кроп и аккуратная борода',
-    serviceId: 'combo-haircut-beard',
+    title: 'Короткий кроп',
+    subtitle: 'Фейд и окантовка',
+    alt: 'Пример работы БЕРКУТ: короткий текстурный кроп с плавным фейдом',
+    serviceId: 'mens-haircut',
     width: 720,
     height: 960,
   },

@@ -1,10 +1,16 @@
 import { useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
+import { useTheme } from '../context/ThemeContext';
 import { BARBERSHOP_INFO } from '../data/barbershop';
 import { CornerGlow } from './ui/CornerGlow';
 
 export function ContactsSection() {
+  const { isDark } = useTheme();
   const [copied, setCopied] = useState(false);
+
+  const mapWidgetSrc = `https://yandex.ru/map-widget/v1/?ll=37.741853%2C55.652437&z=16&oid=22175258080&ol=biz${
+    isDark ? '&theme=dark' : ''
+  }`;
 
   const handleCopyAddress = async () => {
     try {
@@ -26,7 +32,7 @@ export function ContactsSection() {
           <div className="mb-1 font-mono text-[10px] uppercase tracking-[0.2em] opacity-40">
             04 / ЛОКАЦИЯ
           </div>
-          <h2 className="font-sans text-lg font-semibold tracking-tight text-[#18181B] dark:text-[#F4F4F5] sm:text-xl">
+          <h2 className="font-display text-lg font-semibold tracking-tight text-[#18181B] dark:text-[#F4F4F5] sm:text-xl">
             Контакты
           </h2>
         </div>
@@ -167,6 +173,52 @@ export function ContactsSection() {
                 </a>
               </div>
             </div>
+          </div>
+        </div>
+
+        {/* Интерактивная Яндекс.Карта в матовой рамке */}
+        <div className="card-solid card-alive relative mt-2.5 overflow-hidden rounded-2xl sm:mt-3">
+          <CornerGlow variant="rim" delaySec={-3.6} />
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E4E0D8] px-4 py-2.5 dark:border-[#222226] sm:px-5">
+            <div className="flex items-center gap-2 text-xs">
+              <span className="font-mono text-[10px] uppercase tracking-[0.2em] opacity-40">
+                03 / КАРТА
+              </span>
+              <span className="font-medium text-[#18181B] dark:text-[#F4F4F5]">
+                {BARBERSHOP_INFO.addressShort}
+              </span>
+            </div>
+            <div className="flex items-center gap-3 text-xs">
+              <a
+                href={BARBERSHOP_INFO.links.yandexOrg}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 font-medium text-[#57534E] transition-colors hover:text-[#18181B] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
+              >
+                <span>Яндекс.Карты</span>
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </a>
+              <a
+                href={BARBERSHOP_INFO.links.twoGis}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 font-medium text-[#57534E] transition-colors hover:text-[#18181B] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
+              >
+                <span>2ГИС</span>
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </a>
+            </div>
+          </div>
+          <div className="relative h-[260px] w-full bg-[#EFECE5] dark:bg-[#101012] sm:h-[320px]">
+            <iframe
+              key={isDark ? 'ymap-dark' : 'ymap-light'}
+              title="Барбершоп БЕРКУТ на Яндекс.Картах — Москва, Люблинская ул., 102А"
+              src={mapWidgetSrc}
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              allowFullScreen
+              className="block h-full w-full border-0"
+            />
           </div>
         </div>
       </div>

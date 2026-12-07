@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { motion, useScroll, useSpring } from 'framer-motion';
-import { Moon, Sun } from 'lucide-react';
+import { AnimatePresence, motion, useScroll, useSpring } from 'framer-motion';
+import { Menu, Moon, Sun, X } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { BARBERSHOP_INFO } from '../data/barbershop';
 import { BrandLogo } from './BrandLogo';
@@ -18,6 +18,7 @@ export function Header() {
   const { isDark, toggleTheme } = useTheme();
   const [activeId, setActiveId] = useState<NavId>(null);
   const [hasScrolled, setHasScrolled] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
@@ -32,6 +33,22 @@ export function Header() {
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileMenuOpen(false);
+    };
+    const onResize = () => {
+      if (window.innerWidth >= 768) setMobileMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('resize', onResize);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('resize', onResize);
+    };
+  }, [mobileMenuOpen]);
 
   useEffect(() => {
     const sections = NAV_ITEMS.map((item) => document.getElementById(item.id)).filter(
@@ -122,28 +139,87 @@ export function Header() {
           })}
         </nav>
 
-        <button
-          type="button"
-          onClick={(e) => toggleTheme(e)}
-          aria-label={isDark ? 'Светлая тема' : 'Тёмная тема'}
-          title={isDark ? 'Светлая тема' : 'Тёмная тема'}
-          className="btn-secondary flex h-9 w-9 items-center justify-center rounded-xl touch-manipulation"
-        >
-          <motion.span
-            key={isDark ? 'sun' : 'moon'}
-            initial={{ rotate: -20, opacity: 0, scale: 0.88 }}
-            animate={{ rotate: 0, opacity: 1, scale: 1 }}
-            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-            className="flex items-center justify-center"
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={(e) => toggleTheme(e)}
+            aria-label={isDark ? 'Светлая тема' : 'Тёмная тема'}
+            title={isDark ? 'Светлая тема' : 'Тёмная тема'}
+            className="btn-secondary flex h-9 w-9 items-center justify-center rounded-xl touch-manipulation"
           >
-            {isDark ? (
-              <Sun className="h-4 w-4 text-[#C88A3B]" strokeWidth={1.8} />
+            <motion.span
+              key={isDark ? 'sun' : 'moon'}
+              initial={{ rotate: -20, opacity: 0, scale: 0.88 }}
+              animate={{ rotate: 0, opacity: 1, scale: 1 }}
+              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+              className="flex items-center justify-center"
+            >
+              {isDark ? (
+                <Sun className="h-4 w-4 text-[#C88A3B]" strokeWidth={1.8} />
+              ) : (
+                <Moon className="h-4 w-4 text-[#18181B]" strokeWidth={1.8} />
+              )}
+            </motion.span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((v) => !v)}
+            aria-label={mobileMenuOpen ? 'Закрыть меню' : 'Открыть меню'}
+            aria-expanded={mobileMenuOpen}
+            aria-controls="berkut-mobile-nav"
+            className="btn-secondary flex h-9 w-9 items-center justify-center rounded-xl md:hidden touch-manipulation"
+          >
+            {mobileMenuOpen ? (
+              <X className="h-4 w-4" strokeWidth={1.8} />
             ) : (
-              <Moon className="h-4 w-4 text-[#18181B]" strokeWidth={1.8} />
+              <Menu className="h-4 w-4" strokeWidth={1.8} />
             )}
-          </motion.span>
-        </button>
+          </button>
+        </div>
       </div>
+
+      {/* Компактное непрозрачное мобильное меню навигации */}
+      <AnimatePresence initial={false}>
+        {mobileMenuOpen && (
+          <motion.nav
+            id="berkut-mobile-nav"
+            aria-label="Мобильная навигация"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+            className="bar-solid absolute inset-x-0 top-full overflow-hidden border-t border-b shadow-[0_12px_28px_rgba(24,24,27,0.12)] dark:shadow-[0_16px_36px_rgba(0,0,0,0.65)] md:hidden"
+          >
+            <div className="mx-auto grid max-w-4xl grid-cols-2 gap-1.5 px-4 py-2.5">
+              {NAV_ITEMS.map((item, idx) => {
+                const isActive = activeId === item.id;
+                return (
+                  <a
+                    key={item.id}
+                    href={item.href}
+                    onClick={() => {
+                      setActiveId(item.id);
+                      setMobileMenuOpen(false);
+                    }}
+                    className={[
+                      'flex h-10 items-center justify-between rounded-xl border px-3 text-xs font-medium transition-colors active:scale-[0.98] touch-manipulation',
+                      isActive
+                        ? 'surface-selected text-[#18181B] dark:text-[#F4F4F5]'
+                        : 'surface-inset text-[#57534E] hover:text-[#18181B] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]',
+                    ].join(' ')}
+                  >
+                    <span>{item.label}</span>
+                    <span className="font-mono text-[10px] opacity-40">
+                      0{idx + 1}
+                    </span>
+                  </a>
+                );
+              })}
+            </div>
+          </motion.nav>
+        )}
+      </AnimatePresence>
 
       {/* Плотная 2px нить прогресса скролла */}
       <motion.span

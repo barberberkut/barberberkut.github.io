@@ -96,8 +96,13 @@ export function ServiceBuilder({
           </span>
 
           <div className="min-w-0 flex-1">
-            <div className="text-[14px] font-medium leading-snug text-[#18181B] dark:text-[#F4F4F5]">
-              {service.name}
+            <div className="flex flex-wrap items-center gap-1.5 text-[14px] font-medium leading-snug text-[#18181B] dark:text-[#F4F4F5]">
+              <span>{service.name}</span>
+              {service.badge && (
+                <span className="inline-flex items-center rounded border border-[#E2D2B8] bg-[#F8F2E7] px-1.5 py-[1px] font-mono text-[9px] font-medium uppercase tracking-[0.14em] text-[#966120] dark:border-[#3A2E1E] dark:bg-[#1E1A14] dark:text-[#C88A3B]">
+                  {service.badge}
+                </span>
+              )}
             </div>
             {service.description && (
               <div className="mt-1 truncate text-xs text-[#78716C] dark:text-[#8A8A94]">
@@ -137,7 +142,7 @@ export function ServiceBuilder({
             <div className="mb-1 font-mono text-[10px] uppercase tracking-[0.2em] opacity-40">
               01 / УСЛУГИ
             </div>
-            <h2 className="font-sans text-lg font-semibold tracking-tight text-[#18181B] dark:text-[#F4F4F5] sm:text-xl">
+            <h2 className="font-display text-lg font-semibold tracking-tight text-[#18181B] dark:text-[#F4F4F5] sm:text-xl">
               Прайс-лист
             </h2>
             <p className="mt-0.5 text-xs text-[#78716C] dark:text-[#8A8A94]">

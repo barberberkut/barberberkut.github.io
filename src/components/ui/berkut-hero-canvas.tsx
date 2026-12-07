@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react"
 import * as THREE from "three"
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js"
-import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js"
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js"
 
 interface BerkutHeroCanvasProps {
@@ -13,8 +12,28 @@ interface BerkutHeroCanvasProps {
 /** Тяжёлая часть героя (three.js + GLB). Грузится лениво, отдельным чанком. */
 export function BerkutHeroCanvas({ isDark = true }: BerkutHeroCanvasProps) {
   const canvasHostRef = useRef<HTMLDivElement>(null)
+  const isDarkRef = useRef(isDark)
+  const materialsRef = useRef<{
+    steel: THREE.MeshPhysicalMaterial | null
+    bronze: THREE.MeshPhysicalMaterial | null
+  }>({ steel: null, bronze: null })
   const [isLoaded, setIsLoaded] = useState(false)
   const [loadFailed, setLoadFailed] = useState(false)
+
+  // Обновляем оттенки PBR-материалов мгновенно при смене темы, не перезапуская WebGL-сцену
+  useEffect(() => {
+    isDarkRef.current = isDark
+    const { steel, bronze } = materialsRef.current
+    if (steel) {
+      steel.color.setHex(isDark ? 0xd8dce3 : 0x3f434d)
+      steel.roughness = isDark ? 0.16 : 0.22
+      steel.needsUpdate = true
+    }
+    if (bronze) {
+      bronze.color.setHex(isDark ? 0xc88a3b : 0xb5792e)
+      bronze.needsUpdate = true
+    }
+  }, [isDark])
 
   useEffect(() => {
     const host = canvasHostRef.current
@@ -72,14 +91,7 @@ export function BerkutHeroCanvas({ isDark = true }: BerkutHeroCanvasProps) {
     const pivotGroup = new THREE.Group()
     scene.add(pivotGroup)
 
-    // Поддержка обычных и сжатых (Draco) .glb моделей
-    const dracoLoader = new DRACOLoader()
-    dracoLoader.setDecoderPath(
-      "https://www.gstatic.com/draco/versioned/decoders/1.5.7/"
-    )
-
     const loader = new GLTFLoader()
-    loader.setDRACOLoader(dracoLoader)
 
     let mixer: THREE.AnimationMixer | null = null
     const loadedGeos: THREE.BufferGeometry[] = []
@@ -117,17 +129,18 @@ export function BerkutHeroCanvas({ isDark = true }: BerkutHeroCanvasProps) {
 
         // Включаем корректные отражения; если в GLB только базовый белый материал без текстур —
         // назначаем физически корректные PBR-материалы (сталь, бронза, матовый силикон) по узлам модели
+        const darkNow = isDarkRef.current
         const steelMat = new THREE.MeshPhysicalMaterial({
-          color: isDark ? 0xd8dce3 : 0x3f434d,
+          color: darkNow ? 0xd8dce3 : 0x3f434d,
           metalness: 0.96,
-          roughness: isDark ? 0.16 : 0.22,
+          roughness: darkNow ? 0.16 : 0.22,
           clearcoat: 0.45,
           clearcoatRoughness: 0.12,
           envMapIntensity: 1.4,
           side: THREE.DoubleSide,
         })
         const bronzeMat = new THREE.MeshPhysicalMaterial({
-          color: isDark ? 0xc88a3b : 0xb5792e,
+          color: darkNow ? 0xc88a3b : 0xb5792e,
           metalness: 0.92,
           roughness: 0.24,
           clearcoat: 0.25,
@@ -182,6 +195,7 @@ export function BerkutHeroCanvas({ isDark = true }: BerkutHeroCanvasProps) {
         })
 
         if (usedCustomPbr) {
+          materialsRef.current = { steel: steelMat, bronze: bronzeMat }
           loadedMats.add(steelMat)
           loadedMats.add(bronzeMat)
           loadedMats.add(rubberMat)
@@ -287,15 +301,15 @@ export function BerkutHeroCanvas({ isDark = true }: BerkutHeroCanvasProps) {
       window.removeEventListener("pointercancel", onPointerUp)
       if (host.contains(dom)) host.removeChild(dom)
       mixer?.stopAllAction()
+      materialsRef.current = { steel: null, bronze: null }
       loadedGeos.forEach((g) => g.dispose())
       loadedMats.forEach((m) => m.dispose())
-      dracoLoader.dispose()
       roomEnvironment.dispose()
       envTarget.dispose()
       pmremGenerator.dispose()
       renderer.dispose()
     }
-  }, [isDark])
+  }, [])
 
 
   if (loadFailed) {
@@ -318,8 +332,19 @@ export function BerkutHeroCanvas({ isDark = true }: BerkutHeroCanvasProps) {
           isLoaded ? "opacity-100" : "opacity-0"
         }`}
       />
-      <span className="mt-1 font-mono text-[9px] uppercase tracking-[0.22em] text-black/35 dark:text-white/35">
-        {isLoaded ? "Покрути 3D-модель пальцем" : "Загрузка 3D-сцены..."}
+      <span className="mt-1 text-center font-mono text-[9px] uppercase tracking-[0.22em] text-black/35 dark:text-white/35">
+        {isLoaded ? (
+          <>
+            <span className="hidden [@media(pointer:coarse)]:inline">
+              Покрутите 3D-модель пальцем
+            </span>
+            <span className="inline [@media(pointer:coarse)]:hidden">
+              Покрутите 3D-модель мышью или пальцем
+            </span>
+          </>
+        ) : (
+          "Загрузка 3D-сцены..."
+        )}
       </span>
     </>
   )

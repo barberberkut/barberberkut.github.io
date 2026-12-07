@@ -82,12 +82,12 @@ function parseIsoParts(iso: string): { y: number; m: number; d: number } {
   return { y, m, d };
 }
 
-export function getNextSevenDays(): DayOption[] {
+export function getNextSevenDays(count: number = 14): DayOption[] {
   const msk = getMoscowNow();
   const { y, m, d } = parseIsoParts(msk.isoDate);
   const result: DayOption[] = [];
 
-  for (let offset = 0; offset < 7; offset += 1) {
+  for (let offset = 0; offset < count; offset += 1) {
     const dt = new Date(Date.UTC(y, m - 1, d + offset, 12, 0, 0));
     const yy = dt.getUTCFullYear();
     const mm = dt.getUTCMonth();

@@ -332,42 +332,76 @@ declare
   new_start integer;
   new_end   integer;
   conflict_exists boolean;
+  peak_load integer;
+  salon_capacity constant integer := 3;
 begin
-  if new.status not in ('new', 'confirmed') or new.barber_id = 'any' then
+  if new.status not in ('new', 'confirmed') then
     return new;
   end if;
 
-  -- Сериализуем параллельные брони на одну дату и одного мастера до конца транзакции
+  -- Сериализуем все параллельные брони на дату до конца транзакции (и конкретных мастеров, и 'any')
   perform pg_advisory_xact_lock(
-    hashtext('berkut_slot:' || new.booking_date::text || ':' || new.barber_id)
+    hashtext('berkut_day:' || new.booking_date::text)
   );
 
   new_start := split_part(new.booking_time, ':', 1)::integer * 60
              + split_part(new.booking_time, ':', 2)::integer;
   new_end   := new_start + greatest(new.duration_minutes, 30);
 
-  select exists (
-    select 1
-    from public.bookings b
-    where b.id <> coalesce(new.id, '00000000-0000-0000-0000-000000000000'::uuid)
-      and b.booking_date = new.booking_date
-      and b.barber_id = new.barber_id
-      and b.status in ('new', 'confirmed')
-      and (
-        new_start < (
-          split_part(b.booking_time, ':', 1)::integer * 60
-          + split_part(b.booking_time, ':', 2)::integer
-          + greatest(b.duration_minutes, 30)
+  -- 1) Для конкретного мастера проверяем прямое пересечение у него
+  if new.barber_id <> 'any' then
+    select exists (
+      select 1
+      from public.bookings b
+      where b.id <> coalesce(new.id, '00000000-0000-0000-0000-000000000000'::uuid)
+        and b.booking_date = new.booking_date
+        and b.barber_id = new.barber_id
+        and b.status in ('new', 'confirmed')
+        and (
+          new_start < (
+            split_part(b.booking_time, ':', 1)::integer * 60
+            + split_part(b.booking_time, ':', 2)::integer
+            + greatest(b.duration_minutes, 30)
+          )
+          and new_end > (
+            split_part(b.booking_time, ':', 1)::integer * 60
+            + split_part(b.booking_time, ':', 2)::integer
+          )
         )
-        and new_end > (
-          split_part(b.booking_time, ':', 1)::integer * 60
-          + split_part(b.booking_time, ':', 2)::integer
-        )
-      )
-  ) into conflict_exists;
+    ) into conflict_exists;
 
-  if conflict_exists then
-    raise exception 'Выбранное время у этого мастера уже занято'
+    if conflict_exists then
+      raise exception 'Выбранное время у этого мастера уже занято'
+        using errcode = '23505';
+    end if;
+  end if;
+
+  -- 2) Проверяем пиковую загрузку зала на каждом 15-минутном интервале (не более 3 одновременных кресел)
+  select coalesce(max(tick_load), 0)
+  into peak_load
+  from (
+    select
+      count(distinct b.barber_id) filter (where b.barber_id <> 'any')
+      + count(*) filter (where b.barber_id = 'any') as tick_load
+    from generate_series(new_start, new_end - 1, 15) as tick(m)
+    left join public.bookings b
+      on b.id <> coalesce(new.id, '00000000-0000-0000-0000-000000000000'::uuid)
+      and b.booking_date = new.booking_date
+      and b.status in ('new', 'confirmed')
+      and tick.m >= (
+        split_part(b.booking_time, ':', 1)::integer * 60
+        + split_part(b.booking_time, ':', 2)::integer
+      )
+      and tick.m < (
+        split_part(b.booking_time, ':', 1)::integer * 60
+        + split_part(b.booking_time, ':', 2)::integer
+        + greatest(b.duration_minutes, 30)
+      )
+    group by tick.m
+  ) sub;
+
+  if peak_load >= salon_capacity then
+    raise exception 'На выбранное время все мастера уже заняты'
       using errcode = '23505';
   end if;
 

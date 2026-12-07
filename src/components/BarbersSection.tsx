@@ -12,7 +12,7 @@ export function BarbersSection() {
           <div className="mb-1 font-mono text-[10px] uppercase tracking-[0.2em] opacity-40">
             03 / МАСТЕРА
           </div>
-          <h2 className="font-sans text-lg font-semibold tracking-tight text-[#18181B] dark:text-[#F4F4F5] sm:text-xl">
+          <h2 className="font-display text-lg font-semibold tracking-tight text-[#18181B] dark:text-[#F4F4F5] sm:text-xl">
             Мастера
           </h2>
         </div>
@@ -35,7 +35,7 @@ export function BarbersSection() {
                   <img
                     src={barber.photoUrl}
                     alt={barber.name}
-                    className="h-11 w-11 shrink-0 rounded-xl border border-[#E4E0D8] object-cover grayscale dark:border-[#222226]"
+                    className="h-11 w-11 shrink-0 rounded-xl border border-[#E4E0D8] object-cover dark:border-[#222226]"
                   />
                 ) : (
                   <div className="surface-inset flex h-11 w-11 shrink-0 items-center justify-center rounded-xl font-mono text-xs font-semibold tracking-wider text-[#18181B] dark:text-[#C88A3B]">

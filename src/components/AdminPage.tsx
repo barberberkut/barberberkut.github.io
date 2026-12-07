@@ -1,16 +1,32 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { ArrowLeft, Eye, EyeOff, Loader2, Lock, Moon, RefreshCw, Sun } from 'lucide-react';
+import {
+  ArrowLeft,
+  Check,
+  Eye,
+  EyeOff,
+  Loader2,
+  Lock,
+  Moon,
+  Plus,
+  RefreshCw,
+  Sun,
+  X,
+} from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import {
   ALL_BARBER_CHOICES,
   BARBERSHOP_INFO,
   BOOKING_STATUS_META,
+  SERVICES,
+  TIME_SLOTS,
   formatPrice,
 } from '../data/barbershop';
 import {
+  adminCreateBooking,
   deleteBookingAdmin,
   fetchAllBookingsAdmin,
+  isSlotBlockRecord,
   subscribeBookingsRealtime,
   updateBookingStatusAdmin,
 } from '../lib/bookings';
@@ -29,7 +45,11 @@ import {
   safeTelHref,
 } from '../lib/security';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
-import { displayPhone } from '../lib/validation';
+import {
+  displayPhone,
+  filterNameInput,
+  formatRuPhoneMask,
+} from '../lib/validation';
 import type { BookingRecord, BookingStatus } from '../types';
 import { CornerGlow } from './ui/CornerGlow';
 
@@ -97,6 +117,95 @@ export function AdminPage({ onNavigateHome }: AdminPageProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [busyId, setBusyId] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+
+  // Модалка ручной записи клиента / закрытия слота
+  const [createOpen, setCreateOpen] = useState(false);
+  const [createMode, setCreateMode] = useState<'client' | 'block'>('client');
+  const [manualName, setManualName] = useState('');
+  const [manualPhone, setManualPhone] = useState('');
+  const [manualBarberId, setManualBarberId] = useState<string>('any');
+  const [manualDate, setManualDate] = useState<string>(() => getMoscowNow().isoDate);
+  const [manualTime, setManualTime] = useState<string>('12:00');
+  const [manualServiceIds, setManualServiceIds] = useState<string[]>(['mens-haircut']);
+  const [manualBlockDuration, setManualBlockDuration] = useState<number>(60);
+  const [manualComment, setManualComment] = useState('');
+  const [manualSubmitting, setManualSubmitting] = useState(false);
+  const [manualError, setManualError] = useState<string | null>(null);
+
+  const adminDays = useMemo(() => getNextSevenDays(30), [createOpen]);
+
+  const manualTotals = useMemo(() => {
+    const idSet = new Set(manualServiceIds);
+    let price = 0;
+    let duration = 0;
+    for (const s of SERVICES) {
+      if (idSet.has(s.id)) {
+        price += s.price;
+        duration += s.duration;
+      }
+    }
+    return { price, duration };
+  }, [manualServiceIds]);
+
+  const openCreateModal = (mode: 'client' | 'block') => {
+    setCreateMode(mode);
+    setManualName('');
+    setManualPhone('');
+    setManualBarberId('any');
+    setManualDate(getMoscowNow().isoDate);
+    setManualTime('12:00');
+    setManualServiceIds(['mens-haircut']);
+    setManualBlockDuration(60);
+    setManualComment('');
+    setManualError(null);
+    setCreateOpen(true);
+  };
+
+  useEffect(() => {
+    if (!createOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !manualSubmitting) {
+        setCreateOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [createOpen, manualSubmitting]);
+
+  const handleToggleManualService = (serviceId: string) => {
+    setManualServiceIds((prev) =>
+      prev.includes(serviceId)
+        ? prev.filter((id) => id !== serviceId)
+        : [...prev, serviceId]
+    );
+  };
+
+  const handleManualSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setManualError(null);
+    setManualSubmitting(true);
+    try {
+      const created = await adminCreateBooking({
+        mode: createMode,
+        client_name: manualName,
+        client_phone: manualPhone,
+        barber_id: manualBarberId,
+        booking_date: manualDate,
+        booking_time: manualTime,
+        service_ids: manualServiceIds,
+        block_duration: manualBlockDuration,
+        comment: manualComment,
+      });
+      setBookings((prev) => [created, ...prev]);
+      setCreateOpen(false);
+    } catch (err) {
+      setManualError(
+        err instanceof Error ? err.message : 'Не удалось создать запись.'
+      );
+    } finally {
+      setManualSubmitting(false);
+    }
+  };
 
   // В production локальный обход без Supabase отключён полностью
   const allowDevLocalMode = !isSupabaseConfigured && import.meta.env.DEV;
@@ -404,7 +513,10 @@ export function AdminPage({ onNavigateHome }: AdminPageProps) {
         b.booking_date >= todayIso &&
         (b.status === 'new' || b.status === 'confirmed')
     ).length;
-    const todayRevenue = todayRows.reduce((acc, b) => acc + b.total_price, 0);
+    const todayRevenue = todayRows.reduce(
+      (acc, b) => acc + (isSlotBlockRecord(b) ? 0 : b.total_price),
+      0
+    );
     return {
       todayCount: todayRows.length,
       newCount,
@@ -663,7 +775,7 @@ export function AdminPage({ onNavigateHome }: AdminPageProps) {
           <div className="mx-auto max-w-5xl space-y-4">
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
-                <h1 className="text-xl font-semibold tracking-tight text-[#18181B] dark:text-[#F4F4F5] sm:text-2xl">
+                <h1 className="font-display text-xl font-semibold tracking-tight text-[#18181B] dark:text-[#F4F4F5] sm:text-2xl">
                   Записи клиентов
                 </h1>
                 <p className="mt-0.5 text-xs text-[#78716C] dark:text-[#8A8A94]">
@@ -673,7 +785,22 @@ export function AdminPage({ onNavigateHome }: AdminPageProps) {
                 </p>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => openCreateModal('client')}
+                  className="btn-primary inline-flex h-9 items-center gap-1.5 rounded-xl px-3 text-xs touch-manipulation"
+                >
+                  <Plus className="h-3.5 w-3.5" strokeWidth={2.2} />
+                  <span>Новая запись</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openCreateModal('block')}
+                  className="btn-secondary inline-flex h-9 items-center rounded-xl px-3 text-xs touch-manipulation"
+                >
+                  Закрыть слот
+                </button>
                 <button
                   type="button"
                   onClick={() => setSortAsc((v) => !v)}
@@ -904,7 +1031,7 @@ export function AdminPage({ onNavigateHome }: AdminPageProps) {
 
                         <div className="text-right font-mono">
                           <div className="text-base font-semibold tabular-nums text-[#966120] dark:text-[#C88A3B]">
-                            {formatPrice(row.total_price)}
+                            {isSlotBlockRecord(row) ? 'Закрыт' : formatPrice(row.total_price)}
                           </div>
                           <div className="font-sans text-[11px] text-[#78716C] dark:text-[#8A8A94]">
                             {formatDurationRu(row.duration_minutes)}
@@ -982,6 +1109,305 @@ export function AdminPage({ onNavigateHome }: AdminPageProps) {
             )}
           </div>
         </main>
+      )}
+
+      {/* Плотная непрозрачная модалка ручной записи / закрытия слота */}
+      {isAuthorized && createOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={createMode === 'client' ? 'Новая запись клиента' : 'Закрыть слот'}
+          className="fixed inset-0 z-50 flex items-end justify-center bg-[#0A0A0B]/75 p-0 sm:items-center sm:p-4"
+        >
+          <div
+            className="absolute inset-0"
+            onClick={() => {
+              if (!manualSubmitting) setCreateOpen(false);
+            }}
+          />
+          <div className="card-solid card-alive relative z-10 flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-2xl sm:max-w-lg sm:rounded-2xl">
+            <CornerGlow variant="wide" />
+
+            <div className="flex items-center justify-between gap-3 border-b border-[#E4E0D8] px-4 py-3 dark:border-[#222226] sm:px-5">
+              <div>
+                <p className="font-mono text-[10px] uppercase tracking-[0.2em] opacity-40">
+                  ADMIN / {createMode === 'client' ? 'ЗАПИСЬ' : 'БЛОКИРОВКА'}
+                </p>
+                <h2 className="font-display mt-0.5 text-base font-semibold tracking-tight">
+                  {createMode === 'client' ? 'Новая запись клиента' : 'Закрыть слот'}
+                </h2>
+              </div>
+              <button
+                type="button"
+                disabled={manualSubmitting}
+                onClick={() => setCreateOpen(false)}
+                aria-label="Закрыть окно"
+                className="btn-secondary flex h-9 w-9 items-center justify-center rounded-xl touch-manipulation"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="border-b border-[#E4E0D8] bg-[#FAF8F4] px-4 py-2.5 dark:border-[#222226] dark:bg-[#101012] sm:px-5">
+              <div className="grid grid-cols-2 gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCreateMode('client');
+                    setManualError(null);
+                  }}
+                  className={[
+                    'h-9 rounded-xl text-xs font-medium transition-colors touch-manipulation',
+                    createMode === 'client' ? 'btn-primary' : 'surface-inset',
+                  ].join(' ')}
+                >
+                  Запись клиента
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCreateMode('block');
+                    setManualError(null);
+                  }}
+                  className={[
+                    'h-9 rounded-xl text-xs font-medium transition-colors touch-manipulation',
+                    createMode === 'block' ? 'btn-primary' : 'surface-inset',
+                  ].join(' ')}
+                >
+                  Закрыть слот
+                </button>
+              </div>
+            </div>
+
+            <form
+              id="berkut-admin-create-form"
+              onSubmit={(e) => void handleManualSubmit(e)}
+              className="min-h-0 flex-1 space-y-3.5 overflow-y-auto px-4 py-4 text-xs sm:px-5"
+            >
+              {createMode === 'client' ? (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <label className="block space-y-1">
+                    <span className="font-medium text-[#57534E] dark:text-[#A1A1AA]">
+                      Имя клиента
+                    </span>
+                    <input
+                      type="text"
+                      required
+                      maxLength={60}
+                      value={manualName}
+                      onChange={(e) => setManualName(filterNameInput(e.target.value))}
+                      placeholder="Например, Алексей"
+                      className="input-solid h-10 w-full rounded-xl px-3 text-sm"
+                    />
+                  </label>
+                  <label className="block space-y-1">
+                    <span className="font-medium text-[#57534E] dark:text-[#A1A1AA]">
+                      Телефон
+                    </span>
+                    <input
+                      type="tel"
+                      required
+                      value={manualPhone}
+                      onChange={(e) => setManualPhone(formatRuPhoneMask(e.target.value))}
+                      placeholder="+7 (999) 123-45-67"
+                      className="input-solid h-10 w-full rounded-xl px-3 font-mono text-sm"
+                    />
+                  </label>
+                </div>
+              ) : (
+                <label className="block space-y-1">
+                  <span className="font-medium text-[#57534E] dark:text-[#A1A1AA]">
+                    Подпись блокировки (необязательно)
+                  </span>
+                  <input
+                    type="text"
+                    maxLength={60}
+                    value={manualName}
+                    onChange={(e) => setManualName(e.target.value)}
+                    placeholder="Бронь — зал / Обед / Перерыв"
+                    className="input-solid h-10 w-full rounded-xl px-3 text-sm"
+                  />
+                </label>
+              )}
+
+              <div className="grid gap-3 sm:grid-cols-3">
+                <label className="block space-y-1">
+                  <span className="font-medium text-[#57534E] dark:text-[#A1A1AA]">
+                    Дата
+                  </span>
+                  <select
+                    value={manualDate}
+                    onChange={(e) => setManualDate(e.target.value)}
+                    className="input-solid h-10 w-full rounded-xl px-2.5 text-xs"
+                  >
+                    {adminDays.map((d) => (
+                      <option key={d.iso} value={d.iso}>
+                        {d.relativeLabel ? `${d.relativeLabel} · ` : ''}
+                        {d.dayNum} {d.monthShort} ({d.weekdayShort})
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="block space-y-1">
+                  <span className="font-medium text-[#57534E] dark:text-[#A1A1AA]">
+                    Время (МСК)
+                  </span>
+                  <select
+                    value={manualTime}
+                    onChange={(e) => setManualTime(e.target.value)}
+                    className="input-solid h-10 w-full rounded-xl px-2.5 font-mono text-xs"
+                  >
+                    {TIME_SLOTS.map((slot) => (
+                      <option key={slot.label} value={slot.label}>
+                        {slot.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="block space-y-1">
+                  <span className="font-medium text-[#57534E] dark:text-[#A1A1AA]">
+                    Мастер / кресло
+                  </span>
+                  <select
+                    value={manualBarberId}
+                    onChange={(e) => setManualBarberId(e.target.value)}
+                    className="input-solid h-10 w-full rounded-xl px-2.5 text-xs"
+                  >
+                    {ALL_BARBER_CHOICES.map((b) => (
+                      <option key={b.id} value={b.id}>
+                        {b.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+
+              {createMode === 'client' ? (
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <span className="font-medium text-[#57534E] dark:text-[#A1A1AA]">
+                      Услуги ({manualServiceIds.length})
+                    </span>
+                    <span className="font-mono text-[11px] tabular-nums text-[#966120] dark:text-[#C88A3B]">
+                      {formatPrice(manualTotals.price)} · {formatDurationRu(manualTotals.duration)}
+                    </span>
+                  </div>
+                  <div className="max-h-48 divide-y divide-[#E4E0D8] overflow-y-auto rounded-xl border border-[#E4E0D8] dark:divide-[#222226] dark:border-[#222226]">
+                    {SERVICES.map((svc) => {
+                      const active = manualServiceIds.includes(svc.id);
+                      return (
+                        <button
+                          key={svc.id}
+                          type="button"
+                          onClick={() => handleToggleManualService(svc.id)}
+                          className={[
+                            'flex w-full items-center justify-between gap-2 px-3 py-2 text-left transition-colors',
+                            active
+                              ? 'bg-[#F8F2E7] dark:bg-[#1E1A14]'
+                              : 'bg-[#FFFFFF] hover:bg-[#FAF8F4] dark:bg-[#141416] dark:hover:bg-[#19191D]',
+                          ].join(' ')}
+                        >
+                          <span className="flex min-w-0 items-center gap-2">
+                            <span
+                              className={[
+                                'flex h-4 w-4 shrink-0 items-center justify-center rounded border',
+                                active
+                                  ? 'border-[#B5792E] bg-[#B5792E] text-white dark:border-[#C88A3B] dark:bg-[#C88A3B] dark:text-[#0A0A0B]'
+                                  : 'border-[#CFC9BC] text-transparent dark:border-[#323238]',
+                              ].join(' ')}
+                            >
+                              <Check className="h-2.5 w-2.5" strokeWidth={3} />
+                            </span>
+                            <span className="truncate font-medium text-[#18181B] dark:text-[#F4F4F5]">
+                              {svc.name}
+                            </span>
+                          </span>
+                          <span className="shrink-0 font-mono text-[11px] tabular-nums text-[#57534E] dark:text-[#A1A1AA]">
+                            {formatPrice(svc.price)}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-1.5">
+                  <span className="font-medium text-[#57534E] dark:text-[#A1A1AA]">
+                    Длительность блокировки
+                  </span>
+                  <div className="grid grid-cols-5 gap-1.5">
+                    {[30, 60, 90, 120, 180].map((mins) => (
+                      <button
+                        key={mins}
+                        type="button"
+                        onClick={() => setManualBlockDuration(mins)}
+                        className={[
+                          'h-9 rounded-lg font-mono text-[11px] font-medium touch-manipulation',
+                          manualBlockDuration === mins ? 'btn-primary' : 'surface-inset',
+                        ].join(' ')}
+                      >
+                        {mins < 60 ? `${mins}м` : `${mins / 60}ч`}
+                      </button>
+                    ))}
+                  </div>
+                  <p className="text-[11px] leading-relaxed text-[#78716C] dark:text-[#76767F]">
+                    Закрытый слот блокирует 1 кресло в онлайн-записи и не учитывается в «Плане дня».
+                  </p>
+                </div>
+              )}
+
+              <label className="block space-y-1">
+                <span className="font-medium text-[#57534E] dark:text-[#A1A1AA]">
+                  {createMode === 'client' ? 'Комментарий' : 'Причина (необязательно)'}
+                </span>
+                <input
+                  type="text"
+                  maxLength={200}
+                  value={manualComment}
+                  onChange={(e) => setManualComment(e.target.value)}
+                  placeholder={
+                    createMode === 'client'
+                      ? 'Запись по телефону / с улицы'
+                      : 'Например: обед, выходной мастера'
+                  }
+                  className="input-solid h-10 w-full rounded-xl px-3 text-sm"
+                />
+              </label>
+
+              {manualError && (
+                <div
+                  role="alert"
+                  className="surface-selected rounded-xl p-3 text-xs font-medium"
+                >
+                  {manualError}
+                </div>
+              )}
+            </form>
+
+            <div className="border-t border-[#E4E0D8] bg-[#FAF8F4] px-4 pt-3 pb-[max(0.85rem,env(safe-area-inset-bottom))] dark:border-[#222226] dark:bg-[#101012] sm:px-5">
+              <button
+                type="submit"
+                form="berkut-admin-create-form"
+                disabled={
+                  manualSubmitting ||
+                  (createMode === 'client' && manualServiceIds.length === 0)
+                }
+                className="btn-primary inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl px-4 text-xs touch-manipulation disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {manualSubmitting ? (
+                  <>
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    <span>Сохранение…</span>
+                  </>
+                ) : createMode === 'client' ? (
+                  <span>Сохранить запись — {formatPrice(manualTotals.price)}</span>
+                ) : (
+                  <span>Закрыть слот ({formatDurationRu(manualBlockDuration)})</span>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );
