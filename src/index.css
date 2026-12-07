@@ -415,3 +415,26 @@
     border-radius: 9999px;
   }
 }
+
+@keyframes berkut-toast-bar {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+.vpn-toast-bar {
+  transform-origin: 0% 50%;
+  animation-name: berkut-toast-bar;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vpn-toast-bar {
+    display: none;
+  }
+}

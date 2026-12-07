@@ -7,6 +7,7 @@ import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { LiveBackgroundSlot } from './components/LiveBackgroundSlot';
 import { ServiceBuilder } from './components/ServiceBuilder';
+import { VpnToast } from './components/VpnToast';
 import { WorksGallery } from './components/WorksGallery';
 import { Berkut3DHero } from './components/ui/berkut-3d-hero';
 import { ThemeProvider, useTheme } from './context/ThemeContext';
@@ -132,6 +133,7 @@ function BarbershopAppContent() {
         ) : (
           <>
             <Header />
+            <VpnToast suppressed={bookingOpen} />
 
             <main>
               <Berkut3DHero

@@ -8,7 +8,7 @@ const PRODUCTION_CSP = [
   "style-src 'self' 'unsafe-inline'",
   "font-src 'self'",
   "img-src 'self' data: blob:",
-  "connect-src 'self' https://*.supabase.co wss://*.supabase.co",
+  "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.country.is https://get.geojs.io",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",

@@ -73,6 +73,55 @@
         text-transform: uppercase;
         opacity: 0.45;
       }
+      .boot__caption--warn {
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-size: 16px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        text-transform: none;
+        opacity: 0.96;
+      }
+      .boot__hint {
+        max-width: 280px;
+        text-align: center;
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-size: 13px;
+        line-height: 1.45;
+        opacity: 0.6;
+      }
+      .boot__actions {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        margin-top: 6px;
+      }
+      .boot__actions[hidden] {
+        display: none;
+      }
+      .boot__btn {
+        cursor: pointer;
+        border: 0;
+        border-radius: 12px;
+        padding: 10px 20px;
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-size: 13px;
+        font-weight: 600;
+        background: #c88a3b;
+        color: #0a0a0b;
+      }
+      html.light .boot__btn {
+        background: #18181b;
+        color: #ffffff;
+      }
+      .boot__tel {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 12px;
+        letter-spacing: 0.04em;
+        color: inherit;
+        opacity: 0.6;
+        text-decoration: none;
+      }
       .boot--noscript {
         font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
         font-size: 14px;
@@ -85,11 +134,16 @@
   </head>
   <body class="antialiased selection:bg-[#C88A3B] selection:text-[#0A0A0B]">
     <div id="root">
-      <div class="boot" role="status" aria-live="polite">
+      <div id="berkut-boot" class="boot" role="status" aria-live="polite">
         <img class="boot__logo" src="/berkut-logo.webp" width="56" height="56" alt="" />
         <div class="boot__title">БЕРКУТ</div>
         <div class="boot__line"></div>
-        <div class="boot__caption">Загрузка…</div>
+        <div id="berkut-boot-caption" class="boot__caption">Загрузка…</div>
+        <div id="berkut-boot-hint" class="boot__hint" hidden></div>
+        <div id="berkut-boot-actions" class="boot__actions" hidden>
+          <button id="berkut-boot-reload" type="button" class="boot__btn">Обновить</button>
+          <a class="boot__tel" href="tel:+79966786682">+7 (996) 678-66-82</a>
+        </div>
       </div>
     </div>
     <noscript>
