@@ -43,6 +43,7 @@ export const BARBERSHOP_INFO = {
     twoGisReviews: 'https://2gis.ru/moscow/firm/70000001062281063/tab/reviews',
     telegram: 'https://t.me/barbershop_berkut',
     whatsapp: 'https://wa.me/79966786682',
+    sonlineWidget: 'https://widget.sonline.su/ru/services/?placeid=175183665',
   },
   logoWebp: '/berkut-logo.webp',
   logoFallback: '/berkut-logo.jpg',

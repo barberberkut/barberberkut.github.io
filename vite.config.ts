@@ -9,7 +9,7 @@ const PRODUCTION_CSP = [
   "font-src 'self'",
   "img-src 'self' data: blob:",
   "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.country.is https://get.geojs.io",
-  "frame-src https://yandex.ru https://*.yandex.ru",
+  "frame-src https://yandex.ru https://*.yandex.ru https://widget.sonline.su https://*.sonline.su",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
