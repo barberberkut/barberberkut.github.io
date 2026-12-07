@@ -1,17 +1,12 @@
 (function () {
+  // Сайт всегда работает в тёмной теме; удаляем старое значение из localStorage, если было.
   try {
-    var saved = window.localStorage.getItem('berkut-theme');
-    var theme = saved === 'light' ? 'light' : 'dark';
-    var html = document.documentElement;
-    html.classList.remove('dark', 'light');
-    html.classList.add(theme);
-    var meta = document.getElementById('theme-color-meta');
-    if (meta) {
-      meta.setAttribute('content', theme === 'dark' ? '#0A0A0B' : '#F4F1EA');
-    }
+    window.localStorage.removeItem('berkut-theme');
   } catch (e) {
     // ignore storage restriction
   }
+  document.documentElement.classList.remove('light');
+  document.documentElement.classList.add('dark');
 
   // Если JS-бандл завис на загрузке дольше 5 сек (например, из-за медленного VPN),
   // прямо на статичной заставке показываем подсказку «Лучше без VPN».

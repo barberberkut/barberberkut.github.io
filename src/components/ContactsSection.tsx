@@ -1,16 +1,13 @@
 import { useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
-import { useTheme } from '../context/ThemeContext';
 import { BARBERSHOP_INFO } from '../data/barbershop';
 import { CornerGlow } from './ui/CornerGlow';
 
-export function ContactsSection() {
-  const { isDark } = useTheme();
-  const [copied, setCopied] = useState(false);
+const MAP_WIDGET_SRC =
+  'https://yandex.ru/map-widget/v1/?ll=37.741853%2C55.652437&z=16&oid=22175258080&ol=biz&theme=dark';
 
-  const mapWidgetSrc = `https://yandex.ru/map-widget/v1/?ll=37.741853%2C55.652437&z=16&oid=22175258080&ol=biz${
-    isDark ? '&theme=dark' : ''
-  }`;
+export function ContactsSection() {
+  const [copied, setCopied] = useState(false);
 
   const handleCopyAddress = async () => {
     try {
@@ -211,9 +208,8 @@ export function ContactsSection() {
           </div>
           <div className="relative h-[260px] w-full bg-[#EFECE5] dark:bg-[#101012] sm:h-[320px]">
             <iframe
-              key={isDark ? 'ymap-dark' : 'ymap-light'}
               title="Барбершоп БЕРКУТ на Яндекс.Картах — Москва, Люблинская ул., 102А"
-              src={mapWidgetSrc}
+              src={MAP_WIDGET_SRC}
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
               allowFullScreen

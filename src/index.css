@@ -8,18 +8,9 @@
     -webkit-tap-highlight-color: transparent;
     text-rendering: optimizeLegibility;
     overscroll-behavior-y: none;
-  }
-
-  html.dark {
     color-scheme: dark;
     background-color: #0A0A0B;
     color: #F4F4F5;
-  }
-
-  html.light {
-    color-scheme: light;
-    background-color: #F4F1EA;
-    color: #18181B;
   }
 
   body {
@@ -53,37 +44,37 @@
 @layer components {
   /* Плотная матовая карточка (100% непрозрачная, без стекла и градиентов растворения) */
   .card-solid {
-    @apply border border-[#E4E0D8] bg-[#FFFFFF] text-[#18181B] shadow-[0_1px_2px_rgba(24,24,27,0.05),0_8px_24px_rgba(24,24,27,0.04)] dark:border-[#222226] dark:bg-[#141416] dark:text-[#F4F4F5] dark:shadow-[0_1px_0_#1F1F24,0_12px_32px_rgba(0,0,0,0.45)];
+    @apply border border-[#222226] bg-[#141416] text-[#F4F4F5] shadow-[0_1px_0_#1F1F24,0_12px_32px_rgba(0,0,0,0.45)];
   }
 
   /* Плотная вложенная поверхность (чипы, слоты, вторичные плашки) */
   .surface-inset {
-    @apply border border-[#DDD8CE] bg-[#F4F1EA] text-[#18181B] dark:border-[#28282E] dark:bg-[#1B1B1F] dark:text-[#F4F4F5];
+    @apply border border-[#28282E] bg-[#1B1B1F] text-[#F4F4F5];
   }
 
   /* Плотная выделенная поверхность (активный выбор, сводка, алерт) */
   .surface-selected {
-    @apply border border-[#B5792E] bg-[#F8F2E7] text-[#18181B] dark:border-[#C88A3B] dark:bg-[#1E1A14] dark:text-[#F4F4F5];
+    @apply border border-[#C88A3B] bg-[#1E1A14] text-[#F4F4F5];
   }
 
   /* Плотные поля ввода и списки */
   .input-solid {
-    @apply border border-[#D8D3C8] bg-[#FAF8F4] text-[#18181B] placeholder:text-[#8C857B] focus:border-[#18181B] dark:border-[#27272C] dark:bg-[#0E0E10] dark:text-[#F4F4F5] dark:placeholder:text-[#66666F] dark:focus:border-[#C88A3B];
+    @apply border border-[#27272C] bg-[#0E0E10] text-[#F4F4F5] placeholder:text-[#66666F] focus:border-[#C88A3B];
   }
 
-  /* Главная акцентная кнопка: глубокий графит в светлой теме, матовая бронза в тёмной */
+  /* Главная акцентная кнопка: матовая бронза */
   .btn-primary {
-    @apply border border-[#18181B] bg-[#18181B] font-semibold text-[#FFFFFF] hover:border-[#27272A] hover:bg-[#27272A] active:scale-[0.98] active:bg-[#09090B] dark:border-[#C88A3B] dark:bg-[#C88A3B] dark:text-[#0A0A0B] dark:hover:border-[#D59748] dark:hover:bg-[#D59748] dark:active:bg-[#B47A2E] transition-[transform,background-color,border-color,color] duration-150;
+    @apply border border-[#C88A3B] bg-[#C88A3B] font-semibold text-[#0A0A0B] hover:border-[#D59748] hover:bg-[#D59748] active:scale-[0.98] active:bg-[#B47A2E] transition-[transform,background-color,border-color,color] duration-150;
   }
 
   /* Вторичная тактильная кнопка */
   .btn-secondary {
-    @apply border border-[#DCD7CC] bg-[#F4F1EA] font-medium text-[#18181B] hover:border-[#C8C1B4] hover:bg-[#EAE5DB] active:scale-[0.98] dark:border-[#2B2B31] dark:bg-[#1C1C20] dark:text-[#F4F4F5] dark:hover:border-[#3A3A42] dark:hover:bg-[#24242A] transition-[transform,background-color,border-color,color] duration-150;
+    @apply border border-[#2B2B31] bg-[#1C1C20] font-medium text-[#F4F4F5] hover:border-[#3A3A42] hover:bg-[#24242A] active:scale-[0.98] transition-[transform,background-color,border-color,color] duration-150;
   }
 
   /* Плотная верхняя и нижняя панели */
   .bar-solid {
-    @apply border-[#E4E0D8] bg-[#FFFFFF] text-[#18181B] dark:border-[#222226] dark:bg-[#141416] dark:text-[#F4F4F5];
+    @apply border-[#222226] bg-[#141416] text-[#F4F4F5];
   }
 }
 
@@ -146,57 +137,8 @@
   animation-name: berkut-glow-breathe-tr;
 }
 
-/* Светлая тема: тёплая матовая бронза (#B5792E) на фарфоровой карточке */
+/* Мягкое латунное свечение (#C88A3B) на матовом графите */
 .corner-glow--default.corner-glow--tl .corner-glow__fill {
-  background:
-    radial-gradient(
-      210px 135px at 0% 0%,
-      rgba(181, 121, 46, 0.115) 0%,
-      rgba(181, 121, 46, 0.042) 36%,
-      rgba(181, 121, 46, 0.01) 64%,
-      transparent 82%
-    ),
-    radial-gradient(
-      140px 95px at 100% 100%,
-      rgba(181, 121, 46, 0.048) 0%,
-      transparent 72%
-    );
-}
-
-.corner-glow--default.corner-glow--tr .corner-glow__fill {
-  background:
-    radial-gradient(
-      210px 135px at 100% 0%,
-      rgba(181, 121, 46, 0.115) 0%,
-      rgba(181, 121, 46, 0.042) 36%,
-      rgba(181, 121, 46, 0.01) 64%,
-      transparent 82%
-    ),
-    radial-gradient(
-      140px 95px at 0% 100%,
-      rgba(181, 121, 46, 0.048) 0%,
-      transparent 72%
-    );
-}
-
-.corner-glow--wide.corner-glow--tl .corner-glow__fill {
-  background:
-    radial-gradient(
-      340px 190px at 0% 0%,
-      rgba(181, 121, 46, 0.11) 0%,
-      rgba(181, 121, 46, 0.038) 38%,
-      rgba(181, 121, 46, 0.008) 66%,
-      transparent 84%
-    ),
-    radial-gradient(
-      220px 130px at 100% 100%,
-      rgba(181, 121, 46, 0.05) 0%,
-      transparent 74%
-    );
-}
-
-/* Тёмная тема: мягкое латунное свечение (#C88A3B) на матовом графите */
-.dark .corner-glow--default.corner-glow--tl .corner-glow__fill {
   background:
     radial-gradient(
       220px 140px at 0% 0%,
@@ -212,7 +154,7 @@
     );
 }
 
-.dark .corner-glow--default.corner-glow--tr .corner-glow__fill {
+.corner-glow--default.corner-glow--tr .corner-glow__fill {
   background:
     radial-gradient(
       220px 140px at 100% 0%,
@@ -228,7 +170,7 @@
     );
 }
 
-.dark .corner-glow--wide.corner-glow--tl .corner-glow__fill {
+.corner-glow--wide.corner-glow--tl .corner-glow__fill {
   background:
     radial-gradient(
       360px 200px at 0% 0%,
@@ -249,14 +191,14 @@
   padding: 1px;
   background:
     radial-gradient(
-      155px 105px at 0% 0%,
-      rgba(181, 121, 46, 0.58) 0%,
-      rgba(181, 121, 46, 0.2) 38%,
+      165px 110px at 0% 0%,
+      rgba(226, 170, 94, 0.68) 0%,
+      rgba(200, 138, 59, 0.24) 38%,
       transparent 74%
     ),
     radial-gradient(
-      105px 75px at 100% 100%,
-      rgba(181, 121, 46, 0.22) 0%,
+      110px 75px at 100% 100%,
+      rgba(200, 138, 59, 0.24) 0%,
       transparent 68%
     );
   -webkit-mask:
@@ -275,51 +217,6 @@
 .corner-glow--tr .corner-glow__rim {
   background:
     radial-gradient(
-      155px 105px at 100% 0%,
-      rgba(181, 121, 46, 0.58) 0%,
-      rgba(181, 121, 46, 0.2) 38%,
-      transparent 74%
-    ),
-    radial-gradient(
-      105px 75px at 0% 100%,
-      rgba(181, 121, 46, 0.22) 0%,
-      transparent 68%
-    );
-}
-
-.corner-glow--wide.corner-glow--tl .corner-glow__rim {
-  background:
-    radial-gradient(
-      240px 140px at 0% 0%,
-      rgba(181, 121, 46, 0.58) 0%,
-      rgba(181, 121, 46, 0.18) 40%,
-      transparent 74%
-    ),
-    radial-gradient(
-      160px 100px at 100% 100%,
-      rgba(181, 121, 46, 0.22) 0%,
-      transparent 68%
-    );
-}
-
-.dark .corner-glow__rim {
-  background:
-    radial-gradient(
-      165px 110px at 0% 0%,
-      rgba(226, 170, 94, 0.68) 0%,
-      rgba(200, 138, 59, 0.24) 38%,
-      transparent 74%
-    ),
-    radial-gradient(
-      110px 75px at 100% 100%,
-      rgba(200, 138, 59, 0.24) 0%,
-      transparent 68%
-    );
-}
-
-.dark .corner-glow--tr .corner-glow__rim {
-  background:
-    radial-gradient(
       165px 110px at 100% 0%,
       rgba(226, 170, 94, 0.68) 0%,
       rgba(200, 138, 59, 0.24) 38%,
@@ -332,7 +229,7 @@
     );
 }
 
-.dark .corner-glow--wide.corner-glow--tl .corner-glow__rim {
+.corner-glow--wide.corner-glow--tl .corner-glow__rim {
   background:
     radial-gradient(
       250px 145px at 0% 0%,
@@ -365,21 +262,6 @@
   }
 }
 
-/* Круговая волна переключения темы (View Transitions API) */
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
-}
-
-::view-transition-old(root) {
-  z-index: 1;
-}
-
-::view-transition-new(root) {
-  z-index: 9999;
-}
-
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -406,12 +288,8 @@
   .subtle-scroll::-webkit-scrollbar-track {
     background: transparent;
   }
-  .dark .subtle-scroll::-webkit-scrollbar-thumb {
+  .subtle-scroll::-webkit-scrollbar-thumb {
     background: #2C2C32;
-    border-radius: 9999px;
-  }
-  .light .subtle-scroll::-webkit-scrollbar-thumb {
-    background: #D4CEC2;
     border-radius: 9999px;
   }
 }

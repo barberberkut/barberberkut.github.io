@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useScroll, useSpring } from 'framer-motion';
-import { Menu, Moon, Sun, X } from 'lucide-react';
-import { useTheme } from '../context/ThemeContext';
+import { Menu, X } from 'lucide-react';
 import { BARBERSHOP_INFO } from '../data/barbershop';
 import { BrandLogo } from './BrandLogo';
 
@@ -15,7 +14,6 @@ const NAV_ITEMS = [
 type NavId = (typeof NAV_ITEMS)[number]['id'] | null;
 
 export function Header() {
-  const { isDark, toggleTheme } = useTheme();
   const [activeId, setActiveId] = useState<NavId>(null);
   const [hasScrolled, setHasScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -139,44 +137,20 @@ export function Header() {
           })}
         </nav>
 
-        <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={(e) => toggleTheme(e)}
-            aria-label={isDark ? 'Светлая тема' : 'Тёмная тема'}
-            title={isDark ? 'Светлая тема' : 'Тёмная тема'}
-            className="btn-secondary flex h-9 w-9 items-center justify-center rounded-xl touch-manipulation"
-          >
-            <motion.span
-              key={isDark ? 'sun' : 'moon'}
-              initial={{ rotate: -20, opacity: 0, scale: 0.88 }}
-              animate={{ rotate: 0, opacity: 1, scale: 1 }}
-              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-              className="flex items-center justify-center"
-            >
-              {isDark ? (
-                <Sun className="h-4 w-4 text-[#C88A3B]" strokeWidth={1.8} />
-              ) : (
-                <Moon className="h-4 w-4 text-[#18181B]" strokeWidth={1.8} />
-              )}
-            </motion.span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen((v) => !v)}
-            aria-label={mobileMenuOpen ? 'Закрыть меню' : 'Открыть меню'}
-            aria-expanded={mobileMenuOpen}
-            aria-controls="berkut-mobile-nav"
-            className="btn-secondary flex h-9 w-9 items-center justify-center rounded-xl md:hidden touch-manipulation"
-          >
-            {mobileMenuOpen ? (
-              <X className="h-4 w-4" strokeWidth={1.8} />
-            ) : (
-              <Menu className="h-4 w-4" strokeWidth={1.8} />
-            )}
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => setMobileMenuOpen((v) => !v)}
+          aria-label={mobileMenuOpen ? 'Закрыть меню' : 'Открыть меню'}
+          aria-expanded={mobileMenuOpen}
+          aria-controls="berkut-mobile-nav"
+          className="btn-secondary flex h-9 w-9 items-center justify-center rounded-xl md:hidden touch-manipulation"
+        >
+          {mobileMenuOpen ? (
+            <X className="h-4 w-4" strokeWidth={1.8} />
+          ) : (
+            <Menu className="h-4 w-4" strokeWidth={1.8} />
+          )}
+        </button>
       </div>
 
       {/* Компактное непрозрачное мобильное меню навигации */}

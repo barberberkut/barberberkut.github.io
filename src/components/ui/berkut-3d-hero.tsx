@@ -9,7 +9,6 @@ const BerkutHeroCanvas = lazy(() =>
 )
 
 interface Berkut3DHeroProps {
-  isDark?: boolean
   onScrollToPrice: () => void
 }
 
@@ -17,11 +16,11 @@ function CanvasSkeleton() {
   return (
     <>
       <div className="flex h-[270px] w-full items-center justify-center sm:h-[340px]">
-        <span className="font-mono text-xs uppercase tracking-[0.3em] text-black/45 dark:text-white/45">
+        <span className="font-mono text-xs uppercase tracking-[0.3em] text-white/45">
           БЕРКУТ · МАРЬИНО
         </span>
       </div>
-      <span className="mt-1 font-mono text-[9px] uppercase tracking-[0.22em] text-black/35 dark:text-white/35">
+      <span className="mt-1 font-mono text-[9px] uppercase tracking-[0.22em] text-white/35">
         Загрузка 3D-сцены...
       </span>
     </>
@@ -29,7 +28,7 @@ function CanvasSkeleton() {
 }
 
 /** Тянем 3D-модель уже после первого кадра, чтобы текст и прайс появлялись сразу. */
-function DeferredCanvas({ isDark }: { isDark: boolean }) {
+function DeferredCanvas() {
   const [ready, setReady] = useState(false)
 
   useEffect(() => {
@@ -49,12 +48,12 @@ function DeferredCanvas({ isDark }: { isDark: boolean }) {
 
   return (
     <Suspense fallback={<CanvasSkeleton />}>
-      <BerkutHeroCanvas isDark={isDark} />
+      <BerkutHeroCanvas />
     </Suspense>
   )
 }
 
-export function Berkut3DHero({ isDark = true, onScrollToPrice }: Berkut3DHeroProps) {
+export function Berkut3DHero({ onScrollToPrice }: Berkut3DHeroProps) {
   return (
     <section
       id="top"
@@ -64,14 +63,14 @@ export function Berkut3DHero({ isDark = true, onScrollToPrice }: Berkut3DHeroPro
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
-        className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.2em] text-black/50 dark:text-white/50"
+        className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.2em] text-white/50"
       >
         <span>МАРЬИНО · ЛЮБЛИНСКАЯ 102А</span>
         <span>10:00 — 22:00</span>
       </motion.div>
 
       <div className="relative my-auto flex flex-col items-center justify-center">
-        <DeferredCanvas isDark={isDark} />
+        <DeferredCanvas />
       </div>
 
       <motion.div

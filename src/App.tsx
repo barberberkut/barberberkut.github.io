@@ -11,7 +11,6 @@ import { SonlineBookingSheet } from './components/SonlineBookingSheet';
 import { VpnToast } from './components/VpnToast';
 import { WorksGallery } from './components/WorksGallery';
 import { Berkut3DHero } from './components/ui/berkut-3d-hero';
-import { ThemeProvider, useTheme } from './context/ThemeContext';
 import { SERVICES } from './data/barbershop';
 
 const AdminPage = lazy(() => import('./components/AdminPage'));
@@ -20,8 +19,7 @@ function isAdminRoute(pathname: string): boolean {
   return /^\/admin\/?$/i.test(pathname);
 }
 
-function BarbershopAppContent() {
-  const { isDark } = useTheme();
+export default function App() {
   const [routeIsAdmin, setRouteIsAdmin] = useState<boolean>(() =>
     typeof window !== 'undefined' ? isAdminRoute(window.location.pathname) : false
   );
@@ -90,13 +88,13 @@ function BarbershopAppContent() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="relative min-h-[100dvh] text-[#18181B] dark:text-[#F4F4F5] transition-colors duration-200">
+      <div className="relative min-h-[100dvh] text-[#F4F4F5]">
         <LiveBackgroundSlot />
 
         {routeIsAdmin ? (
           <Suspense
             fallback={
-              <div className="flex min-h-[100dvh] items-center justify-center text-xs text-[#78716C] dark:text-[#A1A1AA]">
+              <div className="flex min-h-[100dvh] items-center justify-center text-xs text-[#A1A1AA]">
                 Загрузка…
               </div>
             }
@@ -109,10 +107,7 @@ function BarbershopAppContent() {
             <VpnToast suppressed={bookingOpen} />
 
             <main>
-              <Berkut3DHero
-                isDark={isDark}
-                onScrollToPrice={scrollToServices}
-              />
+              <Berkut3DHero onScrollToPrice={scrollToServices} />
 
               <ServiceBuilder
                 selectedIds={selectedServiceIds}
@@ -150,13 +145,5 @@ function BarbershopAppContent() {
         )}
       </div>
     </MotionConfig>
-  );
-}
-
-export default function App() {
-  return (
-    <ThemeProvider>
-      <BarbershopAppContent />
-    </ThemeProvider>
   );
 }

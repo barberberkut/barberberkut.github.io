@@ -7,13 +7,10 @@ import {
   EyeOff,
   Loader2,
   Lock,
-  Moon,
   Plus,
   RefreshCw,
-  Sun,
   X,
 } from 'lucide-react';
-import { useTheme } from '../context/ThemeContext';
 import {
   ALL_BARBER_CHOICES,
   BARBERSHOP_INFO,
@@ -91,8 +88,6 @@ async function checkServerAdminRole(): Promise<boolean> {
 }
 
 export function AdminPage({ onNavigateHome }: AdminPageProps) {
-  const { isDark, toggleTheme } = useTheme();
-
   const [session, setSession] = useState<Session | null>(null);
   const [adminVerified, setAdminVerified] = useState(false);
   const [authChecking, setAuthChecking] = useState(isSupabaseConfigured);
@@ -602,19 +597,6 @@ export function AdminPage({ onNavigateHome }: AdminPageProps) {
                 Выйти
               </button>
             )}
-            <button
-              type="button"
-              onClick={(e) => toggleTheme(e)}
-              aria-label={isDark ? 'Светлая тема' : 'Тёмная тема'}
-              title={isDark ? 'Светлая тема' : 'Тёмная тема'}
-              className="btn-secondary flex h-9 w-9 items-center justify-center rounded-xl touch-manipulation"
-            >
-              {isDark ? (
-                <Sun className="h-4 w-4 text-[#C88A3B]" strokeWidth={1.8} />
-              ) : (
-                <Moon className="h-4 w-4 text-[#18181B]" strokeWidth={1.8} />
-              )}
-            </button>
           </div>
         </div>
       </header>

@@ -5,35 +5,11 @@ import * as THREE from "three"
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js"
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js"
 
-interface BerkutHeroCanvasProps {
-  isDark?: boolean
-}
-
 /** Тяжёлая часть героя (three.js + GLB). Грузится лениво, отдельным чанком. */
-export function BerkutHeroCanvas({ isDark = true }: BerkutHeroCanvasProps) {
+export function BerkutHeroCanvas() {
   const canvasHostRef = useRef<HTMLDivElement>(null)
-  const isDarkRef = useRef(isDark)
-  const materialsRef = useRef<{
-    steel: THREE.MeshPhysicalMaterial | null
-    bronze: THREE.MeshPhysicalMaterial | null
-  }>({ steel: null, bronze: null })
   const [isLoaded, setIsLoaded] = useState(false)
   const [loadFailed, setLoadFailed] = useState(false)
-
-  // Обновляем оттенки PBR-материалов мгновенно при смене темы, не перезапуская WebGL-сцену
-  useEffect(() => {
-    isDarkRef.current = isDark
-    const { steel, bronze } = materialsRef.current
-    if (steel) {
-      steel.color.setHex(isDark ? 0xd8dce3 : 0x3f434d)
-      steel.roughness = isDark ? 0.16 : 0.22
-      steel.needsUpdate = true
-    }
-    if (bronze) {
-      bronze.color.setHex(isDark ? 0xc88a3b : 0xb5792e)
-      bronze.needsUpdate = true
-    }
-  }, [isDark])
 
   useEffect(() => {
     const host = canvasHostRef.current
@@ -129,18 +105,17 @@ export function BerkutHeroCanvas({ isDark = true }: BerkutHeroCanvasProps) {
 
         // Включаем корректные отражения; если в GLB только базовый белый материал без текстур —
         // назначаем физически корректные PBR-материалы (сталь, бронза, матовый силикон) по узлам модели
-        const darkNow = isDarkRef.current
         const steelMat = new THREE.MeshPhysicalMaterial({
-          color: darkNow ? 0xd8dce3 : 0x3f434d,
+          color: 0xd8dce3,
           metalness: 0.96,
-          roughness: darkNow ? 0.16 : 0.22,
+          roughness: 0.16,
           clearcoat: 0.45,
           clearcoatRoughness: 0.12,
           envMapIntensity: 1.4,
           side: THREE.DoubleSide,
         })
         const bronzeMat = new THREE.MeshPhysicalMaterial({
-          color: darkNow ? 0xc88a3b : 0xb5792e,
+          color: 0xc88a3b,
           metalness: 0.92,
           roughness: 0.24,
           clearcoat: 0.25,
@@ -195,7 +170,6 @@ export function BerkutHeroCanvas({ isDark = true }: BerkutHeroCanvasProps) {
         })
 
         if (usedCustomPbr) {
-          materialsRef.current = { steel: steelMat, bronze: bronzeMat }
           loadedMats.add(steelMat)
           loadedMats.add(bronzeMat)
           loadedMats.add(rubberMat)
@@ -301,7 +275,6 @@ export function BerkutHeroCanvas({ isDark = true }: BerkutHeroCanvasProps) {
       window.removeEventListener("pointercancel", onPointerUp)
       if (host.contains(dom)) host.removeChild(dom)
       mixer?.stopAllAction()
-      materialsRef.current = { steel: null, bronze: null }
       loadedGeos.forEach((g) => g.dispose())
       loadedMats.forEach((m) => m.dispose())
       roomEnvironment.dispose()
