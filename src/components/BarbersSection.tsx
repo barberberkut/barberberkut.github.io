@@ -1,5 +1,5 @@
 import { BARBERS } from '../data/barbershop';
-import { CornerTicks } from './ui/CornerTicks';
+import { CornerGlow } from './ui/CornerGlow';
 
 export function BarbersSection() {
   return (
@@ -21,9 +21,9 @@ export function BarbersSection() {
           {BARBERS.map((barber, idx) => (
             <div
               key={barber.id}
-              className="card-solid relative flex min-w-0 items-center gap-3 rounded-2xl p-4 sm:flex-col sm:items-start sm:p-4"
+              className="card-solid card-alive relative flex min-w-0 items-center gap-3 overflow-hidden rounded-2xl p-4 sm:flex-col sm:items-start sm:p-4"
             >
-              <CornerTicks />
+              <CornerGlow delaySec={idx * -3.2} />
 
               <div className="hidden w-full items-center justify-between font-mono text-[10px] uppercase tracking-[0.2em] opacity-40 sm:flex">
                 <span>BRB-{String(idx + 1).padStart(2, '0')}</span>

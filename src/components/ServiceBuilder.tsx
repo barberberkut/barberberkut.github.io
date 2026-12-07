@@ -9,7 +9,7 @@ import {
 } from '../data/barbershop';
 import { getOpenStatus } from '../lib/date';
 import type { ServiceCategory, ServiceItem } from '../types';
-import { CornerTicks } from './ui/CornerTicks';
+import { CornerGlow } from './ui/CornerGlow';
 
 interface ServiceBuilderProps {
   selectedIds: string[];
@@ -230,9 +230,9 @@ export function ServiceBuilder({
           initial={{ opacity: 0.6, y: 4 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.18, ease: EASE_SNAPPY }}
-          className="card-solid relative mt-4 overflow-hidden rounded-2xl"
+          className="card-solid card-alive relative mt-4 overflow-hidden rounded-2xl"
         >
-          <CornerTicks />
+          <CornerGlow variant="wide" />
           {sections.map((group, groupIdx) => (
             <div
               key={group.id}

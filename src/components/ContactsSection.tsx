@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { BARBERSHOP_INFO } from '../data/barbershop';
-import { CornerTicks } from './ui/CornerTicks';
+import { CornerGlow } from './ui/CornerGlow';
 
 export function ContactsSection() {
   const [copied, setCopied] = useState(false);
@@ -32,8 +32,8 @@ export function ContactsSection() {
         </div>
 
         <div className="mt-3.5 grid gap-2.5 sm:gap-3 md:grid-cols-2">
-          <div className="card-solid relative flex min-w-0 flex-col justify-between gap-4 rounded-2xl p-4 text-sm sm:p-5">
-            <CornerTicks />
+          <div className="card-solid card-alive relative flex min-w-0 flex-col justify-between gap-4 overflow-hidden rounded-2xl p-4 text-sm sm:p-5">
+            <CornerGlow delaySec={-1.1} />
             <div className="space-y-3.5">
               <div>
                 <div className="flex items-center justify-between gap-2">
@@ -102,8 +102,8 @@ export function ContactsSection() {
             </div>
           </div>
 
-          <div className="card-solid relative flex min-w-0 flex-col justify-between gap-4 rounded-2xl p-4 sm:p-5">
-            <CornerTicks />
+          <div className="card-solid card-alive relative flex min-w-0 flex-col justify-between gap-4 overflow-hidden rounded-2xl p-4 sm:p-5">
+            <CornerGlow origin="tr" delaySec={-5.4} />
             <div>
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[11px] font-medium uppercase tracking-wider text-[#78716C] dark:text-[#76767F]">

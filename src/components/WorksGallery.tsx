@@ -3,6 +3,7 @@ import { AnimatePresence, motion, type PanInfo } from 'framer-motion';
 import { ArrowUpRight, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { BARBERSHOP_INFO, SERVICES, WORK_PHOTOS, formatPrice } from '../data/barbershop';
 import type { WorkPhoto } from '../types';
+import { CornerGlow } from './ui/CornerGlow';
 
 interface WorksGalleryProps {
   onBookService: (serviceId: string) => void;
@@ -131,8 +132,9 @@ export function WorksGallery({ onBookService }: WorksGalleryProps) {
                 delay: (idx % 4) * 0.04,
                 ease: EASE_SNAPPY,
               }}
-              className="card-solid group flex w-full flex-col overflow-hidden rounded-xl text-left transition-[transform,border-color] duration-150 hover:border-[#B5792E] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B5792E] active:scale-[0.98] dark:hover:border-[#C88A3B] dark:focus-visible:ring-[#C88A3B] touch-manipulation"
+              className="card-solid card-alive group relative flex w-full flex-col overflow-hidden rounded-xl text-left transition-[transform,border-color] duration-150 hover:border-[#B5792E] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B5792E] active:scale-[0.98] dark:hover:border-[#C88A3B] dark:focus-visible:ring-[#C88A3B] touch-manipulation"
             >
+              <CornerGlow variant="rim" delaySec={(idx % 4) * -2.4} />
               <div className="aspect-[3/4] w-full overflow-hidden bg-[#141416]">
                 <img
                   src={photo.src}

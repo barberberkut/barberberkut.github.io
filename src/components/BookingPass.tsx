@@ -4,7 +4,7 @@ import { downloadBookingIcs } from '../lib/calendar';
 import { formatDurationRu, formatIsoDateRu } from '../lib/date';
 import { displayPhone } from '../lib/validation';
 import type { BookingRecord } from '../types';
-import { CornerTicks } from './ui/CornerTicks';
+import { CornerGlow } from './ui/CornerGlow';
 
 interface BookingPassProps {
   booking: BookingRecord;
@@ -62,9 +62,9 @@ export function BookingPass({
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3, ease: EASE_SNAPPY }}
-        className="relative overflow-hidden rounded-2xl border border-[#DDD8CE] bg-[#FAF8F4] dark:border-[#28282E] dark:bg-[#0E0E10]"
+        className="card-alive relative overflow-hidden rounded-2xl border border-[#DDD8CE] bg-[#FAF8F4] dark:border-[#28282E] dark:bg-[#0E0E10]"
       >
-        <CornerTicks />
+        <CornerGlow delaySec={-2} />
         <div className="flex items-center justify-between border-b border-[#E4E0D8] bg-[#F4F1EA] px-5 py-3 dark:border-[#222226] dark:bg-[#1B1B1F]">
           <div className="text-xs font-semibold uppercase tracking-[0.2em] text-[#18181B] dark:text-[#F4F4F5]">
             {BARBERSHOP_INFO.brandName}

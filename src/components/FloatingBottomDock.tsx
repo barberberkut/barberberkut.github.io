@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { BARBERSHOP_INFO, formatPrice } from '../data/barbershop';
+import { CornerGlow } from './ui/CornerGlow';
 import { RollingNumber } from './ui/RollingNumber';
 
 interface FloatingBottomDockProps {
@@ -23,7 +24,8 @@ export function FloatingBottomDock({
 
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 sm:px-6 sm:pb-4">
-      <div className="bar-solid pointer-events-auto mx-auto w-full overflow-hidden border-t shadow-[0_-6px_24px_rgba(24,24,27,0.08)] dark:shadow-[0_-10px_28px_rgba(0,0,0,0.6)] sm:max-w-lg sm:rounded-2xl sm:border sm:shadow-[0_12px_32px_rgba(24,24,27,0.12)] dark:sm:shadow-[0_16px_40px_rgba(0,0,0,0.7)]">
+      <div className="bar-solid card-alive pointer-events-auto relative mx-auto w-full overflow-hidden border-t shadow-[0_-6px_24px_rgba(24,24,27,0.08)] dark:shadow-[0_-10px_28px_rgba(0,0,0,0.6)] sm:max-w-lg sm:rounded-2xl sm:border sm:shadow-[0_12px_32px_rgba(24,24,27,0.12)] dark:sm:shadow-[0_16px_40px_rgba(0,0,0,0.7)]">
+        <CornerGlow variant="rim" delaySec={-4} className="hidden sm:block" />
         <AnimatePresence initial={false}>
           {selectedCount > 0 && (
             <motion.button

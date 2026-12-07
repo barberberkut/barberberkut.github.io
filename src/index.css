@@ -87,6 +87,284 @@
   }
 }
 
+/* Деликатное живое растечение света на углу матовых элементов */
+@keyframes berkut-glow-breathe {
+  0%,
+  100% {
+    opacity: 0.56;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: translate3d(4px, 3px, 0) scale(1.07);
+  }
+}
+
+@keyframes berkut-glow-breathe-tr {
+  0%,
+  100% {
+    opacity: 0.56;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: translate3d(-4px, 3px, 0) scale(1.07);
+  }
+}
+
+@keyframes berkut-rim-breathe {
+  0%,
+  100% {
+    opacity: 0.42;
+  }
+  50% {
+    opacity: 0.95;
+  }
+}
+
+.corner-glow {
+  transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.corner-glow__fill,
+.corner-glow__rim {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.corner-glow__fill {
+  transform-origin: 0% 0%;
+  animation: berkut-glow-breathe 9.6s ease-in-out infinite;
+  animation-delay: var(--glow-delay, 0s);
+  will-change: transform, opacity;
+}
+
+.corner-glow--tr .corner-glow__fill {
+  transform-origin: 100% 0%;
+  animation-name: berkut-glow-breathe-tr;
+}
+
+/* Светлая тема: тёплая матовая бронза (#B5792E) на фарфоровой карточке */
+.corner-glow--default.corner-glow--tl .corner-glow__fill {
+  background:
+    radial-gradient(
+      210px 135px at 0% 0%,
+      rgba(181, 121, 46, 0.115) 0%,
+      rgba(181, 121, 46, 0.042) 36%,
+      rgba(181, 121, 46, 0.01) 64%,
+      transparent 82%
+    ),
+    radial-gradient(
+      140px 95px at 100% 100%,
+      rgba(181, 121, 46, 0.048) 0%,
+      transparent 72%
+    );
+}
+
+.corner-glow--default.corner-glow--tr .corner-glow__fill {
+  background:
+    radial-gradient(
+      210px 135px at 100% 0%,
+      rgba(181, 121, 46, 0.115) 0%,
+      rgba(181, 121, 46, 0.042) 36%,
+      rgba(181, 121, 46, 0.01) 64%,
+      transparent 82%
+    ),
+    radial-gradient(
+      140px 95px at 0% 100%,
+      rgba(181, 121, 46, 0.048) 0%,
+      transparent 72%
+    );
+}
+
+.corner-glow--wide.corner-glow--tl .corner-glow__fill {
+  background:
+    radial-gradient(
+      340px 190px at 0% 0%,
+      rgba(181, 121, 46, 0.11) 0%,
+      rgba(181, 121, 46, 0.038) 38%,
+      rgba(181, 121, 46, 0.008) 66%,
+      transparent 84%
+    ),
+    radial-gradient(
+      220px 130px at 100% 100%,
+      rgba(181, 121, 46, 0.05) 0%,
+      transparent 74%
+    );
+}
+
+/* Тёмная тема: мягкое латунное свечение (#C88A3B) на матовом графите */
+.dark .corner-glow--default.corner-glow--tl .corner-glow__fill {
+  background:
+    radial-gradient(
+      220px 140px at 0% 0%,
+      rgba(200, 138, 59, 0.14) 0%,
+      rgba(200, 138, 59, 0.052) 35%,
+      rgba(200, 138, 59, 0.014) 62%,
+      transparent 82%
+    ),
+    radial-gradient(
+      150px 100px at 100% 100%,
+      rgba(200, 138, 59, 0.055) 0%,
+      transparent 72%
+    );
+}
+
+.dark .corner-glow--default.corner-glow--tr .corner-glow__fill {
+  background:
+    radial-gradient(
+      220px 140px at 100% 0%,
+      rgba(200, 138, 59, 0.14) 0%,
+      rgba(200, 138, 59, 0.052) 35%,
+      rgba(200, 138, 59, 0.014) 62%,
+      transparent 82%
+    ),
+    radial-gradient(
+      150px 100px at 0% 100%,
+      rgba(200, 138, 59, 0.055) 0%,
+      transparent 72%
+    );
+}
+
+.dark .corner-glow--wide.corner-glow--tl .corner-glow__fill {
+  background:
+    radial-gradient(
+      360px 200px at 0% 0%,
+      rgba(200, 138, 59, 0.135) 0%,
+      rgba(200, 138, 59, 0.048) 36%,
+      rgba(200, 138, 59, 0.012) 64%,
+      transparent 84%
+    ),
+    radial-gradient(
+      240px 140px at 100% 100%,
+      rgba(200, 138, 59, 0.06) 0%,
+      transparent 74%
+    );
+}
+
+/* Тончайший 1px блик по самой скруглённой кромке угла */
+.corner-glow__rim {
+  padding: 1px;
+  background:
+    radial-gradient(
+      155px 105px at 0% 0%,
+      rgba(181, 121, 46, 0.58) 0%,
+      rgba(181, 121, 46, 0.2) 38%,
+      transparent 74%
+    ),
+    radial-gradient(
+      105px 75px at 100% 100%,
+      rgba(181, 121, 46, 0.22) 0%,
+      transparent 68%
+    );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: berkut-rim-breathe 9.6s ease-in-out infinite;
+  animation-delay: var(--glow-delay, 0s);
+  will-change: opacity;
+}
+
+.corner-glow--tr .corner-glow__rim {
+  background:
+    radial-gradient(
+      155px 105px at 100% 0%,
+      rgba(181, 121, 46, 0.58) 0%,
+      rgba(181, 121, 46, 0.2) 38%,
+      transparent 74%
+    ),
+    radial-gradient(
+      105px 75px at 0% 100%,
+      rgba(181, 121, 46, 0.22) 0%,
+      transparent 68%
+    );
+}
+
+.corner-glow--wide.corner-glow--tl .corner-glow__rim {
+  background:
+    radial-gradient(
+      240px 140px at 0% 0%,
+      rgba(181, 121, 46, 0.58) 0%,
+      rgba(181, 121, 46, 0.18) 40%,
+      transparent 74%
+    ),
+    radial-gradient(
+      160px 100px at 100% 100%,
+      rgba(181, 121, 46, 0.22) 0%,
+      transparent 68%
+    );
+}
+
+.dark .corner-glow__rim {
+  background:
+    radial-gradient(
+      165px 110px at 0% 0%,
+      rgba(226, 170, 94, 0.68) 0%,
+      rgba(200, 138, 59, 0.24) 38%,
+      transparent 74%
+    ),
+    radial-gradient(
+      110px 75px at 100% 100%,
+      rgba(200, 138, 59, 0.24) 0%,
+      transparent 68%
+    );
+}
+
+.dark .corner-glow--tr .corner-glow__rim {
+  background:
+    radial-gradient(
+      165px 110px at 100% 0%,
+      rgba(226, 170, 94, 0.68) 0%,
+      rgba(200, 138, 59, 0.24) 38%,
+      transparent 74%
+    ),
+    radial-gradient(
+      110px 75px at 0% 100%,
+      rgba(200, 138, 59, 0.24) 0%,
+      transparent 68%
+    );
+}
+
+.dark .corner-glow--wide.corner-glow--tl .corner-glow__rim {
+  background:
+    radial-gradient(
+      250px 145px at 0% 0%,
+      rgba(226, 170, 94, 0.68) 0%,
+      rgba(200, 138, 59, 0.22) 40%,
+      transparent 74%
+    ),
+    radial-gradient(
+      165px 100px at 100% 100%,
+      rgba(200, 138, 59, 0.26) 0%,
+      transparent 68%
+    );
+}
+
+/* Для карточек фото и нижней панели — только деликатный блик кромки, без налёта на снимок */
+.corner-glow--rim {
+  opacity: 0.72;
+}
+
+@media (hover: hover) {
+  .card-alive:hover > .corner-glow .corner-glow__fill {
+    filter: brightness(1.22);
+  }
+  .card-alive:hover > .corner-glow .corner-glow__rim {
+    opacity: 1;
+    animation-play-state: paused;
+  }
+  .card-alive:hover > .corner-glow--rim {
+    opacity: 1;
+  }
+}
+
 /* Круговая волна переключения темы (View Transitions API) */
 ::view-transition-old(root),
 ::view-transition-new(root) {
@@ -105,6 +383,11 @@
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  .corner-glow__fill,
+  .corner-glow__rim {
+    animation: none;
+    opacity: 0.78;
   }
 }
 

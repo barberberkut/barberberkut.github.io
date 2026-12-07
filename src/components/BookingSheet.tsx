@@ -27,7 +27,7 @@ import {
 } from '../lib/validation';
 import type { BookedSlot, BookingRecord, ServiceItem } from '../types';
 import { BookingPass } from './BookingPass';
-import { CornerTicks } from './ui/CornerTicks';
+import { CornerGlow } from './ui/CornerGlow';
 
 type SheetStep = 'services' | 'datetime' | 'details' | 'pass';
 
@@ -345,9 +345,9 @@ export function BookingSheet({
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
             transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-            className="relative z-10 flex max-h-[93dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-2xl border-t border-x border-[#E4E0D8] bg-[#FFFFFF] text-[#18181B] shadow-[0_-12px_40px_rgba(24,24,27,0.12)] dark:border-[#222226] dark:bg-[#141416] dark:text-[#F4F4F5] dark:shadow-[0_-16px_48px_rgba(0,0,0,0.8)] sm:max-h-[88dvh] sm:rounded-2xl sm:border sm:shadow-[0_24px_60px_rgba(24,24,27,0.16)]"
+            className="card-alive relative z-10 flex max-h-[93dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-2xl border-t border-x border-[#E4E0D8] bg-[#FFFFFF] text-[#18181B] shadow-[0_-12px_40px_rgba(24,24,27,0.12)] dark:border-[#222226] dark:bg-[#141416] dark:text-[#F4F4F5] dark:shadow-[0_-16px_48px_rgba(0,0,0,0.8)] sm:max-h-[88dvh] sm:rounded-2xl sm:border sm:shadow-[0_24px_60px_rgba(24,24,27,0.16)]"
           >
-            <CornerTicks />
+            <CornerGlow variant="wide" />
 
             {/* Хэндл шторки на мобильном */}
             <div className="flex justify-center pt-2 sm:hidden" aria-hidden="true">

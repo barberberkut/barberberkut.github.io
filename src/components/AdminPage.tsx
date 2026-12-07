@@ -31,6 +31,7 @@ import {
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import { displayPhone } from '../lib/validation';
 import type { BookingRecord, BookingStatus } from '../types';
+import { CornerGlow } from './ui/CornerGlow';
 
 type AdminDateFilter = 'today' | 'tomorrow' | 'upcoming' | 'all';
 type AdminStatusFilter = 'all' | BookingStatus;
@@ -517,7 +518,8 @@ export function AdminPage({ onNavigateHome }: AdminPageProps) {
       ) : !isAuthorized ? (
         /* Экран входа для любого неавторизованного посетителя /admin */
         <main className="flex flex-1 items-center justify-center px-4 py-10 sm:px-6">
-          <div className="card-solid w-full max-w-sm rounded-2xl p-6">
+          <div className="card-solid card-alive relative w-full max-w-sm overflow-hidden rounded-2xl p-6">
+            <CornerGlow />
             <div className="flex items-center gap-3">
               <div className="surface-inset flex h-10 w-10 shrink-0 items-center justify-center rounded-xl">
                 <Lock className="h-4 w-4 text-[#18181B] dark:text-[#C88A3B]" strokeWidth={1.8} />
